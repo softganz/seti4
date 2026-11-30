@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-11-27
- * Version  :: 134
+ * Modified :: 2026-11-30
+ * Version  :: 135
  *
  * @uses new Widget([key => value,...])
  */
@@ -1533,6 +1533,7 @@ class Button extends Widget {
 		?string $done = null,
 		?object $icon = null,
 		?string $text = null,
+		?string $description = null,
 		?string $title = null,
 		string $iconPosition = 'left',
 		string|int|null $boxWidth = null,
@@ -1551,6 +1552,7 @@ class Button extends Widget {
 					'done' => $done,
 					'icon' => $icon,
 					'text' => $text,
+					'description' => $description,
 					'title' => $title,
 					'iconPosition' => $iconPosition ?? $this->iconPosition,
 					'access' => $access,
@@ -2194,6 +2196,38 @@ class Notify extends Widget {
 } // End of class Card
 
 /**
+ * Widget :: Spacer Widget
+ *
+ * @uses new Spacer(key: value,...)
+ */
+class Spacer extends Widget {
+	protected string $version = '0.0.01';
+	public string $type = 'vertical';
+	public int|string|null $width = null;
+	public int|string|null $height = null;
+
+	function __construct(
+		string $type = 'vertical',
+		int|string|null $width = null,
+		int|string|null $height = null
+	) {
+		$this->type = $type;
+		$this->width = $width;
+		$this->height = $height;
+	}
+
+	#[\Override]
+	function toString() {
+		return '<div class="widget-spacer -type-'
+			. $this->type
+			. '" style="'
+			. ($this->width ? 'width:' . $this->width . ';' : '')
+			. ($this->height ? 'height:' . $this->height . ';' : '')
+			. '"></div>';
+	}
+}
+
+/**
  * Widget :: Stack Widget
  *
  * @param array $args
@@ -2288,6 +2322,8 @@ class AppBar extends Widget {
 
 	function __construct(
 		$args = [],
+		?string $id = null,
+		?string $class = null,
 		mixed $title = null,
 		mixed $subTitle = null,
 		mixed $leading = null,
@@ -2302,6 +2338,8 @@ class AppBar extends Widget {
 		parent::__construct(
 			array_replace(
 				[
+					'id' => $id,
+					'class' => $class,
 					'title' => $title,
 					'subTitle' => $subTitle,
 					'leading' => $leading,
