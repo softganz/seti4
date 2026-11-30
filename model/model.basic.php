@@ -7,8 +7,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , http://www.softganz.com
  * Created  :: 2007-07-09
- * Modified :: 2026-11-23
- * Version  :: 10
+ * Modified :: 2026-11-30
+ * Version  :: 11
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -212,15 +212,18 @@ class BasicModel extends Model {
 				])->total;
 
 				$taxonomy->child = [];
+				$hierachy = [];
+				$hierachys = [];
+
 				if ($taxonomy->parent_name) {
 					$hierachys[$taxonomy->parent] = $taxonomy->parent_name;
 					$parents = (object) ['parent' => $taxonomy->parent];
 					do {
-						$parents = DB::select([
+						$parents = \DB::select(
 							'SELECT h.tid,h.parent,t.name FROM %tag_hierarchy% h LEFT JOIN %tag% t ON t.tid=h.tid WHERE h.tid = :parent LIMIT 1',
-							'var' => [':parent' => $parents->parent]
-						]);
-						if ($parents->_num_rows) {
+							var: [':parent' => $parents->parent]
+						);
+						if ($parents->tid) {
 							$hierachy[] = $parents->tid;
 							$hierachys[$parents->tid] = $parents->name;
 						}
