@@ -3,8 +3,8 @@
  * Core     :: Core Function
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-11-26
- * Version  :: 53
+ * Modified :: 2026-11-30
+ * Version  :: 54
  */
 
 /* Core Function */
@@ -1264,9 +1264,9 @@ function isApiRequest() {
  * @param string $message
  * @param mixed $debugMsg
  *
- * @return string
+ * @return object
  */
-function apiError($code, string $message, $debugMsg = null) {
+function apiError($code, string $message, $debugMsg = null): object {
 	// Generate debug message
 	if (isset($debugMsg) && user_access('access debugging program')) {
 		$callFrom = debug_backtrace()[0]['file'].' @line '.debug_backtrace()[0]['line'];
@@ -1298,9 +1298,9 @@ function apiError($code, string $message, $debugMsg = null) {
 /**
  * Return success value
  * @param string/array/object $message
- * @return array
+ * @return object
  */
-function apiSuccess($message) {
+function apiSuccess($message): object {
 	if (is_array($message) || is_object($message)) {
 		return (object) array_merge_recursive(
 			['responseCode' => _HTTP_OK],
@@ -1316,9 +1316,9 @@ function apiSuccess($message) {
  * @param string $type
  * @param mixed $text
  * @param string $module
- * @return string
+ * @return ?string
  */
-function message($type = null, $text = [], $module = null, $options = '{class: "signform -accessdenied"}') {
+function message($type = null, $text = [], $module = null, $options = '{class: "signform -accessdenied"}'): object|string|null {
 	if (is_array($type)) {
 		$args = $type;
 		unset($type);
@@ -1329,7 +1329,7 @@ function message($type = null, $text = [], $module = null, $options = '{class: "
 	if (!empty($args['text']) && is_string($args['text'])) $args['text'] = [$args['text']];
 	if (!empty($args['msg']) && is_string($args['msg'])) $args['text'] = [$args['msg']];
 
-	if (empty($args['text'])) return;
+	if (empty($args['text'])) return null;
 
 
 	$is_accessdenied = false;
