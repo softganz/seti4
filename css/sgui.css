@@ -15,6 +15,7 @@
 
 	--card-bg-color: #f3f3f3;
 	--side-nav-hover-bg-color: unset;
+	--card-border-radius: 8px;
 
 	--sidebar-bg-color: #f6f6f6;
 	--border-color: #ebebeb;
@@ -1004,6 +1005,7 @@
 	border-radius: 8px;
 	background-color: var(--header-bg-color);
 	color: var(--header-text-color);
+
 	> .-title {
 		flex: 1;
 		> * {
@@ -1122,6 +1124,7 @@
 .widget-card {
 	margin: 0 0 8px 0;
 	background-color: var(--card-bg-color);
+	border-radius: var(--card-border-radius);
 
 	> .-header {
 		display: flex;
