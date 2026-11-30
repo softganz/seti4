@@ -3,8 +3,8 @@
  * Paper    :: Paper Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-11-21
- * Modified :: 2026-11-11
- * Version  :: 13
+ * Modified :: 2026-11-30
+ * Version  :: 14
  *
  * @uses import('model:paper.php');
  * @uses new PaperModel([])
@@ -267,7 +267,7 @@ class PaperModel extends \NodeModel {
 		//debugMsg($result->info->property);
 
 		// Update old property to json
-		if (substr($result->info->property,0,1) == 'O') {
+		if (substr($result->info->property ?? '',0,1) == 'O') {
 			DB::query([
 				'UPDATE %topic_revisions% SET `property` = :property WHERE `tpid` = :tpid AND `revid` = :revid LIMIT 1',
 				'var' => [

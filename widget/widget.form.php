@@ -3,8 +3,8 @@
  * Widget   :: Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-11-23
- * Version  :: 64
+ * Modified :: 2026-11-30
+ * Version  :: 65
  *
  * @uses new Form([key => value,...])
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -979,6 +979,10 @@ class Form extends Widget {
 				$optionValue = (array) $optionValue;
 			}
 
+			if (is_array($optionValue)) {
+				$optionValue['attribute'] =
+					$optionValue['attribute'] ?? ($optionValue['attr'] ?? []);
+			}
 			if (is_array($optionValue) && array_key_exists('label', $optionValue)) {
 				// Option is array has key label : [1=>"label", attr=>["data-key"=>"data-key-value",...]]
 				$ret .=
@@ -987,8 +991,8 @@ class Form extends Widget {
 					. $optionKey
 					. '"'
 					. (in_array($optionKey, $inputValue) ? ' selected="selected"' : '')
-					. ($optionValue['attr']
-						? ' ' . sg_implode_attr($optionValue['attr'])
+					. (!empty($optionValue['attribute'])
+						? ' ' . sg_implode_attr($optionValue['attribute'])
 						: '')
 					. '>'
 					. $optionValue['label']

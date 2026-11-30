@@ -3,8 +3,8 @@
  * Widget   :: Album
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-09
- * Modified :: 2026-11-13
- * Version  :: 9
+ * Modified :: 2026-11-30
+ * Version  :: 10
  *
  * @uses new Album([
  * 	'id' => String,
@@ -134,7 +134,7 @@ class Album extends Widget {
 
 		$imageTag = '<img class="photoitem -photo" src="' . $widget['img'] . '" />';
 		$ret = '';
-		if ($widget['link']) {
+		if (!empty($widget['link'])) {
 			$widget['link']->text = $imageTag;
 			$ret .= parent::renderEachChildWidget($widget['link']);
 		} else {
