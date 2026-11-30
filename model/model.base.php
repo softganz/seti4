@@ -3,9 +3,8 @@
  * Model    :: Common Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-11-05
- * Modified :: 2026-11-07
- * Version  :: 2
- *
+ * Modified :: 2026-11-30
+ * Version  :: 3
  */
 
 declare(strict_types=1);
@@ -18,6 +17,7 @@ class Model {}
  */
 class ItemsModel extends Model {
 	public protected(set) int $count;
+	public ?int $foundRows = null;
 	public protected(set) array $items {
 		set(array $value) {
 			$this->items = $value;
@@ -25,8 +25,9 @@ class ItemsModel extends Model {
 		}
 	}
 
-	function __construct(array $items = []) {
+	function __construct(array $items = [], ?int $foundRows = null) {
 		$this->items = $items;
+		$this->foundRows = $foundRows;
 	}
 
 	/**
