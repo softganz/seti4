@@ -1,14 +1,12 @@
 <?php
 /**
- * Admin   :: Edit config and save config to db
- * Created :: 2023-11-24
- * Modify  :: 2025-09-26
- * Version :: 3
+ * Admin    :: Edit config and save config to db
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2023-11-24
+ * Modified :: 2026-12-01
+ * Version  :: 4
  *
- * @param $_GET[name]
- * @return Widget
- *
- * @usage admin/config/edit?name={configName}
+ * @uses admin/config/edit?name={configName}
  */
 
 class AdminConfigEdit extends Page {
@@ -144,7 +142,7 @@ class AdminConfigEdit extends Page {
 					. ' ( Type is "'
 					. gettype($this->configValue)
 					. '" )',
-				'choice' => [
+				'choices' => [
 					'true' => 'True',
 					'false' => 'False'
 				],

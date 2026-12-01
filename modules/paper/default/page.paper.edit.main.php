@@ -1,14 +1,14 @@
 <?php
 /**
- * Paper   :: Edit Main
- * Created :: 2019-06-01
- * Modify  :: 2025-06-25
- * Version :: 3
+ * Paper    :: Edit Main
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2019-06-01
+ * Modified :: 2026-12-01
+ * Version  :: 4
  *
- * @param String $topicInfo
- * @return Widget
+ * @param object $topicInfo
  *
- * @usage paper/{Id}/edit.main
+ * @uses paper/{Id}/edit.main
  */
 
 class PaperEditMain extends Page {
@@ -56,7 +56,7 @@ class PaperEditMain extends Page {
 					'status' => [
 						'label' => tr('Status') . ':',
 						'type' => 'radio',
-						'choice' => [
+						'choices' => [
 							_DRAFT => '<strong>Draft topic</strong> <em>(Save topic for edit later and not show on website)</em>',
 							_PUBLISH => '<strong>Publish topic</strong> <em>(Show topic on website)</em>',
 							_BLOCK => $this->right->block
@@ -78,7 +78,7 @@ class PaperEditMain extends Page {
 									: '')
 								. ':',
 							'type' => 'radio',
-							'choice' => (function () {
+							'choices' => (function () {
 								$stickyOptions = [0 => tr('None')];
 								foreach (cfg('sticky') as $key => $value) {
 									$stickyOptions[$key] =

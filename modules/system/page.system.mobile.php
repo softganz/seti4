@@ -1,11 +1,10 @@
 <?php
 /**
- * System  :: Show mobile style Page
- * Created :: 2025-06-21
- * Modify  :: 2025-08-26
- * Version :: 3
- *
- * @return Widget
+ * System   :: Show mobile style Page
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2025-06-21
+ * Modified :: 2026-12-01
+ * Version  :: 4
  *
  * @usage system/mobile
  */
@@ -52,7 +51,7 @@ class SystemMobile extends Page {
 											'type' => 'radio',
 											'class' => '-no-wrap',
 											'onChange' => 'submit',
-											'choice' => [
+											'choices' => [
 												'' => 'None',
 												'iphone' => 'iPhone',
 												'iphone16' => 'iPhone 16',

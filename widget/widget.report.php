@@ -3,8 +3,8 @@
  * Widget   :: Report Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-22-18
- * Version  :: 22
+ * Modified :: 2026-12-01
+ * Version  :: 23
  *
  * @uses new Report([])
  */
@@ -142,7 +142,7 @@ class Report extends Widget {
 					'position' => 'right',
 					'childrenContainer' => ['tagName' => 'ul', 'class' => '-checkbox'],
 					'children' => $this->renderCheckbox(
-						$filterValue['choices'] ?? ($filterValue['choice'] ?? null),
+						$filterValue['choices'] ?? null,
 						$filterValue
 					),
 					'footer' => new Widget([

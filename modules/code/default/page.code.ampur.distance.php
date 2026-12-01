@@ -3,8 +3,8 @@
  * Code     :: Ampur Distance
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-05-15
- * Modified :: 2026-11-23
- * Version  :: 4
+ * Modified :: 2026-12-01
+ * Version  :: 5
  *
  * @param object $self
  * @param int $var
@@ -44,7 +44,7 @@ function code_ampur_distance($self, $ampurId = null) {
 			'from' => [
 				'type' => 'select',
 				'label' => 'จากจังหวัด',
-				'choice' => ChangwatModel::items(null, [
+				'choices' => ChangwatModel::items(null, [
 					'selectText' => '=== เลือกจังหวัด ==='
 				]),
 				'value' => $fromSelect,

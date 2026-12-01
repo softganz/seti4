@@ -3,8 +3,8 @@
  * Node     :: Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2025-07-11
- * Modified :: 2026-10-19
- * Version  :: 15
+ * Modified :: 2026-12-01
+ * Version  :: 16
  *
  * @uses extends NodeAlbumWidget
  */
@@ -135,7 +135,7 @@ class NodeAlbumWidget extends Page {
 						'label' => 'ประเภทเอกสาร',
 						'require' => true,
 						'value' => $albumName,
-						'choice' => [
+						'choices' => [
 							'manual' => 'คู่มือ',
 							'form' => 'แบบฟอร์ม',
 							'doc' => 'เอกสาร'

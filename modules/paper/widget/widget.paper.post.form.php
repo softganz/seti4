@@ -3,8 +3,8 @@
  * Paper    :: Post Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-06-10
- * Modified :: 2026-22-18
- * Version  :: 8
+ * Modified :: 2026-12-01
+ * Version  :: 9
  *
  * @param array $topic
  *
@@ -104,7 +104,7 @@ class PaperPostFormWidget extends Widget {
 									'type' => 'select',
 									'label' => 'พื้นที่',
 									'class' => '-fill',
-									'choice' => $areaSelectOptions
+									'choices' => $areaSelectOptions
 								];
 							} else {
 								$fields->children['areacode'] = ['type' => 'hidden'];
