@@ -3,8 +3,8 @@
  * Paper    :: Paper Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-11-21
- * Modified :: 2026-11-30
- * Version  :: 14
+ * Modified :: 2026-12-01
+ * Version  :: 15
  *
  * @uses import('model:paper.php');
  * @uses new PaperModel([])
@@ -17,6 +17,12 @@ use Softganz\DB;
 
 class PaperModel extends \NodeModel {
 
+	/**
+	 * Get node by conditions
+	 *
+	 * @param array $conditions
+	 * @return void
+	 */
 	public static function get($conditions) {
 		$defaults = (object) ['debug' => false, 'data' => 'info,all', 'initTemplate' => false];
 		$options = sg_json_decode('', $defaults);
@@ -45,7 +51,7 @@ class PaperModel extends \NodeModel {
 
 		$tpid = $conditions->tpid;
 
-		$rs = DB::select([
+		$rs = \DB::select(
 			$stmt = 'SELECT
 				  t.`tpid` `nodeId`
 				, t.*
@@ -67,29 +73,29 @@ class PaperModel extends \NodeModel {
 			LEFT JOIN %topic_types% ty ON ty.`type` = t.`type`
 			%WHERE%
 			LIMIT 1',
-			'%WHERE%' => [
+			where: [
 				['t.`tpid` = :tpid', ':tpid' => $conditions->tpid],
 			],
-			'var' => [
+			var: [
 				':revid' => \SG\getFirst($conditions->revid, 't.revid')
 			]
-		]);
+		);
 
-		if (empty($rs->nodeId) && DB::tableExists('%archive_topic%')) {
+		if (empty($rs->nodeId) && \DB::tableExists('%archive_topic%')) {
 			$stmt = preg_replace(
 				['#%topic%#s', '#%topic_revisions%#s'],
 				['%archive_topic%', '%archive_topic_revisions%'],
 				$stmt
 			);
-			$rs = DB::select([
+			$rs = \DB::select(
 				$stmt,
-				'%WHERE%' => [
+				where: [
 					['t.`tpid` = :tpid', ':tpid' => $conditions->tpid],
 				],
-				'var' => [
+				var: [
 					':revid' => \SG\getFirst($conditions->revid, 't.revid')
 				]
-			]);
+			);
 			if ($rs->nodeId) $archived = true;
 		}
 
@@ -138,18 +144,18 @@ class PaperModel extends \NodeModel {
 
 		if ($result->info->uid) $result->membership[$result->info->uid] = 'OWNER';
 
-		foreach (DB::select([
+		foreach (\DB::select(
 			'SELECT `uid`, UPPER(`membership`) `membership` FROM %topic_user% WHERE `tpid` = :tpid',
-			'var' => [':tpid' => $tpid]
-		])->items as $item) {
+			var: [':tpid' => $tpid]
+		)->items as $item) {
 			$result->membership[$item->uid] = $item->membership;
 		}
 
-		if ($result->orgid && DB::tableExists('%org_officer%')) {
-			foreach (DB::select([
+		if ($result->orgid && \DB::tableExists('%org_officer%')) {
+			foreach (\DB::select(
 				'SELECT `uid`, `membership` FROM %org_officer% WHERE `orgId` = :orgId',
-				'var' => [':orgId' => $result->orgid]
-			])->items as $item) {
+				var: [':orgId' => $result->orgid]
+			)->items as $item) {
 				$result->officers[$item->uid] = strtoupper($item->membership);
 			}
 		}
@@ -160,12 +166,15 @@ class PaperModel extends \NodeModel {
 		if ($right->isAdmin) $result->membership[i()->uid] = 'ADMIN';
 
 		$result->info->membershipType = $result->membership[i()->uid] ?? null;
-		$result->info->orgMemberShipType = $result->orgid ? \OrgModel::officerType($result->orgid, i()->uid) : NULL;
+		$result->info->orgMemberShipType = $result->orgid ? \DB::select(
+			'SELECT `membership` FROM %org_officer% WHERE `orgId` = :orgId AND `uid` = :userId LIMIT 1',
+			var: [':orgId' => $result->orgid, ':userId' => i()->uid]
+		)->valueOf('membership') : null;
 
 		$right->edit = $right->isEdit = $right->isAdmin
-						|| $right->isOwner
-						|| in_array($result->info->membershipType ?? null, ['ADMIN','MANAGER','TRAINER','OWNER'])
-						|| in_array($result->info->orgMembershipType ?? null, ['ADMIN','MANAGER','TRAINER','OFFICER']);
+			|| $right->isOwner
+			|| in_array($result->info->membershipType ?? null, ['ADMIN','MANAGER','TRAINER','OWNER'])
+			|| in_array($result->info->orgMembershipType ?? null, ['ADMIN','MANAGER','TRAINER','OFFICER']);
 
 		if ($right->isAdmin) $result->RIGHT = $result->RIGHT | _IS_ADMIN;
 		if ($right->isOwner) $result->RIGHT = $result->RIGHT | _IS_OWNER;
@@ -174,18 +183,13 @@ class PaperModel extends \NodeModel {
 		if ($right->isEdit) $result->RIGHT = $result->RIGHT | _IS_EDITABLE;
 		if ($right->isEditDetail) $result->RIGHT = $result->RIGHT | _IS_EDITDETAIL;
 
-
-		//$result->RIGHT = $right;
 		$result->RIGHTBIN = decbin($result->RIGHT ?? 0);
-
 
 		if ($options->data == 'info') return $result;
 
 
-
-
 		// Get tags of topic
-		$result->tags = DB::select([
+		$result->tags = \DB::select(
 			'SELECT
 				tt.`tid`
 				, tt.`vid`
@@ -196,43 +200,43 @@ class PaperModel extends \NodeModel {
 				LEFT JOIN %tag% t ON t.`tid` = tt.`tid`
 				LEFT JOIN %vocabulary% v ON tt.`vid` = v.`vid`
 			WHERE tpid = :tpid',
-			'var' => [
+			var: [
 				':tpid' => $tpid,
 				'$TAG_TOPIC$' => '%'.($archived ? 'archive_':'').'tag_topic%'
 			],
-			'options' => ['key' => 'tid']
-		])->items;
+			key: 'tid'
+		)->items;
 
 
 		// Get photos
-		$result->photos = DB::select([
+		$result->photos = \DB::select(
 			'SELECT *
 			FROM $TOPIC_FILES$
 			WHERE `tpid` = :tpid AND (`cid` = 0 OR `cid` IS NULL) AND `type` = "photo"
 			ORDER BY fid',
-			'var' => [
+			var: [
 				':tpid' => $tpid,
 				'$TOPIC_FILES$' => '%'.($archived ? 'archive_':'').'topic_files%'
 			],
-			'options' => ['key' => 'fid']
-		])->items;
+			key: 'fid'
+		)->items;
 
 		foreach ($result->photos as $key => $photo) {
 			$result->photos[$key] = object_merge($result->photos[$key],\FileModel::photoProperty($photo->file, $photo->folder));
 		}
 
 		// Get docs
-		$result->docs = DB::select([
+		$result->docs = \DB::select(
 			'SELECT *
 			FROM $TOPIC_FILES$
 			WHERE `tpid` = :tpid AND (`cid` = 0 OR `cid` IS NULL) AND `type` = "doc"
 			ORDER BY fid',
-			'var' => [
+			var: [
 				':tpid' => $tpid,
 				'$TOPIC_FILES$' => '%'.($archived ? 'archive_':'').'topic_files%'
 			],
-			'options' => ['key' => 'fid']
-		])->items;
+			key: 'fid'
+		)->items;
 
 		foreach ($result->docs as $key => $doc) {
 			$result->docs[$key] = object_merge($result->docs[$key],\FileModel::docProperty($doc->file, $doc->folder));
@@ -240,14 +244,14 @@ class PaperModel extends \NodeModel {
 
 		// Get Videos
 		if (cfg('topic.video.allow')) {
-			$result->video = DB::select([
+			$result->video = \DB::select(
 				'SELECT f.*, u.`username`
 				FROM %topic_files% f
 					LEFT JOIN %users% u ON u.`uid` = f.`uid`
 				WHERE tpid = :tpid AND type = "movie"
 				LIMIT 1',
-				'var' => [':tpid' => $tpid]
-			]);
+				var: [':tpid' => $tpid]
+			);
 			if ($result->video->file) {
 				if (preg_match('/^http\:\/\//',$result->video->file)) {
 					$result->video->_url = $result->video->file;
@@ -268,27 +272,27 @@ class PaperModel extends \NodeModel {
 
 		// Update old property to json
 		if (substr($result->info->property ?? '',0,1) == 'O') {
-			DB::query([
+			\DB::query(
 				'UPDATE %topic_revisions% SET `property` = :property WHERE `tpid` = :tpid AND `revid` = :revid LIMIT 1',
-				'var' => [
+				var: [
 					':tpid' => $tpid,
 					':revid' => $result->info->revid,
 					':property' => sg_json_encode(unserialize($result->info->property))
 				]
-			]);
+			);
 		}
 
 		if (module_install('poll')) {
-			$poll = DB::select([
+			$poll = \DB::select(
 				'SELECT * FROM %poll% WHERE `tpid` = :tpid LIMIT 1',
-				'var' => [':tpid' => $tpid]
-			]);
+				var: [':tpid' => $tpid]
+			);
 			if ($poll->_num_rows) {
 				$result->poll = $poll->items;
-				foreach (DB::select([
-					'SELECT * FROM %poll_choice% WHERE `tpid`=:tpid ORDER BY `choice` ASC',
-					'var' => [':tpid' => $tpid]
-				])->items as $pollrs) {
+				foreach (\DB::select(
+					'SELECT * FROM %poll_choice% WHERE `tpid` = :tpid ORDER BY `choice` ASC',
+					var: [':tpid' => $tpid]
+				)->items as $pollrs) {
 					$result->poll->{$pollrs->choice} = $pollrs;
 				}
 			}
@@ -300,7 +304,7 @@ class PaperModel extends \NodeModel {
 	/**
 	 * Delete paper
 	 *
-	 * @param [type] $tpid
+	 * @param int $tpid
 	 * @return void
 	 */
 	public static function delete($tpid) {
@@ -320,73 +324,73 @@ class PaperModel extends \NodeModel {
 
 		// Delete paper topic
 		$result->process[] = 'Delete paper topic';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic% WHERE `tpid` = :tpid LIMIT 1',
-			'var' => [':tpid' => $tpid]
-		]);
+			var: [':tpid' => $tpid]
+		);
 		$result->process[] = R('query');
 
 		// Delete paper revision
 		$result->process[] = 'Delete paper revision';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_revisions% WHERE `tpid` = :tpid LIMIT 1',
-			'var' => [':tpid' => $tpid]
-		]);
+			var: [':tpid' => $tpid]
+		);
 		$result->process[] = R('query');
 
 		// Delete topic user
 		$result->process[] = 'Delete Topic User';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_user% WHERE `tpid` = :tpid',
-			'var' => [':tpid' => $tpid]
-		]);
+			var: [':tpid' => $tpid]
+		);
 		$result->process[]=R('query');
 
 		// Delete tag topic
 		$result->process[] = 'Delete Tag Topic';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %tag_topic% WHERE `tpid` = :tpid',
-			'var' => [':tpid' => $tpid]
-		]);
+			var: [':tpid' => $tpid]
+		);
 		$result->process[] = R('query');
 
 		// Delete all child/parent of topic
 		$result->process[] = 'Delete Topic Parent';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_parent% WHERE `tpid` = :tpid OR `parent` = :tpid',
-			'var' => [':tpid' => $tpid]
-		]);
+			var: [':tpid' => $tpid]
+		);
 		$result->process[] = R('query');
 
 		// Delete topic property
 		$result->process[]='Delete topic property';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %property% WHERE `module` = "paper" AND `propId` = :tpid',
-			'var' => [':tpid' => $tpid]
-		]);
+			var: [':tpid' => $tpid]
+		);
 		$result->process[] = R('query');
 
 		// Delete comment post
 		$result->process[] = 'Delete comment';
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_comments% WHERE tpid = :tpid',
-			'var' => [':tpid' => $tpid]
-		]);
+			var: [':tpid' => $tpid]
+		);
 		$result->process[] = R('query');
 
 		// Delete all files
-		$topicFiles = DB::select([
+		$topicFiles = \DB::select(
 			'SELECT f.*, u.`username` FROM %topic_files% f LEFT JOIN %users% u ON u.`uid` = f.`uid` WHERE `tpid` = :tpid',
-			'var' => [':tpid' => $tpid]
-		]);
+			var: [':tpid' => $tpid]
+		);
 
 		if ($topicFiles->items) {
 			$result->process[] = 'Start delete all files';
-			DB::query([
+			\DB::query(
 				'DELETE FROM %topic_files% WHERE tpid = :tpid',
-				'var' => [':tpid' => $tpid]
-			]);
+				var: [':tpid' => $tpid]
+			);
 			$result->process[] = R('query');
 
 			foreach ($topicFiles->items as $file) {
@@ -394,13 +398,13 @@ class PaperModel extends \NodeModel {
 					case 'photo':
 						$filename = cfg('folder.abs').cfg('upload_folder').'pics/'.$file->file;
 						if (file_exists($filename) and is_file($filename)) {
-							$is_photo_inused = DB::select([
+							$is_photo_inused = \DB::select(
 								'SELECT `fid` FROM %topic_files% WHERE `file` = :file AND `fid` != :fid LIMIT 1',
-								'var' => [
+								var: [
 									':file' => $file->file,
 									':fid' => $file->fid
 								]
-							])->fid;
+							)->valueOf('fid');
 							$result->process[] = R('query');
 
 							if ($is_photo_inused) {
@@ -473,8 +477,8 @@ class PaperModel extends \NodeModel {
 	/**
 	 * Update info
 	 *
-	 * @param [type] $topicInfo
-	 * @param [type] $data
+	 * @param object $topicInfo
+	 * @param object $data
 	 * @return void
 	 */
 	public static function updateInfo($topicInfo, $data) {
@@ -521,10 +525,10 @@ class PaperModel extends \NodeModel {
 			if ($data->clear_sticky && $data->topic['sticky'] && user_access('administer contents')) {
 				$sticky = cfg('sticky');
 				$result->process[] = 'Clear sticky of '.$sticky[$data->topic->sticky];
-				DB::query([
+				\DB::query(
 					$stmt = 'UPDATE %topic% SET sticky = 0 WHERE sticky = :sticky',
-					'var' => [':sticky' => $data->topic['sticky']]
-				]);
+					var: [':sticky' => $data->topic['sticky']]
+				);
 				$result->query[] = \R('query');
 			}
 
