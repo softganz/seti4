@@ -3,8 +3,8 @@
  * Widget   :: Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-11-30
- * Version  :: 65
+ * Modified :: 2026-12-01
+ * Version  :: 66
  *
  * @uses new Form([key => value,...])
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -19,22 +19,22 @@ class Form extends Widget {
 	protected string $version = '0.0.41';
 	protected ?string $tagName = 'form';
 	public $method = 'POST';
-	public $enctype;
+	public ?string $enctype = null;
 	public ?string $action = null;
-	public $variable = null;
-	public $readonly = false;
-	public $checkValid = false;
-	public $leading; // @deprecated
-	public $trailing; // @deprecated
-	public $title;
-	public $description;
-	public $footer;
-	public $disableOnSubmit = false;
+	public ?string $variable = null;
+	public bool $readonly = false;
+	public bool $checkValid = false;
+	public mixed $leading = null; // @deprecated
+	public mixed $trailing = null; // @deprecated
+	public mixed $title = null;
+	public mixed $description = null;
+	public mixed $footer = null;
+	public bool $disableOnSubmit = false;
 	public bool $debug = false;
-	public $onSubmit;
-	public $onFormSubmit;
-	public $config; // @deprecated
-	public $formArray = []; // @deprecated
+	public mixed $onSubmit = null;
+	public mixed $onFormSubmit = null;
+	public ?object $config = null; // @deprecated
+	public array $formArray = []; // @deprecated
 
 	function __construct(
 		$args = [],
@@ -82,36 +82,36 @@ class Form extends Widget {
 			$this->class = $args[3];
 		}
 
-		self::changeOptionsToChoice($this->children);
+		// self::changeOptionsToChoice($this->children);
 		unset($this->child);
 	}
 
-	private static function changeOptionsToChoice(&$children) {
-		foreach ($children as $key => $value) {
-			if (
-				is_array($value) &&
-				in_array($value['type'] ?? null, ['radio', 'checkbox', 'select']) &&
-				!empty($value['options']) &&
-				!array_key_exists('choice', $value)
-			) {
-				$children[$key]['choice'] = $value['options'];
-				unset($children[$key]['options']);
-			}
-		}
-	}
+	// private static function changeOptionsToChoice(array &$children) {
+	// 	foreach ($children as $key => $value) {
+	// 		if (
+	// 			is_array($value) &&
+	// 			in_array($value['type'] ?? null, ['radio', 'checkbox', 'select']) &&
+	// 			!empty($value['options']) &&
+	// 			!array_key_exists('choices', $value)
+	// 		) {
+	// 			$children[$key]['choices'] = $value['options'];
+	// 			unset($children[$key]['options']);
+	// 		}
+	// 	}
+	// }
 
 	function count() {
 		return count($this->children);
 	}
 
-	function addText($text) {
+	function addText(?string $text) {
 		$this->children[uniqid()] = $text;
 	}
 
 	// @deprecated, use children
-	function addField($key, $value) {
+	function addField(?string $key, mixed $value) {
 		$children = [$value];
-		self::changeOptionsToChoice($children);
+		// self::changeOptionsToChoice($children);
 		$this->children[$key] = $children[0];
 	}
 
@@ -280,7 +280,7 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderFormChild($childrens) {
+	protected function renderFormChild(array $childrens) {
 		$ret = '';
 
 		foreach ($childrens as $fieldKey => $formElement) {
@@ -289,7 +289,7 @@ class Form extends Widget {
 				$ret .= $formElement->build();
 			} elseif (is_object($formElement)) {
 				// Form element is object
-				self::changeOptionsToChoice($formElement->children);
+				// self::changeOptionsToChoice($formElement->children);
 				if (!empty($formElement->tagName)) {
 					$ret .=
 						'<'
@@ -359,7 +359,7 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderChild($fieldKey, $formElement) {
+	protected function renderChild(?string $fieldKey, mixed $formElement) {
 		$ret = '';
 
 		if (is_string($formElement)) {
@@ -611,7 +611,7 @@ class Form extends Widget {
 		return [$tag_id, $ret];
 	}
 
-	protected function renderAttribute($attribute) {
+	protected function renderAttribute(mixed $attribute) {
 		if (is_object($attribute) && method_exists($attribute, 'build')) {
 			// Item is widget
 			$ret = $attribute->build();
@@ -622,7 +622,7 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function onElementEvent($event, $onChangeValue) {
+	protected function onElementEvent(?string $event, ?string $onChangeValue) {
 		if (empty($onChangeValue)) {
 			return '';
 		}
@@ -639,12 +639,19 @@ class Form extends Widget {
 	}
 
 	// Render Field
-
-	protected function renderTextField($tag_id, $name, $formElement) {
+	protected function renderTextField(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		return '<div id="' . $tag_id . '">' . $formElement->value . '</div>';
 	}
 
-	protected function renderHidden($tag_id, $name, $formElement) {
+	protected function renderHidden(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		return '<input type="hidden" name="'
 			. $name
 			. '" id="'
@@ -665,7 +672,11 @@ class Form extends Widget {
 			. _NL;
 	}
 
-	protected function renderTextPassword($tag_id, $name, $formElement) {
+	protected function renderTextPassword(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		$ret =
 			'<input'
 			. ($this->readonly || $formElement->readonly
@@ -709,7 +720,11 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderTextArea($tag_id, $name, $formElement) {
+	protected function renderTextArea(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		$ret =
 			'	<div class="resizable-textarea">'
 			. '<textarea'
@@ -752,11 +767,13 @@ class Form extends Widget {
 	 *			groupObject: [[key1 => value1], [key2 => value2], ...]
 	 * Option value format: LABEL:, SEPARATOR, &nbsp;, space, tab
 	 */
-	protected function renderRadioCheckbox($tag_id, $name, $formElement) {
+	protected function renderRadioCheckbox(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		static $itemIndex = 0;
-		$choices = isset($formElement->choices)
-			? $formElement->choices
-			: $formElement->choice;
+		$choices = $formElement->choices ?? [];
 
 		$ret = '';
 		if (!isset($formElement->display)) {
@@ -786,7 +803,7 @@ class Form extends Widget {
 				if (isset($optionValue['key'])) {
 					// Option format is [['key' => 'xxx', value'=>'xxx'],...]
 					$itemFormElement = clone $formElement;
-					$itemFormElement->choice = [
+					$itemFormElement->choices = [
 						$optionValue['key'] => $optionValue['value']
 					];
 					$ret .= $this->renderRadioCheckbox($tag_id, $name, $itemFormElement);
@@ -798,7 +815,7 @@ class Form extends Widget {
 						. ':</span>'
 						. _NL;
 					$itemFormElement = clone $formElement;
-					$itemFormElement->choice = $optionValue;
+					$itemFormElement->choices = $optionValue;
 					$ret .= $this->renderRadioCheckbox($tag_id, $name, $itemFormElement);
 					$ret .= '</span>' . _NL;
 				}
@@ -897,10 +914,12 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderSelect($tag_id, $name, $formElement) {
-		$choices = isset($formElement->choices)
-			? $formElement->choices
-			: $formElement->choice;
+	protected function renderSelect(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
+		$choices = $formElement->choices ?? [];
 
 		if (!is_array($formElement->value)) {
 			$formElement->value = (array) $formElement->value;
@@ -966,11 +985,10 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderSelectOption($choice, $inputValue) {
+	protected function renderSelectOption(array $choices, mixed $inputValue) {
 		$ret = '';
-		// debugMsg($choice, '$choice');
-		// debugMsg('<pre>'.print_r($choice,1).'</pre>');
-		foreach ($choice as $optionKey => $optionValue) {
+		// debugMsg($choices, '$choices');
+		foreach ($choices as $optionKey => $optionValue) {
 			if ($optionValue === null) {
 				continue;
 			}
@@ -979,10 +997,11 @@ class Form extends Widget {
 				$optionValue = (array) $optionValue;
 			}
 
-			if (is_array($optionValue)) {
-				$optionValue['attribute'] =
-					$optionValue['attribute'] ?? ($optionValue['attr'] ?? []);
-			}
+			// Code below effect to infinity recusive
+			// if (is_array($optionValue)) {
+			// 	$optionValue['attribute'] =
+			// 		$optionValue['attribute'] ?? ($optionValue['attr'] ?? []);
+			// }
 			if (is_array($optionValue) && array_key_exists('label', $optionValue)) {
 				// Option is array has key label : [1=>"label", attr=>["data-key"=>"data-key-value",...]]
 				$ret .=
@@ -1082,7 +1101,11 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderFile($tag_id, $name, $formElement) {
+	protected function renderFile(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		$formElement = (object) array_replace(
 			[
 				'count' => null,
@@ -1145,7 +1168,11 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderButton($tag_id, $name, $formElement) {
+	protected function renderButton(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		$ret = '';
 		$text = isset($formElement->text)
 			? $formElement->text
@@ -1255,7 +1282,11 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderSubmit($tag_id, $name, $formElement) {
+	protected function renderSubmit(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		$ret = '';
 		foreach ($formElement->items as $key => $value) {
 			if (substr($key, 0, 4) === 'text') {
@@ -1286,7 +1317,11 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderDate($tag_id, $name, $formElement) {
+	protected function renderDate(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		$months['BC'] = [
 			'มกราคม',
 			'กุมภาพันธ์',
@@ -1449,7 +1484,11 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderTime($tag_id, $name, $formElement) {
+	protected function renderTime(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		$times = [];
 		$start_time = SG\getFirst($formElement->start, 0);
 		$end_time = SG\getFirst($formElement->end, 24);
@@ -1485,7 +1524,11 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderHour($tag_id, $name, $formElement) {
+	protected function renderHour(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		$start_time = SG\getFirst($formElement->start, 0);
 		$end_time = SG\getFirst($formElement->end, 24);
 		$step_time = SG\getFirst($formElement->step, 15);
@@ -1530,7 +1573,11 @@ class Form extends Widget {
 		return $ret;
 	}
 
-	protected function renderColorPicker($tag_id, $name, $formElement) {
+	protected function renderColorPicker(
+		?string $tag_id,
+		?string $name,
+		?object $formElement
+	) {
 		$ret = '';
 		if (empty($formElement->color)) {
 			$formElement->color =
