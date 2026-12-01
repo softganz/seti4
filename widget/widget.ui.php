@@ -3,8 +3,8 @@
  * Widget   :: Ui Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-28-01
- * Modified :: 2026-11-13
- * Version  :: 8
+ * Modified :: 2026-12-01
+ * Version  :: 9
  *
  * @uses new Ui([])
  */
@@ -23,9 +23,9 @@ class Ui extends Widget {
 		'ol' => 'li'
 	];
 	public $type = 'action';
-	public $columnPerRow;
-	public $config;
-	public $container;
+	public ?int $columnPerRow = null;
+	public ?object $config = null; // @deprecated
+	public mixed $container = null;
 
 	function __construct($join = null, $class = null, ?array $children = []) {
 		if (is_object($join) || is_array($join)) {
@@ -70,7 +70,7 @@ class Ui extends Widget {
 		}
 	}
 
-	function Add($link, $options = '{}') {
+	function Add(array|string $link, $options = '{}') {
 		if (is_array($link)) {
 			foreach ($link as $key => $value) {
 				$options = $value[1];
@@ -251,7 +251,7 @@ class Ui extends Widget {
 			$this->forceBuild = $forceBuild;
 		}
 
-		return $this->build($forceBuild);
+		return $this->build();
 	}
 } // End of class Ui
 ?>
