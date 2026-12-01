@@ -245,7 +245,7 @@ function __admin_category_form($taggroup, $data = null) {
 		'type' => 'select',
 		'label' => 'Child of',
 		'class' => '-fill',
-		'options' => $optionsParent,
+		'choices' => $optionsParent,
 		'value' => $data->catparent
 	]);
 
@@ -261,7 +261,7 @@ function __admin_category_form($taggroup, $data = null) {
 		'type' => 'text',
 		'label' => 'Weight',
 		'class' => '-fill',
-		'options' => '-127..128',
+		'choices' => '-127..128',
 		'value' => \SG\getFirst($data->weight, 0)
 	]);
 

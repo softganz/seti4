@@ -69,7 +69,7 @@ class CalendarRoomAdmin extends Page {
 						'label' => 'รายชื่อห้องประชุม : ',
 						'class' => '-fill',
 						'value' => $property['roomvid'],
-						'options' => (function ($vocabs) {
+						'choices' => (function ($vocabs) {
 							$roomList = [-1 => '===เลือก==='];
 							foreach ($vocabs->items as $vocab) {
 								$roomList[$vocab->vid] = $vocab->name;

@@ -94,7 +94,7 @@ class AdminConfigEdit extends Page {
 							. gettype($this->configValue)
 							. '" ): ',
 						'type' => 'checkbox',
-						'options' => $this->configValue,
+						'choices' => $this->configValue,
 						'multiple' => true,
 						'value' => array_keys($this->configValue)
 					],

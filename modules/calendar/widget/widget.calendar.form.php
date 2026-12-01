@@ -170,7 +170,7 @@ class CalendarFormWidget extends Widget {
 						? [
 							'type' => 'select',
 							'label' => 'ปฏิทิน',
-							'options' => (function ($categorys) {
+							'choices' => (function ($categorys) {
 								$options = [];
 								foreach ($categorys as $item) {
 									$options[$item->category_id] = $item->category_name;
@@ -199,7 +199,7 @@ class CalendarFormWidget extends Widget {
 				'privacy' => [
 					'type' => 'radio',
 					'label' => 'ความเป็นส่วนตัว',
-					'options' => [
+					'choices' => [
 						'private' => 'ให้ฉันเห็นเพียงคนเดียว',
 						'group' => 'ให้มองเห็นเฉพาะในกลุ่ม',
 						'public' => 'ให้ทุกคนมองเห็นได้'

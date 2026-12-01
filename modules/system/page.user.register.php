@@ -126,7 +126,7 @@ class UserRegister extends Page {
 					'accept' => [
 						'type' => 'checkbox',
 						'require' => true,
-						'options' => [
+						'choices' => [
 							'yes' =>
 								'ใช่, ฉันเข้าใจและยอมรับข้อตกลงรวมทั้งเงื่อนไขในการใช้บริการ'
 						]

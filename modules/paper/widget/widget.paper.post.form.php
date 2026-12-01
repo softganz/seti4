@@ -265,7 +265,7 @@ class PaperPostFormWidget extends Widget {
 								'label' => 'Input Format',
 								'type' => 'radio',
 								'name' => 'topic[property][input_format]',
-								'options' => [
+								'choices' => [
 									'markdown' =>
 										'HTML & Markdown<div class="description"><ul><li>Lines and paragraphs break automatically.</li><li>Allowed HTML tags: '
 										. htmlspecialchars(
@@ -290,7 +290,7 @@ class PaperPostFormWidget extends Widget {
 							? [
 								'label' => 'Sticky',
 								'type' => 'radio',
-								'options' => (function () {
+								'choices' => (function () {
 									$options = [0 => 'None'];
 									foreach (cfg('sticky') as $key => $value) {
 										$options[$key] = $value;
@@ -306,7 +306,7 @@ class PaperPostFormWidget extends Widget {
 							? [
 								'label' => 'Options',
 								'type' => 'checkbox',
-								'options' => ['1' => 'Promoted to frontpage'],
+								'choices' => ['1' => 'Promoted to frontpage'],
 								'value' => $this->topic->post->promote
 							]
 							: null,
@@ -424,7 +424,7 @@ class PaperPostFormWidget extends Widget {
 					$form['description'] = $vocab->help;
 				}
 				if ($vocab->required == 0) {
-					$form['options'][0] = '&lt;none&gt;';
+					$form['choices'][0] = '&lt;none&gt;';
 				}
 				$form['default'] = $topic->post->taxonomy[$vocab->vid];
 				$tree = BasicModel::get_taxonomy_tree($vocab->vid);
@@ -438,10 +438,10 @@ class PaperPostFormWidget extends Widget {
 						$optgroup = $term->name;
 					} else {
 						if (isset($optgroup)) {
-							$form['options'][$optgroup][$term->tid] =
+							$form['choices'][$optgroup][$term->tid] =
 								str_repeat('--', $term->depth) . $term->name . '&nbsp;&nbsp;';
 						} else {
-							$form['options'][$term->tid] =
+							$form['choices'][$term->tid] =
 								str_repeat('--', $term->depth) . $term->name . '&nbsp;&nbsp;';
 						}
 					}

@@ -106,7 +106,7 @@ class AdminUserBan extends Page {
 					'type' => 'select',
 					'class' => '-fill',
 					'label' => 'Time',
-					'options' => [
+					'choices' => [
 						30 => '30 minute',
 						60 => '1 Hour',
 						2 * 60 => '2 Hours',

@@ -177,7 +177,7 @@ class PaperEditPhoto extends Page {
 				'noRename' => user_access('administer papers')
 					? [
 						'type' => 'checkbox',
-						'options' => ['1' => 'ไม่เปลี่ยนชื่อไฟล์']
+						'choices' => ['1' => 'ไม่เปลี่ยนชื่อไฟล์']
 					]
 					: null,
 				'title' => [

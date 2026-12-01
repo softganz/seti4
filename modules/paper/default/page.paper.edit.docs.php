@@ -147,7 +147,7 @@ class PaperEditDocs extends Page {
 							'noRename' => is_admin('paper')
 								? [
 									'type' => 'checkbox',
-									'options' => ['1' => 'ไม่เปลี่ยนชื่อไฟล์']
+									'choices' => ['1' => 'ไม่เปลี่ยนชื่อไฟล์']
 								]
 								: null,
 							'title' => [

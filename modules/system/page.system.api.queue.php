@@ -47,7 +47,7 @@ class SystemApiQueue extends Page {
 						'status' => [
 							'type' => 'select',
 							'onChange' => 'submit',
-							'options' => [
+							'choices' => [
 								'WAITING' => 'WAITING',
 								'COMPLETE' => 'COMPLETE',
 								'SENDING' => 'SENDING'
@@ -57,7 +57,7 @@ class SystemApiQueue extends Page {
 							'type' => 'select',
 							'onChange' => 'submit',
 							'value' => $this->items,
-							'options' => [
+							'choices' => [
 								100 => '100 รายการ',
 								500 => '500 รายการ',
 								1000 => '1000 รายการ',

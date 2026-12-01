@@ -1,41 +1,41 @@
 <?php
-function admin_site_mysqldump($self,$table) {
-	$form=new Form(NULL,url(q()));
+function admin_site_mysqldump($self, $table) {
+	$form = new Form(null, url(q()));
 
-	$post=(object)post();
+	$post = (object) post();
 
-	$options=array();
+	$options = [];
 	foreach (mydb::table_list() as $item) {
-		$options[$item]=$item;
+		$options[$item] = $item;
 	}
-	$form->addField(
-						'tables',
-						array(
-							'type'=>'checkbox',
-							'label'=>'Select Tables:',
-							'options'=>$options,
-							'multiple'=>true,
-							'value'=>$post->tables,
-							)
-						);
+	$form->addField('tables', [
+		'type' => 'checkbox',
+		'label' => 'Select Tables:',
+		'choices' => $options,
+		'multiple' => true,
+		'value' => $post->tables
+	]);
 
-	$form->addField(
-					'dump',
-					array(
-						'type'=>'button',
-						'value'=>'<i class="icon -material">done_all</i><span>Start Dump File</span>',
-						)
-					);
+	$form->addField('dump', [
+		'type' => 'button',
+		'value' =>
+			'<i class="icon -material">done_all</i><span>Start Dump File</span>'
+	]);
 
-	$self->theme->sidebar=$form->build();
+	$self->theme->sidebar = $form->build();
 
 	foreach ($post->tables as $tableName) {
-		$backupFile = cfg('paper.upload.folder').$tableName.'.sql';
+		$backupFile = cfg('paper.upload.folder') . $tableName . '.sql';
 
 		unlink($backupFile);
-		$ret.='<p>MySql Dump Table '.$tableName.' to file '.basename($backupFile).'</p>';
+		$ret .=
+			'<p>MySql Dump Table '
+			. $tableName
+			. ' to file '
+			. basename($backupFile)
+			. '</p>';
 
-		$query="SELECT *
+		$query = "SELECT *
 						INTO OUTFILE '$backupFile' FIELDS TERMINATED BY ','
 						ENCLOSED BY '\"'
 						LINES TERMINATED BY '),\n('
@@ -43,7 +43,6 @@ function admin_site_mysqldump($self,$table) {
 		$result = mydb::query($query);
 		//$ret.=R('query').'<br />';
 	}
-					
 
 	//$ret.=print_o(post(),'post()');
 	return $ret;

@@ -67,7 +67,7 @@ class PaperMy extends Page {
 							'year' => [
 								'type' => 'select',
 								'onChange' => 'submit',
-								'options' =>
+								'choices' =>
 									['' => '== ทุกปี =='] +
 									(array) DB::select([
 										'SELECT YEAR(`created`) `year`, CONCAT("พ.ศ.",YEAR(`created`)+543) `bcyear`
@@ -83,7 +83,7 @@ class PaperMy extends Page {
 								? [
 									'type' => 'select',
 									'onChange' => 'submit',
-									'options' =>
+									'choices' =>
 										['' => '== ทุกผู้ส่ง =='] +
 										(array) DB::select([
 											'SELECT u.`uid`, u.`name`

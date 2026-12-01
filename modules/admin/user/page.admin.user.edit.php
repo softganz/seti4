@@ -94,8 +94,7 @@ class AdminUserEdit extends Page {
 						'status' => [
 							'type' => 'radio',
 							'label' => 'Status :',
-							'options' => [
-								// if ($this->userInfo->status=='disable') $options['disable']='Disabled';
+							'choices' => [
 								'disable' => 'Disabled',
 								'block' => 'Blocked',
 								'enable' => 'Active',
@@ -107,7 +106,7 @@ class AdminUserEdit extends Page {
 						'roles' => [
 							'type' => 'checkbox',
 							'label' => 'Roles :',
-							'options' => (function () {
+							'choices' => (function () {
 								$roles = cfg('roles');
 								unset($roles->member, $roles->anonymous);
 								$options = [];

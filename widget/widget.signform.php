@@ -114,7 +114,7 @@ class SignForm extends \Widget {
 								'id' => 'time-' . $id,
 								'class' => '-time -fill',
 								'value' => $this->time,
-								'options' => [
+								'choices' => [
 									'60' => '1 ' . tr('Hour'),
 									'1440' => '1 ' . tr('Day'),
 									'10080' => '1 ' . tr('Week'),
@@ -363,7 +363,7 @@ function widget_signform() {
 					'type' => 'select',
 					'id' => uniqid(),
 					'class' => '-fill',
-					'options' => [
+					'choices' => [
 						'60' => '1 ' . tr('Hour'),
 						'1440' => '1 ' . tr('Day'),
 						'10080' => '1 ' . tr('Week'),

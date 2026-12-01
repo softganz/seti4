@@ -44,7 +44,7 @@ class AdminLogCounterCount extends Page {
 							'type' => 'select',
 							'value' => $this->counter,
 							'onChange' => 'submit',
-							'options' => ['normal' => 'Web Access', 'loadtest' => 'Load Test']
+							'choices' => ['normal' => 'Web Access', 'loadtest' => 'Load Test']
 						],
 						'date' => [
 							'type' => 'text',

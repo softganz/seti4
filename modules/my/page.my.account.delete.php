@@ -46,7 +46,7 @@ class MyAccountDelete extends \Page {
 								'type' => 'checkbox',
 								'label' => 'ยืนยัน:',
 								'require' => true,
-								'options' => ['yes' => 'ยืนยันการลบบัญชี']
+								'choices' => ['yes' => 'ยืนยันการลบบัญชี']
 							],
 							'submit' => [
 								'type' => 'button',

@@ -103,7 +103,7 @@ class PaperEditMain extends Page {
 					'promote' => [
 						'label' => 'Promoted to front page:',
 						'type' => 'radio',
-						'options' => [1 => 'Yes', 0 => 'No'],
+						'choices' => [1 => 'Yes', 0 => 'No'],
 						'value' => $this->topicInfo->info->promote,
 						'container' => '{class: "-fieldset"}'
 					],

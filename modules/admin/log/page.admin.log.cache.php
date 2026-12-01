@@ -53,7 +53,7 @@ class AdminLogCache extends Page {
 							'type' => 'select',
 							'onChange' => 'submit',
 							'value' => $this->user,
-							'options' => ['' => '== Select user =='] + $this->getUser()
+							'choices' => ['' => '== Select user =='] + $this->getUser()
 						]
 					] // children
 				])

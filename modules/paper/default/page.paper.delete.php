@@ -73,7 +73,7 @@ class PaperDelete extends Page {
 							'กรุณายืนยันว่าต้องการลบหัวข้อ <strong>"'
 							. $this->topicInfo->title
 							. '"</strong>  ใช่หรือไม่?',
-						'options' => ['yes' => 'ใช่ ยืนยันว่าต้องการลบทิ้ง']
+						'choices' => ['yes' => 'ใช่ ยืนยันว่าต้องการลบทิ้ง']
 					],
 					'proceed' => [
 						'type' => 'button',

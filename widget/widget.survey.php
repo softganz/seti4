@@ -94,7 +94,7 @@ class Survey extends Widget {
 							$value->label
 						);
 						if ($value->name) {
-							$inputOption[$value->name]->options[$value->value] =
+							$inputOption[$value->name]->choices[$value->value] =
 								$value->label;
 						} else {
 							$inputOption[$value->value] = $value->label;
@@ -108,7 +108,7 @@ class Survey extends Widget {
 				$fieldAttr['type'] = $inputType;
 				$fieldAttr['name'] = $inputField->varName;
 				if ($inputOption) {
-					$fieldAttr['options'] = $inputOption;
+					$fieldAttr['choices'] = $inputOption;
 				}
 				if (array_key_exists($inputField->name, $this->values)) {
 					$fieldAttr['value'] = $this->values[$inputField->name];
@@ -124,7 +124,7 @@ class Survey extends Widget {
 					'class' => $inputField->class,
 					'display' => $inputField->display,
 					'value' => $this->values[$inputField->name],
-					'options' => $inputOption,
+					'choices' => $inputOption,
 					'placeholder' => $inputField->placeholder,
 					'pretext' => $inputField->pretext,
 					'posttext' => $inputField->posttext,

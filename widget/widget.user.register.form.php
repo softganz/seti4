@@ -213,7 +213,7 @@ class UserRegisterFormWidget extends Widget {
 				'</fieldset>',
 				'accept' => [
 					'type' => 'checkbox',
-					'options' => [
+					'choices' => [
 						'yes' =>
 							'<b>ฉันเข้าใจและยอมรับข้อตกลงรวมทั้งเงื่อนไขในการใช้บริการ <a href="'
 							. url('privacy')

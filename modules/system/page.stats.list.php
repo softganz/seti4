@@ -87,7 +87,7 @@ class StatsList extends \Page {
 								'bot' => [
 									'type' => 'checkbox',
 									'value' => $this->includeBot,
-									'options' => ['yes' => 'Include Bot']
+									'choices' => ['yes' => 'Include Bot']
 								],
 								'<button class="btn -link"><i class="icon -material">search</i></button>',
 								'<spacer style="flex:1;"></spacer>',
