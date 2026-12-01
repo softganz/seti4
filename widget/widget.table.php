@@ -3,8 +3,8 @@
  * Widget   :: Table Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-11-13
- * Version  :: 19
+ * Modified :: 2026-12-01
+ * Version  :: 20
  *
  * @uses new Table([key => value,...])
  */
@@ -92,14 +92,8 @@ class Table extends Widget {
 
 	// @deprecated
 	// Add table class
-	function addClass($class) {
+	function addClass(?string $class) {
 		$this->class .= ' ' . $class;
-	}
-
-	// @deprecated
-	// Add table config
-	function addConfig($key, $value) {
-		$this->config->{$key} = $value;
 	}
 
 	#[\Override]
@@ -148,7 +142,7 @@ class Table extends Widget {
 			: '';
 
 		// Create table rows
-		$ret .= self::renderBody($this->headerTag);
+		$ret .= self::renderBody();
 
 		// Create table footer
 		$ret .= self::renderFooter();
@@ -244,7 +238,7 @@ class Table extends Widget {
 	}
 
 	// Render table row
-	protected function renderRow($row, $rowKey) {
+	protected function renderRow(mixed $row, string|int $rowKey) {
 		if (!isset($row)) {
 			return;
 		}
@@ -393,7 +387,7 @@ class Table extends Widget {
 				$row->widgetName === 'Children'
 			) {
 				foreach ($row->children as $childrenKey => $child) {
-					$ret .= $this->renderRow($child, $childrenKey, $this->headerKey);
+					$ret .= $this->renderRow($child, $childrenKey);
 				}
 			} else {
 				$ret .= $this->renderRow($row, $rowKey);
