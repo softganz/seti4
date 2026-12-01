@@ -3,8 +3,8 @@
  * Widget   :: Paper List Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-25
- * Modified :: 2026-11-19
- * Version  :: 6
+ * Modified :: 2026-12-01
+ * Version  :: 7
  *
  * @uses import('widget:paper.list.php')
  * @uses new PaperListWidget([])
@@ -193,10 +193,10 @@ class PaperListWidget extends \Widget {
 					. '">'
 					. _NL;
 
-				// topic vote
-				if (module_install('voteit')) {
-					$ret .= do_class_method('voteit', 'node', $topic, $para);
-				}
+				// // topic vote
+				// if (module_install('voteit')) {
+				// 	$ret .= do_class_method('voteit', 'node', $topic, $para);
+				// }
 
 				if ($topic->photo->exists) {
 					$ret .=
@@ -503,10 +503,10 @@ class PaperListWidget extends \Widget {
 					. '">'
 					. _NL;
 
-				// topic vote
-				if (module_install('voteit')) {
-					$ret .= do_class_method('voteit', 'node', $topic, $para);
-				}
+				// // topic vote
+				// if (module_install('voteit')) {
+				// 	$ret .= do_class_method('voteit', 'node', $topic, $para);
+				// }
 
 				if ($topic->photo->exists) {
 					$ret .=

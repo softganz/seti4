@@ -3,10 +3,10 @@
  * Paper    :: Render Paper Content
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-24
- * Modified :: 2026-11-19
- * Version  :: 6
+ * Modified :: 2026-12-01
+ * Version  :: 7
  *
- * @param object $$topicInfo
+ * @param object $topicInfo
  * @param object $options
  *
  * @uses R::view('paper.content.prepare')
@@ -325,9 +325,9 @@ function view_paper_content_prepare($topicInfo, $options = '{}') {
 		$body->detail .= $body->photo;
 		unset($body->photo);
 	}
-	if (module_install('voteit')) {
-		$body->detail .= do_class_method('voteit', 'node', $topicInfo);
-	}
+	// if (module_install('voteit')) {
+	// 	$body->detail .= do_class_method('voteit', 'node', $topicInfo);
+	// }
 
 	if ($topicInfo->property->option->container) {
 		$body->detail .= '<div class="detail-body">' . _NL;

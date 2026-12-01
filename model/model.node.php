@@ -3,8 +3,8 @@
  * Model    :: Node Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-09-30
- * Modified :: 2026-11-19
- * Version  :: 34
+ * Modified :: 2026-12-01
+ * Version  :: 35
  *
  * @uses new NodeModel([])
  * @uses NodeModel::function($conditions, $options)
@@ -574,7 +574,10 @@ class NodeModel {
 
 		// do external module post form
 		R::on($topic->type->module . '.paper.post.check', null, $topic, $result);
-		//if ($topic->type->module!='paper') do_class_method($topic->type->module,'__post_check',$this,$topic,$result);
+
+		// if ($topic->type->module!='paper') {
+		// 	do_class_method($topic->type->module,'__post_check',$this,$topic,$result);
+		// }
 
 		if ($topic->field_missing) {
 			$error[] =
@@ -961,7 +964,9 @@ class NodeModel {
 			}
 		}
 
-		//		if ($topic->type->module!='paper') do_class_method($topic->type->module,'_post',$this,$topic);
+		// if ($topic->type->module!='paper') {
+		// 	do_class_method($topic->type->module,'_post',$this,$topic);
+		// }
 
 		if ($error) {
 			$result->error =

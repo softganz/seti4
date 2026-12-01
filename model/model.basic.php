@@ -7,8 +7,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , http://www.softganz.com
  * Created  :: 2007-07-09
- * Modified :: 2026-11-30
- * Version  :: 11
+ * Modified :: 2026-12-01
+ * Version  :: 12
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -359,6 +359,13 @@ class BasicModel extends Model {
 		return $photo;
 	}
 
+	/**
+	 * Get photo property
+	 *
+	 * @param string $file
+	 * @param ?string $folder
+	 * @return void
+	 */
 	public static function get_photo_property($file, $folder = null) {
 		$folderName = '';
 
@@ -445,15 +452,15 @@ class BasicModel extends Model {
 								u.username as username,u.name as owner , u.status owner_status,
 								r.format , r.body , r.property , r.email , r.homepage , r.redirect ';
 
-		if (module_install('voteit')) {
-			$sql_cmd .= do_class_method(
-				'voteit',
-				'get_topic_by_condition',
-				'fields',
-				$para,
-				$tpid
-			);
-		}
+		// if (module_install('voteit')) {
+		// 	$sql_cmd .= do_class_method(
+		// 		'voteit',
+		// 		'get_topic_by_condition',
+		// 		'fields',
+		// 		$para,
+		// 		$tpid
+		// 	);
+		// }
 
 		$sql_cmd .=
 			'  FROM %topic% t
@@ -463,15 +470,15 @@ class BasicModel extends Model {
 								LEFT JOIN %users% u ON t.uid=u.uid
 								LEFT JOIN %topic_types% ty ON ty.type=t.type ';
 
-		if (module_install('voteit')) {
-			$sql_cmd .= do_class_method(
-				'voteit',
-				'get_topic_by_condition',
-				'join',
-				$para,
-				$tpid
-			);
-		}
+		// if (module_install('voteit')) {
+		// 	$sql_cmd .= do_class_method(
+		// 		'voteit',
+		// 		'get_topic_by_condition',
+		// 		'join',
+		// 		$para,
+		// 		$tpid
+		// 	);
+		// }
 
 		$sql_cmd .=
 			'  WHERE t.tpid='
