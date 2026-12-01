@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-11-30
- * Version  :: 135
+ * Modified :: 2026-12-01
+ * Version  :: 136
  *
  * @uses new Widget([key => value,...])
  */
@@ -45,6 +45,14 @@ class WidgetBase {
 		// \EXTENSION\PPI\ProjectJoinList::test2();
 	}
 
+	/**
+	 * Valid string
+	 *
+	 * @param string $value
+	 * @param string $regx
+	 * @param boolean $debug
+	 * @return void
+	 */
 	protected function valid($value, $regx, $debug = false) {
 		return \SG\valid($value, $regx, $debug);
 	}
@@ -113,7 +121,7 @@ class Widget extends WidgetBase {
 	public mixed $onBuild = null; // callable(Widget): void
 
 	// @deprecated
-	public $config = null;
+	public ?object $config = null;
 
 	function __construct($args = [], mixed $children = null) {
 		$this->initConfig();
@@ -172,17 +180,17 @@ class Widget extends WidgetBase {
 	}
 
 	// @deprecated
-	function addClass($class) {
+	function addClass(?string $class) {
 		$this->config->class .= ' ' . $class;
 	}
 
 	// @deprecated
-	function addId($id) {
+	function addId(?string $id) {
 		$this->id = $id;
 	}
 
 	// @deprecated
-	function addConfig($key, $value) {
+	function addConfig(?string $key, mixed $value) {
 		$this->config->{$key} = $value;
 
 		// Add key to class property
@@ -192,23 +200,23 @@ class Widget extends WidgetBase {
 	}
 
 	// @deprecated
-	function addAttr($key, $value) {
+	function addAttr(?string $key, mixed $value) {
 		$this->config->attr[$key] = $value;
 	}
 
 	// @deprecated
-	function addData($key, $value) {
+	function addData(?string $key, mixed $value) {
 		$this->config->data['data-' . $key] = $value;
 	}
 
 	// @deprecated
-	function config($key, $value) {
+	function config(?string $key, mixed $value) {
 		$this->config->{$key} = $value;
 		return $key ? $this->config->{$key} : $this->config;
 	}
 
 	// @deprecated
-	function attr($key, $value) {
+	function attr(?string $key, mixed $value) {
 		$this->config->attr[$key] = $value;
 		return $key ? $this->config->attr[$key] : $this->config->attr;
 	}
@@ -224,7 +232,7 @@ class Widget extends WidgetBase {
 	}
 
 	// @deprecated
-	function header($str, $attr = '{}', $options = '{}') {
+	function header(?string $str, $attr = '{}', $options = '{}') {
 		$this->header = (object) [
 			'text' => $str,
 			'attr' => \SG\json_decode($attr),
@@ -339,7 +347,7 @@ class Widget extends WidgetBase {
 	// Container for each child of children
 	// @override
 	protected function renderChildContainerStart(
-		$childKey,
+		string|int|null $childKey,
 		$attributes = [],
 		$child = []
 	) {
@@ -401,7 +409,7 @@ class Widget extends WidgetBase {
 	// Can override
 	// Render single widget
 	protected function renderEachChildWidget(
-		$widget,
+		mixed $widget,
 		$key = null,
 		$callbackFunction = [],
 		$options = []
@@ -651,7 +659,7 @@ class Header extends Widget {
 	protected string $widgetName = 'Header';
 	protected string $version = '0.0.01';
 	protected ?string $tagName = 'header';
-	public $titleTag = 'span';
+	public string $titleTag = 'span';
 	public $leading = '';
 	public $title = '';
 	public $subTitle = '';
@@ -944,11 +952,11 @@ class ListTile extends Widget {
 	protected string $widgetName = 'ListTile';
 	protected string $version = '0.0.01';
 	protected ?string $tagName = 'div';
-	public $titleTag = 'span';
-	public $leading;
-	public $title;
-	public $subTitle;
-	public $trailing;
+	public string $titleTag = 'span';
+	public mixed $leading = null;
+	public mixed $title = null;
+	public mixed $subTitle = null;
+	public mixed $trailing = null;
 
 	function __construct(
 		$args = [],
@@ -1017,7 +1025,7 @@ class Card extends Widget {
 	protected string $widgetName = 'Card';
 	protected string $version = '0.0.01';
 	protected ?string $tagName = 'div';
-	public $titleTag = 'div';
+	public string $titleTag = 'div';
 
 	function __construct(
 		$args = [],
@@ -1154,7 +1162,7 @@ class Nav extends Widget {
 
 	#[\Override]
 	protected function renderEachChildWidget(
-		$widget,
+		mixed $widget,
 		$key = null,
 		$callbackFunction = [],
 		$options = []
@@ -1306,9 +1314,9 @@ class DebugMsg extends Widget {
 	protected string $version = '0.0.01';
 	protected ?string $tagName = 'div';
 	public ?string $class = 'debug-msg';
-	public $msg;
-	public $varName;
-	public $callFrom;
+	public mixed $msg = null;
+	public ?string $varName = null;
+	public ?array $callFrom = [];
 
 	function __construct($msg = null, $varName = null, $callFrom = null) {
 		parent::__construct([
@@ -1442,9 +1450,10 @@ class DebugMsg extends Widget {
 class Message extends WidgetBase {
 	protected string $widgetName = 'Message';
 	protected string $version = '0.0.01';
-	public $responseCode;
-	public $error = false;
-	public $text;
+	public int $responseCode;
+	public bool $error = false;
+	public mixed $text = null;
+
 	function __construct($args = []) {
 		parent::__construct($args);
 
@@ -1507,19 +1516,19 @@ class Button extends Widget {
 	protected ?string $tagName = 'a';
 	public ?string $href;
 	public $type = 'default'; // default, primary, link, floating, secondary,success, info, warning, danger, link, cancel
-	public $text;
-	public $title;
+	public mixed $text = null;
+	public mixed $title = null;
 	public string $iconPosition = 'left'; // left,right,top,bottom
-	public $description;
-	public $access;
-	public $target;
-	public $boxType; // Set box class name
-	public $boxWidth; // Set box width value
-	public $boxHeight; // Set box height value
-	public $icon;
-	public $variable;
-	public $before;
-	public $onClick;
+	public mixed $description = null;
+	public mixed $access = null;
+	public ?string $target = null;
+	public ?string $boxType = null; // Set box class name
+	public string|int|null $boxWidth = null; // Set box width value
+	public string|int|null $boxHeight = null; // Set box height value
+	public mixed $icon = null;
+	public ?object $variable = null;
+	public ?string $before = null;
+	public ?string $onClick = null;
 
 	function __construct(
 		$args = [],
@@ -1670,12 +1679,12 @@ class BackButton extends Widget {
 	protected string $version = '0.0.01';
 	protected ?string $tagName = 'a';
 	public ?string $href = 'javascript:history.back()';
-	public $type; // default, primary, link, floating, secondary,success, info, warning, danger, link, cancel
-	public $text;
-	public $icon = '<i class="icon -material">arrow_back</i>';
-	public $iconPosition = 'left'; // left,right,top,bottom
-	public $description;
-	public $onClick;
+	public ?string $type = null; // default, primary, link, floating, secondary,success, info, warning, danger, link, cancel
+	public mixed $text = null;
+	public mixed $icon = '<i class="icon -material">arrow_back</i>';
+	public ?string $iconPosition = 'left'; // left,right,top,bottom
+	public mixed $description = null;
+	public ?string $onClick = null;
 
 	function __construct($args = [], $variable = null) {
 		parent::__construct($args);
@@ -1878,7 +1887,7 @@ class StepMenu extends Widget {
 	protected ?string $tagName = 'nav';
 	public $childrenContainer = ['tagName' => 'ul'];
 	public ?array $childContainer = ['tagName' => 'li'];
-	public $currentStep = null;
+	public ?int $currentStep = null;
 	public $activeStep = [];
 
 	function __construct($args = []) {
@@ -1886,7 +1895,7 @@ class StepMenu extends Widget {
 	}
 
 	protected function renderChildContainerStart(
-		$stepIndex,
+		string|int|null $stepIndex,
 		$args = [],
 		$child = []
 	) {
@@ -2162,7 +2171,7 @@ class Notify extends Widget {
 	protected string $widgetName = 'Notify';
 	protected string $version = '0.0.01';
 	protected ?string $tagName = 'div';
-	public $titleTag = 'div';
+	public string $titleTag = 'div';
 	public ?string $class = 'notify';
 
 	function __construct(
