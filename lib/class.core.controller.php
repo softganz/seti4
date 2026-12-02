@@ -1484,7 +1484,7 @@ class SgCore {
 		);
 
 		$pageClass = null;
-		$module = $menu['call']['module'];
+		$module = $menu['call']['module'] ?? '';
 		$auth_code = $menu['access'];
 		$is_auth = user_access($auth_code);
 		$debugLoadfile = debug('load');

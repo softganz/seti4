@@ -3,8 +3,8 @@
  * My       :: My Home
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-12-14
- * Modified :: 2026-11-15
- * Version  :: 8
+ * Modified :: 2026-12-02
+ * Version  :: 9
  *
  * @usage my
  */
@@ -83,7 +83,7 @@ class My extends \Page {
 	 * @param object $userInfo
 	 * @return object
 	 */
-	private function profilePhoto(object $userInfo): object {
+	private function profilePhoto(?object $userInfo): object {
 		return new \ProfilePhotoWidget(
 			photo: \UserModel::profilePhoto($userInfo->username),
 			children: [
@@ -147,7 +147,7 @@ class My extends \Page {
 	 * @param object $userInfo
 	 * @return object
 	 */
-	private function profileDetail(object $userInfo): object {
+	private function profileDetail(?object $userInfo): object {
 		return new \Column(
 			children: [
 				$userInfo->real_name || $userInfo->mid_name || $userInfo->last_name
@@ -206,7 +206,7 @@ class My extends \Page {
 	 * @param object $userInfo
 	 * @return object
 	 */
-	private function stat(object $userInfo): object {
+	private function stat(?object $userInfo): object {
 		return new \Column(
 			class: '-sg-text-right',
 			children: [
@@ -218,8 +218,8 @@ class My extends \Page {
 						. sg_date($userInfo->login_time, 'ววว ว ดด ปปปป H:i')
 						. ' น.'
 					: null,
-				'เข้าชมเว็บไซท์ : ' . number_format($userInfo->hits) . ' ครั้ง',
-				'อ่าน : ' . number_format($userInfo->views) . ' ครั้ง'
+				'เข้าชมเว็บไซท์ : ' . number_format($userInfo->hits ?? 0) . ' ครั้ง',
+				'อ่าน : ' . number_format($userInfo->views ?? 0) . ' ครั้ง'
 			] // children
 		);
 	}
