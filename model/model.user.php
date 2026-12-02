@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-11-16
- * Version  :: 33
+ * Modified :: 2026-12-02
+ * Version  :: 34
  *
  * @param int $userId
  *
@@ -89,16 +89,14 @@ class UserModel {
 			'process' => ['UserModel::create() => request']
 		];
 
-
-		// debugMsg($user,'$user');
-
+		$user->code = null;
 		if (isset($user->status)) {
 			; // Set status from caller
-		} else if (in_array(cfg('member.registration.method'), ['email'])) {
+		} else if (in_array(cfg('user')->registrationConfirmMethod, ['email'])) {
 			$user->status = 'waiting';
 			$user->code = md5(uniqid(rand())); // better, difficult to guess
 			$result->process[] = 'create user with email registration method';
-		} else if (in_array(cfg('member.registration.method'), ['waiting','waiting,email'])) {
+		} else if (in_array(cfg('user')->registrationConfirmMethod, ['waiting','waiting,email'])) {
 			$user->status = 'waiting';
 			$result->process[] = 'create user with admin check registration method';
 		} else {
@@ -124,13 +122,13 @@ class UserModel {
 		}
 
 		try {
-			$userId = DB::query([
+			$userId = DB::query(
 				'INSERT INTO %users%
-				( `username` , `password` , `name` , `roles`, `phone` , `email` , `real_name`, `last_name`, `status` , `datein` , `about`, `organization`, `admin_remark` )
+				( `username` , `password` , `name` , `roles`, `phone` , `email` , `real_name`, `last_name`, `status` , `code`, `datein` , `about`, `organization`, `admin_remark` )
 				VALUES
-				( :username , :encryptPassword , :name , :userRoles, :phone , :email , :realName, :lastName, :status , :datein , "", :organization, :admin_remark )',
-				'var' => $user
-			])->insertId();
+				( :username , :encryptPassword , :name , :userRoles, :phone , :email , :realName, :lastName, :status , :code, :datein , "", :organization, :admin_remark )',
+				var: $user
+			)->insertId();
 			if ($debug) $result->process[] = R('query');
 		} catch (Exception $exception) {
 			$result->complete = false;
@@ -741,46 +739,38 @@ class UserModel {
 		}
 	}
 
-	public static function emailConfirm($conditions, $options = '{}') {
-		$defaults = '{debug: false}';
-		$options = sg_json_decode($options, $defaults);
-		$debug = $options->debug;
+	public static function emailConfirm(string $code) {
+		$result = (object) [
+			'complete' => false,
+			'error' => [],
+			'process' => ['user.email.confirm request']
+		];
 
-		$result = null;
-
-		if (is_object($conditions)) ;
-		else if (is_array($conditions)) $conditions = (object) $conditions;
-		else {
-			$conditions = (object) ['code' => $conditions];
+		if (empty($code)) {
+			$result->error[] = 'Empty registration code';
+			return $result;
 		}
 
-		$code = $conditions->code;
+		$result->user = $user = \DB::select(
+			'SELECT `uid`, `username`, `name` FROM %users% WHERE `status` IN ("","waiting") AND code = :code LIMIT 1',
+			var: [':code' => $code]
+		);
+		$result->process[] = R('query');
 
-		$result->complete=false;
-		$result->error=false;
-		$result->process[]='user.email.confirm request';
-
-		if (empty($code)) $result->error[]='Empty registration code';
-
-		if ($code) {
-			$result->user = $user = DB::select([
-				'SELECT * FROM %users% WHERE `status` IN ("","waiting") AND code = :code LIMIT 1',
-				'var' => [':code' => $code]
-			]);
-			$result->query[] = R('query');
-			if ($user->uid) {
-				DB::query([
-					'UPDATE %users% SET `status` = "enable", `code` = NULL WHERE `uid` = :userId LIMIT 1',
-					'var' => [':userId' => $user->uid]
-				]);
-				$result->query[] = R('query');
-				$result->process[]='Email registration confirm complete';
-			} else {
-				$result->error[]='No user for registration code';
-			}
+		if (!empty($user->uid)) {
+			DB::query(
+				'UPDATE %users% SET `status` = "enable", `code` = NULL WHERE `uid` = :userId LIMIT 1',
+				var: [':userId' => $user->uid]
+			);
+			$result->process[] = R('query');
+			$result->process[] = 'Email registration confirm complete';
+		} else {
+			$result->error[] = 'No user for registration code';
 		}
-		$result->complete=empty($result->error);
-		$result->process[]='user.email.confirm request complete';
+
+		$result->process[] = 'user.email.confirm request complete';
+
+		$result->complete = empty($result->error);
 
 		return $result;
 	}

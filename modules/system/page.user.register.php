@@ -3,85 +3,68 @@
  * User    :: New User Register
  * Author  :: Little Bear<softganz@gmail.com>
  * Created :: 2024-02-14
- * Modify  :: 2026-08-24
- * Version :: 7
+ * Modify  :: 2026-12-02
+ * Version :: 8
  *
- * @return Widget
- *
- * @usage user/register
+ * @uses user/register
  */
 
-use Softganz\DB;
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
 
-class UserRegister extends Page {
-	public $confirm;
-	// public $confirmRegister;
-	public $signWith;
-	public $rel;
-	public $ret;
-	public $register;
+import('package:external/PHPMailer/src/PHPMailer.php');
+import('package:external/PHPMailer/src/SMTP.php');
+import('package:external/PHPMailer/src/Exception.php');
+
+class UserRegister extends \Page {
+	public ?string $saveUrl = 'user/register..save';
+	public ?string $confirm = null;
+	public ?string $signWith = null;
+	public ?string $returnUrl = 'my';
+	public object $register;
 
 	function __construct() {
 		parent::__construct([
-			'confirm' => post('confirm'),
-			// 'confirmRegister' => post('confirmRegister'),
-			'signWith' => post('signWith'),
-			'rel' => post('rel'),
-			'ret' => post('ret'),
-			'register' => (object) post('register', _TRIM + _STRIPTAG)
-		]);
-		$this->register->rel = SG\getFirst($this->register->rel, $this->rel);
-		$this->register->ret = SG\getFirst($this->register->ret, $this->ret);
-		$this->register->username = strtolower($this->register->username);
-		$this->register->email = strtolower($this->register->email);
-	}
-
-	function rightToBuild() {
-		return true;
-	}
-
-	function build() {
-		return new Scaffold([
-			'appBar' => new AppBar([
-				'title' => tr('Register New Member')
-			]), // AppBar
-			'body' => new Widget([
-				'children' => [
-					(function () {
-						if ($this->signWith === 'google') {
-							return $this->signWithGoogle();
-						} else {
-							return new UserRegisterFormWidget($this->register);
-						}
-					})()
-				] // children
-			]) // Widget
+			'confirm' => \Request::all('confirm'),
+			'signWith' => \Request::all('signWith'),
+			'rel' => \Request::all('rel'),
+			'returnUrl' => \Request::all('ret', null, $this->returnUrl),
+			'register' => (object) \Request::all('register')
 		]);
 	}
 
-	function user_register() {
-		if ($_POST['cancel']) {
-			location();
-		}
+	/**
+	 * Right to build
+	 *
+	 * @return object|boolean
+	 */
+	function rightToBuild(): object|bool {
+		return match (true) {
+			!user_access('register new member') => error(
+				_HTTP_ERROR_NOT_ALLOWED,
+				'ขออภัย!!! ยังไม่มีการเปิดรับสมัครสมาชิกใหม่'
+			),
+			default => true
+		};
+	}
 
-		$register = (object) post('register', _TRIM + _STRIPTAG);
-
-		// print_o($register,'$register',1);
-		if (post('rel')) {
-			$register->rel = post('rel');
-		}
-
-		if ($error && $register->step == 1) {
-			$ret .= R::view('user.register.form', $register);
-		} elseif ($error && $register->step == 2) {
-			$ret .= R::view('user.register.confirm', $register);
-		} else {
-			if (post('ret')) {
-				$register->ret = post('ret');
+	/**
+	 * Build page
+	 *
+	 * @return object
+	 */
+	#[\Override]
+	function build(): object {
+		return new \Scaffold(
+			// appBar: new \AppBar(title: tr('Register New Member')), // AppBar
+			body: match ($this->signWith) {
+				'google' => $this->signWithGoogle(),
+				default => new UserRegisterFormWidget(
+					saveUrl: $this->saveUrl,
+					retuenUrl: $this->returnUrl
+				)
 			}
-			$ret .= R::view('user.register.form', $register);
-		}
-		return $ret;
+		);
 	}
 
 	function signWithGoogle() {
@@ -154,9 +137,12 @@ class UserRegister extends Page {
 		return (object) ['text' => Poison::getDayKey(5, true)];
 	}
 
-	function save() {
-		$cfgUserRegister = cfg('user')->register;
-
+	/**
+	 * Save user register
+	 *
+	 * @return array
+	 */
+	function save(): array|string {
 		// Check referer domain must same as current domain
 		$fromDomain = parse_url($_SERVER['HTTP_REFERER']);
 		if ($fromDomain['host'] != _DOMAIN_SHORT) {
@@ -175,23 +161,42 @@ class UserRegister extends Page {
 			$this->register->status = 'waiting';
 		}
 
-		$result = $this->createUser();
+		$result = UserModel::create($this->register);
+
+		if ($result->status === 'enable') {
+			R()->user = UserModel::signInProcess(
+				$this->register->username,
+				$this->register->password
+			);
+		}
+
+		$this->processRegisterMethod($result);
+
+		$this->saveCompleted($result);
 
 		return [
 			'location' =>
 				$result->status === 'waiting'
 					? Url::link('user/waiting', ['u' => $result->username])
-					: SG\getFirst($this->register->ret, 'my')
-			// 'status' => $this->register->status,
-			// 'recaptcha' => $recaptcha,
-			// 'register' => $this->register,
-			// 'post' => post(),
+					: $this->register->returnUrl ?? $this->returnUrl
 		];
 	}
 
-	private function checkValid() {
+	/**
+	 * Do save completed
+	 *
+	 * @param object $result
+	 * @return void
+	 */
+	protected function saveCompleted(object $result): void {}
+
+	/**
+	 * Check all field is valid
+	 *
+	 * @return array
+	 */
+	private function checkValid(): array {
 		$cfgUserRegister = cfg('user')->register;
-		$validCheck = explode(',', $cfgUserRegister->valid);
 
 		$errors = [];
 
@@ -199,11 +204,13 @@ class UserRegister extends Page {
 			$errors['username'][] = 'กรุณาป้อน ชื่อสมาชิก (Username)';
 		}
 
+		// Check username length
 		if ($this->register->username) {
 			if (strlen($this->register->username) < 4) {
 				$errors['username'][] = 'ชื่อสมาชิก (Username) อย่างน้อย 4 อักษร';
-			} //-- username length
+			}
 
+			// Check username valid char
 			if (
 				!preg_match($cfgUserRegister->usernameMatch, $this->register->username)
 			) {
@@ -211,18 +218,19 @@ class UserRegister extends Page {
 					'ชื่อสมาชิก (Username) <strong><em>'
 					. $this->register->username
 					. '</em></strong> มีอักษรหรือความยาวไม่ตรงตามเงื่อนไข';
-			} //-- check valid char
+			}
 
+			// Check duplicate username
 			if (
-				DB::select([
+				\DB::select(
 					'SELECT `uid` FROM %users% WHERE `username` = :username LIMIT 1',
-					'var' => [':username' => $this->register->username]
-				])->uid
+					var: [':username' => $this->register->username]
+				)->valueOf('uid')
 			) {
 				$errors['username'][] =
 					'ชื่อสมาชิก (Username) <strong><em>'
 					. $this->register->username
-					. '</em></strong> มีผู้อื่นใช้ไปแล้ว'; //-- duplicate username
+					. '</em></strong> มีผู้อื่นใช้ไปแล้ว';
 			}
 		}
 
@@ -247,16 +255,17 @@ class UserRegister extends Page {
 			$errors['repassword'] = $rePasswordError;
 		}
 
+		// Check fill name
 		if ($this->register->name == '') {
 			$errors['name'][] = 'กรุณาป้อน ชื่อสำหรับแสดง (Name)';
-		} //-- fill name
+		}
 
 		// Check duplicate name
 		if (
-			DB::SELECT([
+			\DB::SELECT(
 				'SELECT `uid` FROM %users% WHERE `name` = :name LIMIT 1',
-				'var' => [':name' => $this->register->name]
-			])->uid
+				var: [':name' => $this->register->name]
+			)->valueOf('uid')
 		) {
 			$errors['name'][] =
 				'ชื่อ <strong><em>'
@@ -264,21 +273,23 @@ class UserRegister extends Page {
 				. '</em></strong> มีผู้อื่นใช้ไปแล้ว';
 		}
 
+		// Check fill email
 		if ($this->register->email === '') {
 			$errors['email'][] = 'กรุณาป้อน อีเมล์ (E-mail)';
-		} //-- fill email
+		}
 
+		// Check invalid email
 		if ($this->register->email && !sg_is_email($this->register->email)) {
 			$errors['email'][] = 'อีเมล์ (E-mail) ไม่ถูกต้อง';
-		} //-- invalid email
+		}
 
 		// Check duplicate email
 		if (
 			$this->register->email &&
-			DB::select([
+			\DB::select(
 				'SELECT `uid` FROM %users% WHERE `email` = :email LIMIT 1',
-				'var' => [':email' => $this->register->email]
-			])->uid
+				var: [':email' => $this->register->email]
+			)->valueOf('uid')
 		) {
 			$errors['email'][] =
 				'อีเมล์ <strong><em>'
@@ -299,87 +310,23 @@ class UserRegister extends Page {
 		return $errors;
 	}
 
-	private function confirmForm() {
-		return ['Confirm?'];
-	}
-
-	private function createUser() {
-		$result = UserModel::create($this->register);
-		// print_o($result,'$result',1);
-		// return $ret;
+	/**
+	 * Process register method after create user complete
+	 *
+	 * @return string
+	 */
+	private function processRegisterMethod(): string {
+		$ret = '';
 
 		switch (cfg('user')->registrationConfirmMethod) {
 			case 'email':
-				$confirm_url =
-					cfg('domain')
-					. url('user/email/confirm', ['code' => $register->code]);
-				$mail->to = $register->email;
-				//$mail->title='ยืนยันการสมัครเป็นสมาชิกเว็บไซท์ '.cfg('domain.short');
-				$mail->title =
-					cfg('domain.short')
-					. ' : '
-					. tr('Confirm to be member of')
-					. ' '
-					. cfg('domain.short');
-				$mail->from = cfg('member.registration.email');
-				$mail->encoding = 'UTF-8';
-				$mail->body =
-					'<p>สวัสดีครับ</p>
-					<p>ท่านได้ทำการลงทะเบียนเพื่อสมัครเป็นสมาชิกของเว็บไซท์ '
-					. cfg('domain.short')
-					. '</p>
+				$this->sendMail();
 
-					<p>ชื่อ ( username ) : '
-					. $register->username
-					. '<br />
-					รหัสผ่าน ( password ) : '
-					. $register->repassword
-					. '<br />
-					อีเมล์ ( e-mail ) : '
-					. $register->email
-					. '</p>
-
-					<p>ขอให้ท่านยืนยันการสมัครเป็นสมาชิก โดย <a href="'
-					. $confirm_url
-					. '">คลิกยืนยันการเป็นสมาชิก</a><br />หรือนำที่อยู่นี้ -> '
-					. $confirm_url
-					. ' ไปวางไว้ในช่องที่อยู่ของเบราเซอร์ที่ท่านใช้<p>
-
-					<p>ขอแสดงความนับถือ</p>
-
-					<p>Web Team.</p>';
-				$mail->body .=
-					'<p>Hi</p>
-					<p>You are register on website '
-					. cfg('domain.short')
-					. '</p>
-					<p>username : '
-					. $register->username
-					. '<br />
-					password : '
-					. $register->repassword
-					. '<br />
-					e-mail : '
-					. $register->email
-					. '</p>
-					<p>Plese confirm by <a href="'
-					. $confirm_url
-					. '">click here to confirm</a><br />or copy url address -> '
-					. $confirm_url
-					. ' and paste in address bar of your browser</p>
-
-					<p>Sincerely,</p>
-
-					<p>Web Team.</p>';
-
-				BasicModel::sendmail($mail);
-				//BasicModel::sendmail($mail,'PHPMailer');
 				$ret .= message('status', 'Member register complete');
 				$ret .=
 					'<p>ได้ทำการส่งอี-เมล์ไปที่ <strong>'
-					. $register->email
+					. $this->register->email
 					. '</strong> เรียบร้อย ให้ท่านเปิดอ่านอีเมล์และคลิกยืนยันการเป็นสมาชิก การสมัครสมาชิกจึงจะสมบูรณ์</p><p>หากท่านไม่ได้รับอีเมล์ กรุณาตรวจสอบในพื้นที่ของ <strong>Junk mail</strong> ด้วย</p>';
-				return $ret;
 				break;
 
 			case 'waiting':
@@ -387,39 +334,134 @@ class UserRegister extends Page {
 				$ret .=
 					'<p>กรุณารอสักครู่ เพื่อให้ผู้ดูแลระบบตรวจสอบและกำหนดสิทธิ์ในการใช้งานให้ท่าน</p>';
 				R()->user = UserModel::signInProcess(
-					$register->username,
-					$register->repassword
+					$this->register->username,
+					$this->register->repassword
 				);
-				return $ret;
+				break;
 
 			case 'waiting,email':
 				$ret .= message('status', tr('Member register complete'));
 				$ret .=
 					'<p>กรุณารอสักครู่ เพื่อให้ผู้ดูแลระบบตรวจสอบและกำหนดสิทธิ์ในการใช้งานให้ท่าน และจะส่งอี-เมล์ยืนยันการใช้งานไปที่ <strong>'
-					. $register->email
+					. $this->register->email
 					. '</strong> ให้ท่านเปิดอ่านอีเมล์และคลิกยืนยันการเป็นสมาชิก การสมัครสมาชิกจึงจะสมบูรณ์</p><p>หากท่านไม่ได้รับอีเมล์ กรุณาตรวจสอบในพื้นที่ของ <strong>Junk mail</strong> ด้วย';
 				R()->user = UserModel::signInProcess(
-					$register->username,
-					$register->repassword
+					$this->register->username,
+					$this->register->repassword
 				);
-				return $ret;
+				break;
 
 			default:
 				$ret .= message('status', 'Member register complete');
 				unset($GLOBALS['counter']->members);
 				CounterModel::make(cfg('counter'));
 				cfg_db('counter', $GLOBALS['counter']);
-				break;
 		}
 
-		if ($result->status === 'enable') {
-			R()->user = UserModel::signInProcess(
-				$this->register->username,
-				$this->register->password
-			);
-		}
+		return $ret;
+	}
 
-		return $result;
+	/**
+	 * Send register email
+	 *
+	 * @return void
+	 */
+	private function sendMail() {
+		$cfgMail = cfg('mail');
+
+		[, $mailDomain] = explode('@', $cfgMail->username);
+
+		$mail = new PHPMailer(true);
+
+		try {
+			//Server settings
+			$mail->CharSet = 'UTF-8';
+			$mail->isSMTP();
+			$mail->Host = $cfgMail->host; // Set your SMTP server
+			$mail->SMTPAuth = true;
+			$mail->Username = $cfgMail->username; // SMTP username
+			$mail->Password = $cfgMail->password; // SMTP password
+			$mail->SMTPSecure = $cfgMail->SMTPSecure;
+			$mail->Port = $cfgMail->port;
+
+			//Recipients
+			$mail->setFrom('noreply@' . $mailDomain, 'noreply@' . _DOMAIN_SHORT);
+			$mail->addAddress($this->register->email, $this->register->name);
+
+			// Content
+			$mail->isHTML(true);
+			$mail->Subject =
+				_DOMAIN_SHORT
+				. ' : '
+				. tr('Confirm to be member of')
+				. ' '
+				. _DOMAIN_SHORT;
+
+			$mail->Body = $this->mailMessage();
+
+			$mail->AltBody = 'This is the plain text body';
+
+			$mail->send();
+		} catch (Exception $e) {
+			throw new \Exception($e->getMessage(), _HTTP_ERROR_NOT_ACCEPTABLE);
+		}
+	}
+
+	/**
+	 * Create mail message
+	 *
+	 * @return string
+	 */
+	private function mailMessage(): string {
+		$confirm_url =
+			cfg('domain')
+			. \Url::link('user/email/confirm', ['code' => $this->register->code]);
+		return '<p>สวัสดีครับ</p>
+		<p>ท่านได้ทำการลงทะเบียนเพื่อสมัครเป็นสมาชิกของเว็บไซท์ '
+			. cfg('domain.short')
+			. '</p>
+
+		<p>ชื่อ ( username ) : '
+			. $this->register->username
+			. '<br />
+		รหัสผ่าน ( password ) : '
+			. $this->register->repassword
+			. '<br />
+		อีเมล์ ( e-mail ) : '
+			. $this->register->email
+			. '</p>
+
+		<p>ขอให้ท่านยืนยันการสมัครเป็นสมาชิก โดย <a href="'
+			. $confirm_url
+			. '">คลิกยืนยันการเป็นสมาชิก</a><br />หรือนำที่อยู่นี้ -> '
+			. $confirm_url
+			. ' ไปวางไว้ในช่องที่อยู่ของเบราเซอร์ที่ท่านใช้<p>
+
+		<p>ขอแสดงความนับถือ</p>
+
+		<p>Web Team.</p>
+		<p>Hi</p>
+		<p>You are register on website '
+			. cfg('domain.short')
+			. '</p>
+		<p>username : '
+			. $this->register->username
+			. '<br />
+		password : '
+			. $this->register->repassword
+			. '<br />
+		e-mail : '
+			. $this->register->email
+			. '</p>
+		<p>Plese confirm by <a href="'
+			. $confirm_url
+			. '">click here to confirm</a><br />or copy url address -> '
+			. $confirm_url
+			. ' and paste in address bar of your browser</p>
+
+		<p>Sincerely,</p>
+
+		<p>Web Team.</p>';
 	}
 }
 ?>

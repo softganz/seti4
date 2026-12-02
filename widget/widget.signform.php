@@ -3,8 +3,8 @@
  * Widget   :: Sign Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-07-20
- * Modified :: 2026-11-23
- * Version  :: 18
+ * Modified :: 2026-12-02
+ * Version  :: 19
  *
  * @uses new SignForm()
  */
@@ -22,13 +22,18 @@ class SignForm extends \Widget {
 	public string $registerText = 'Create new account';
 	public string $guideText = '<div class="-guideline"><h5>คำแนะนำในการเข้าสู่ระบบ</h5><ul><li>ป้อน <b>บัญชีผู้ใช้ (username) หรืออีเมล์ (email)</b> ที่ลงทะเบียนไว้กับเว็บไซท์</li><li>ป้อน <b>รหัสผ่าน (password)</b></li><li>คลิกที่ปุ่ม <strong>เข้าสู่ระบบ (Sign In)</strong></li><li>กรณีลืมรหัสผ่านคลิกที่ <b>ลืมรหัสผ่าน?</b></li><li>กรณีที่ยังไม่มีบัญชีผู้ใช้ กรุณา <strong>สมัครสมาชิก</strong> ก่อน</li></ul></div>';
 
-	function __construct($args = [], ?int $rememberTime = null) {
+	function __construct(
+		$args = [],
+		?string $formAction = null,
+		?int $rememberTime = null,
+		?string $done = null
+	) {
 		parent::__construct(
 			array_replace(
 				[
 					'class' => '-normal',
-					'formAction' => \Url::link(q()), // default current url
-					'done' => 'reload',
+					'formAction' => $formAction ?? \Url::link(q()), // default current url
+					'done' => $done ?? 'reload',
 					'username' => null,
 					'password' => null,
 					'time' => $rememberTime ?? $this->time,
@@ -163,10 +168,6 @@ class SignForm extends \Widget {
 								'rel' => $this->registerRel
 							])
 							: null
-						// '<span class="ui-action">'
-						// . (user_access('register new member') && $this->showRegisterButton ? '<a class="sg-action btn -fill" href="'.\Url::link('user/register', ['ret' => $this->registerReturnUrl, 'rel' => $this->registerRel]).'" data-rel="'.$this->regRel.'"><i class="icon -material">person_add</i><span>'.tr('Create new account').'</span></a> ' : '')
-						// '<div style="height: 16px;"></div>',
-						// '<a class="btn -link -fill" href="javascript:void(0)" onclick="window.location=\''.\Url::link('user/password').'\';return false;"><i class="icon -material -gray">restore</i><span>'.tr('Request new password').'?</span></a></span>',
 					] // children
 				]), // Column
 				$this->showGuide

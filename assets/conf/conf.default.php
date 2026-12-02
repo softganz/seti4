@@ -3,8 +3,8 @@
  * Core     :: Default configuration
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 20xx-xx-xx
- * Modified :: 2026-11-03
- * Version  :: 3
+ * Modified :: 2026-12-02
+ * Version  :: 4
  */
 
 $cfg['version.autoupgrade'] = false;
@@ -100,7 +100,6 @@ $cfg['roles']->member =
 
 $cfg['encode.format'] = 'nl2br'; // text to html encoding format : nls2p , nl2br
 
-$cfg['member.registration.method'] = 'auto'; // method on register is auto , email
 $cfg['member.registration.email'] = 'noreply@' . $_SERVER['SERVER_NAME'];
 $cfg['member.signin.checkip'] = false; // check ip address on member sign in
 $cfg['member.signin.remembertime'] = 10 * 24 * 60; // time in minute = day*24*60 default is 10 days

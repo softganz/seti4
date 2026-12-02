@@ -1,55 +1,73 @@
 <?php
 /**
- * Module Method
+ * User     :: Email Regiser Confirm Page
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 20xx-xx-xx
+ * Modified :: 2026-12-02
+ * Version  :: 2
  *
- * @param Object $self
- * @param Int $var
- * @return String
+ * @uses user/email/confirm
  */
 
-$debug = true;
+declare(strict_types=1);
 
-import('model:user.php');
+namespace User;
 
-function user_email_confirm($self) {
-	$para = para(func_get_args());
-
-	$confirmCode = post('code');
-
-	$self->theme->title = 'User registration confirm';
-
-	user_menu('home', 'home', url());
-	BasicModel::member_menu();
-	$self->theme->navigator = user_menu();
-
-	if (empty($confirmCode)) {
-		$error[] = 'Invalid register confirm code';
+class UserEmailConfirm extends \Page {
+	public string $confirmCode;
+	function __construct() {
+		parent::__construct([
+			'confirmCode' => \Request::all('code')
+		]);
 	}
 
-	if (!$error) {
-		$result = UserModel::emailConfirm('user.email.confirm', $confirmCode);
-
-		if ($result->complete) {
-			$ret .= message('status', 'User registration confirm complete');
-			$ret .=
-				'<p>การยืนยันการสมัครเป็นสมาชิกของเว็บไซท์ '
-				. cfg('domain.short')
-				. ' เสร็จสมบูรณ์ กรุณา Sign in ด้วย username และ password ที่ท่านได้รับจากอีเมล์ เพื่อเข้าสู่ระบบสมาชิกต่อไป</p>';
-			$ret .= R::view(
-				'signform',
-				'{action:"' . url('profile/' . $result->user->uid) . '"}'
-			);
-		} else {
-			$error[] =
-				'Registration confirm error : <ul><li>'
-				. implode('</li><li>', $result->error)
-				. '</li></ul>';
-		}
-	}
-	if ($error) {
-		$ret .= message('error', $error);
+	/**
+	 * Right to build page
+	 *
+	 * @return object|boolean
+	 */
+	function rightToBuild(): object|bool {
+		return match (true) {
+			empty($this->confirmCode) => error(
+				_HTTP_ERROR_BAD_REQUEST,
+				'Invalid register confirm code'
+			),
+			default => true
+		};
 	}
 
-	return $ret;
+	/**
+	 * Build page
+	 *
+	 * return object
+	 */
+	#[\Override]
+	function build(): object {
+		$result = \UserModel::emailConfirm($this->confirmCode);
+		return new \Scaffold(
+			appBar: new \AppBar(title: 'User registration confirm'), // AppBar
+			body: match ($result->complete) {
+				true => new \Widget(
+					children: [
+						'<p>การยืนยันการสมัครเป็นสมาชิกของเว็บไซท์ '
+						. cfg('domain.short')
+						. ' เสร็จสมบูรณ์ กรุณา Sign in ด้วย username และ password ที่ท่านได้รับจากอีเมล์ เพื่อเข้าสู่ระบบสมาชิกต่อไป</p>',
+						new \SignForm(
+							formAction: \Url::link('my'),
+							done: 'reload:' . \Url::link('my')
+						)
+					]
+				),
+				default => new \Widget(
+					children: [
+						'Registration confirm error : ',
+						'<ul><li>'
+						. implode('</li><li>', (array) $result->error)
+						. '</li></ul>'
+					]
+				)
+			}
+		);
+	}
 }
 ?>
