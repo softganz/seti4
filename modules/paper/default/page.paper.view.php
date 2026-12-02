@@ -3,8 +3,8 @@
  * Paper    :: View
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2018-06-04
- * Modified :: 2026-11-17
- * Version  :: 8
+ * Modified :: 2026-12-02
+ * Version  :: 9
  *
  * @param object $nodeInfo
  *
@@ -82,10 +82,12 @@ function paper_view($self, $tpid = null) {
 	// echo 'TPID = '.$tpid.'<br />';
 	$isTopicUser = null;
 	if (\DB::tableExists('%topic_user%')) {
-		$isTopicUser = \DB::select(
-			'SELECT `uid` FROM %topic_user% WHERE `tpid` = :tpid AND `uid` = :uid AND `membership` IN ("Owner","Trainer","Manager") LIMIT 1',
-			var: [':tpid' => $tpid, ':uid' => i()->uid]
-		)->valueOf('uid');
+		$isTopicUser = i()->ok
+			? \DB::select(
+				'SELECT `uid` FROM %topic_user% WHERE `tpid` = :tpid AND `uid` = :uid AND `membership` IN ("Owner","Trainer","Manager") LIMIT 1',
+				var: [':tpid' => $tpid, ':uid' => i()->uid]
+			)->valueOf('uid')
+			: false;
 	}
 
 	if (

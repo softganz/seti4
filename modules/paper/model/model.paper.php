@@ -3,8 +3,8 @@
  * Paper    :: Paper Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-11-21
- * Modified :: 2026-12-01
- * Version  :: 15
+ * Modified :: 2026-12-02
+ * Version  :: 16
  *
  * @uses import('model:paper.php');
  * @uses new PaperModel([])
@@ -12,8 +12,6 @@
  */
 
 namespace Paper\Model;
-
-use Softganz\DB;
 
 class PaperModel extends \NodeModel {
 
@@ -165,8 +163,8 @@ class PaperModel extends \NodeModel {
 
 		if ($right->isAdmin) $result->membership[i()->uid] = 'ADMIN';
 
-		$result->info->membershipType = $result->membership[i()->uid] ?? null;
-		$result->info->orgMemberShipType = $result->orgid ? \DB::select(
+		$result->info->membershipType = i()->ok ? ($result->membership[i()->uid] ?? null) : null;
+		$result->info->orgMemberShipType = i()->ok && $result->orgid ? \DB::select(
 			'SELECT `membership` FROM %org_officer% WHERE `orgId` = :orgId AND `uid` = :userId LIMIT 1',
 			var: [':orgId' => $result->orgid, ':userId' => i()->uid]
 		)->valueOf('membership') : null;
