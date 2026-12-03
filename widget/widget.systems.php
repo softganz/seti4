@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-01
- * Version  :: 136
+ * Modified :: 2026-12-03
+ * Version  :: 137
  *
  * @uses new Widget([key => value,...])
  */
@@ -1035,6 +1035,7 @@ class Card extends Widget {
 		?string $href = null,
 		// ?array $header = null,
 		mixed $child = null,
+		?array $attributes = [],
 		?array $children = []
 	) {
 		parent::__construct(
@@ -1045,6 +1046,7 @@ class Card extends Widget {
 					'style' => $style,
 					'href' => $href,
 					// 'header' => $header,
+					'attribute' => $attributes,
 					'child' => $child,
 					'children' => $children
 				],
