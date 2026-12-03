@@ -3,8 +3,8 @@
  * Widget   :: Inline Ad Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2011-11-04
- * Modified :: 2026-11-26
- * Version  :: 4
+ * Modified :: 2026-12-03
+ * Version  :: 5
  *
  * @param Array $args
  * @param String $para
@@ -57,7 +57,7 @@ function widget_ads() {
 		)->items;
 	}
 
-	srand((float) microtime() * 10000000);
+	srand((int) microtime() * 10000000);
 	$rand_keys =
 		count($result) > $items
 			? ($items == 1
