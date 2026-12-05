@@ -3,8 +3,8 @@
  * DB       :: Database Management
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-28
- * Modified :: 2026-11-18
- * Version  :: 64
+ * Modified :: 2026-12-05
+ * Version  :: 65
  *
  * @param array $args
  * @return object
@@ -407,6 +407,43 @@ class DB {
 				? $tables[$table][$colName]
 				: false)
 			: $tables[$table];
+	}
+
+	/**
+	 * Check for table is lock
+	 * @param string $tableName
+	 * @param string $databaseName
+	 * @return bool
+	 */
+	public static function isTableLock(
+		string $tableName,
+		$databaseName = null
+	): bool {
+		$isTableLock = false;
+
+		if (!$databaseName) {
+			$databaseName = DB::select(
+				'SELECT DATABASE() AS `database` LIMIT 1'
+			)->valueOf('database');
+		}
+
+		$tableName = match (true) {
+			substr($tableName, 0, 1) === '`' => trim($tableName, '`'),
+			substr($tableName, 0, 1) === '%' => trim(db($tableName), '`'),
+			default => trim(db('%' . $tableName . '%'), '`')
+		};
+
+		$dbs = DB::select(
+			'SHOW OPEN TABLES FROM `' . $databaseName . '` LIKE "' . $tableName . '"'
+		);
+
+		foreach ($dbs->items as $rs) {
+			if ($rs->In_use) {
+				$isTableLock = true;
+				break;
+			}
+		}
+		return $isTableLock;
 	}
 
 	// Public instance methods, implementation is in MariaDbEngine
