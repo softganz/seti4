@@ -3,8 +3,8 @@
  * Widget   :: Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-02
- * Version  :: 67
+ * Modified :: 2026-12-04
+ * Version  :: 68
  *
  * @uses new Form([key => value,...])
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -101,6 +101,353 @@ class Form extends Widget {
 	// 		}
 	// 	}
 	// }
+
+	// Form elements
+
+	/**
+	 * Form type text
+	 *
+	 * @param string|null $id
+	 * @param string|null $class
+	 * @param string|null $label
+	 * @param string|null $style
+	 * @param boolean $require
+	 * @param string|null $name
+	 * @param string|integer|float|null|null $value
+	 * @param integer|null $maxLength
+	 * @param string|null $placeholder
+	 * @param string|null $autocomplete
+	 * @param string|null $autocompleteUrl
+	 * @param integer|null $size
+	 * @param boolean $readonly
+	 * @param array $attributes
+	 * @return array
+	 */
+	public static function text(
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		?string $label = null,
+		bool $require = false,
+		?string $name = null,
+		string|int|float|null $value = null,
+		?int $maxLength = null,
+		?string $placeholder = null,
+		?string $autocomplete = null,
+		?string $autocompleteUrl = null,
+		?int $size = null,
+		bool $readonly = false,
+		array $attributes = []
+	): array {
+		return [
+			'type' => 'text',
+			'id' => $id,
+			'class' => $class,
+			'style' => $style,
+			'label' => $label,
+			'require' => $require,
+			'name' => $name,
+			'value' => $value,
+			'maxLength' => $maxLength,
+			'placeholder' => $placeholder,
+			'autocomplete' => $autocomplete,
+			'autocompleteUrl' => $autocompleteUrl,
+			'size' => $size,
+			'readonly' => $readonly,
+			'attribute' => $attributes
+		];
+	}
+
+	/**
+	 * Form type password
+	 *
+	 * @param string|null $id
+	 * @param string|null $class
+	 * @param string|null $style
+	 * @param string|null $label
+	 * @param boolean $require
+	 * @param string|null $name
+	 * @param string|integer|float|null|null $value
+	 * @param integer|null $maxLength
+	 * @param string|null $placeholder
+	 * @param integer|null $size
+	 * @param boolean $readonly
+	 * @param array $attributes
+	 * @return array
+	 */
+	public static function password(
+		?string $id = null,
+		?string $class = null,
+		?string $label = null,
+		?string $style = null,
+		bool $require = false,
+		?string $name = null,
+		string|int|float|null $value = null,
+		?int $maxLength = null,
+		?string $placeholder = null,
+		?int $size = null,
+		bool $readonly = false,
+		array $attributes = []
+	): array {
+		return [
+			'type' => 'password',
+			'id' => $id,
+			'class' => $class,
+			'style' => $style,
+			'label' => $label,
+			'require' => $require,
+			'name' => $name,
+			'value' => $value,
+			'maxLength' => $maxLength,
+			'placeholder' => $placeholder,
+			'size' => $size,
+			'readonly' => $readonly,
+			'attribute' => $attributes
+		];
+	}
+
+	/**
+	 * Form type textarea
+	 *
+	 * @param string|null $id
+	 * @param string|null $class
+	 * @param string|null $style
+	 * @param string|null $label
+	 * @param boolean $require
+	 * @param string|null $name
+	 * @param string|integer|float|null|null $value
+	 * @param string|null $placeholder
+	 * @param integer|null $cols
+	 * @param integer|null $rows
+	 * @param boolean $readonly
+	 * @param array $attributes
+	 * @return array
+	 */
+	public static function textarea(
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		?string $label = null,
+		bool $require = false,
+		?string $name = null,
+		string|int|float|null $value = null,
+		?string $placeholder = null,
+		?int $cols = null,
+		?int $rows = null,
+		bool $readonly = false,
+		array $attributes = []
+	): array {
+		return [
+			'type' => 'textarea',
+			'id' => $id,
+			'class' => $class,
+			'style' => $style,
+			'label' => $label,
+			'require' => $require,
+			'name' => $name,
+			'value' => $value,
+			'placeholder' => $placeholder,
+			'cols' => $cols,
+			'rows' => $rows,
+			'readonly' => $readonly,
+			'attribute' => $attributes
+		];
+	}
+
+	/**
+	 * Form type radio
+	 *
+	 * @param string|null $id
+	 * @param string|null $class
+	 * @param string|null $style
+	 * @param string|null $label
+	 * @param boolean $require
+	 * @param string|null $name
+	 * @param mixed $value
+	 * @param mixed $choices
+	 * @param boolean $readonly
+	 * @param string|null $display
+	 * @param string|null $namePrefix
+	 * @param string|null $onChange
+	 * @param array $attributes
+	 * @return array
+	 */
+	public static function radio(
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		?string $label = null,
+		bool $require = false,
+		?string $name = null,
+		mixed $value = null,
+		mixed $choices = [],
+		bool $readonly = false,
+		?string $display = null,
+		?string $namePrefix = null,
+		?string $onChange = null,
+		array $attributes = []
+	): array {
+		return [
+			'type' => 'radio',
+			'id' => $id,
+			'class' => $class,
+			'style' => $style,
+			'label' => $label,
+			'require' => $require,
+			'name' => $name,
+			'value' => $value,
+			'choices' => $choices,
+			'display' => $display,
+			'namePrefix' => $namePrefix,
+			'onChange' => $onChange,
+			'readonly' => $readonly,
+			'attribute' => $attributes
+		];
+	}
+
+	/**
+	 * Form type checkbox
+	 *
+	 * @param string|null $id
+	 * @param string|null $class
+	 * @param string|null $style
+	 * @param string|null $label
+	 * @param boolean $require
+	 * @param boolean $multiple
+	 * @param string|null $name
+	 * @param mixed $value
+	 * @param mixed $choices
+	 * @param boolean $readonly
+	 * @param string|null $display
+	 * @param string|null $namePrefix
+	 * @param string|null $onChange
+	 * @param array $attributes
+	 * @return array
+	 */
+	public static function checkbox(
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		?string $label = null,
+		bool $require = false,
+		bool $multiple = false,
+		?string $name = null,
+		mixed $value = null,
+		mixed $choices = [],
+		bool $readonly = false,
+		?string $display = null,
+		?string $namePrefix = null,
+		?string $onChange = null,
+		array $attributes = []
+	): array {
+		return [
+			'type' => 'checkbox',
+			'id' => $id,
+			'class' => $class,
+			'style' => $style,
+			'label' => $label,
+			'require' => $require,
+			'multiple' => $multiple,
+			'name' => $name,
+			'value' => $value,
+			'choices' => $choices,
+			'display' => $display,
+			'namePrefix' => $namePrefix,
+			'onChange' => $onChange,
+			'readonly' => $readonly,
+			'attribute' => $attributes
+		];
+	}
+
+	/**
+	 * Form type select
+	 *
+	 * @param string|null $id
+	 * @param string|null $class
+	 * @param string|null $style
+	 * @param string|null $label
+	 * @param boolean $require
+	 * @param boolean $multiple
+	 * @param string|null $name
+	 * @param mixed $value
+	 * @param mixed $choices
+	 * @param boolean $readonly
+	 * @param string|null $onChange
+	 * @param array $attributes
+	 * @return array
+	 */
+	public static function select(
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		?string $label = null,
+		bool $require = false,
+		bool $multiple = false,
+		?string $name = null,
+		mixed $value = null,
+		mixed $choices = [],
+		bool $readonly = false,
+		?string $onChange = null,
+		array $attributes = []
+	): array {
+		return [
+			'type' => 'select',
+			'id' => $id,
+			'class' => $class,
+			'style' => $style,
+			'label' => $label,
+			'require' => $require,
+			'multiple' => $multiple,
+			'name' => $name,
+			'value' => $value,
+			'choices' => $choices,
+			'onChange' => $onChange,
+			'readonly' => $readonly,
+			'attribute' => $attributes
+		];
+	}
+
+	/**
+	 * Form type button
+	 *
+	 * @param string|null $id
+	 * @param string|null $class
+	 * @param string|null $style
+	 * @param string|null $name
+	 * @param object|null $icon
+	 * @param string|null $text
+	 * @param string|null $value
+	 * @param boolean $readonly
+	 * @param string|null $onChange
+	 * @param array $attributes
+	 * @return array
+	 */
+	public static function button(
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		?string $name = null,
+		?object $icon = null,
+		?string $text = null,
+		?string $value = null,
+		bool $readonly = false,
+		?string $onChange = null,
+		array $attributes = []
+	): array {
+		return [
+			'type' => 'button',
+			'id' => $id,
+			'class' => $class,
+			'style' => $style,
+			'name' => $name,
+			'icon' => $icon,
+			'text' => $text,
+			'value' => $value,
+			'onChange' => $onChange,
+			'readonly' => $readonly,
+			'attribute' => $attributes
+		];
+	}
 
 	function count() {
 		return count($this->children);
