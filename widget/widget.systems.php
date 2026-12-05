@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
  * Modified :: 2026-12-03
- * Version  :: 137
+ * Version  :: 138
  *
  * @uses new Widget([key => value,...])
  */
@@ -747,6 +747,7 @@ class Container extends Widget {
 		?string $class = null,
 		?string $style = null,
 		?string $tagName = 'div',
+		?string $dataUrl = null,
 		mixed $child = null,
 		?array $children = []
 	) {
@@ -757,6 +758,7 @@ class Container extends Widget {
 					'class' => $class,
 					'style' => $style,
 					'tagName' => $tagName,
+					'dataUrl' => $dataUrl,
 					'child' => $child,
 					'children' => $children
 				],
@@ -850,8 +852,28 @@ class ListOrder extends Widget {
 	protected ?string $tagName = 'ul';
 	public ?array $childContainer = ['tagName' => 'li', 'class' => '-item'];
 
-	function __construct($args = []) {
-		parent::__construct($args);
+	function __construct(
+		$args = [],
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		?string $type = null,
+		mixed $child = null,
+		?array $children = []
+	) {
+		parent::__construct(
+			array_replace(
+				[
+					'id' => $id,
+					'class' => $class,
+					'style' => $style,
+					'type' => $type,
+					'child' => $child,
+					'children' => $children
+				],
+				$args
+			)
+		);
 		if (!empty($this->type)) {
 			$this->tagName = $this->type;
 		}
@@ -1126,6 +1148,7 @@ class Nav extends Widget {
 		?string $direction = null,
 		?string $mainAxisAlignment = null,
 		?string $crossAxisAlignment = null,
+		mixed $child = null,
 		?array $children = []
 	) {
 		parent::__construct(
@@ -1138,6 +1161,7 @@ class Nav extends Widget {
 					'direction' => $direction,
 					'mainAxisAlignment' => $mainAxisAlignment,
 					'crossAxisAlignment' => $crossAxisAlignment,
+					'child' => $child,
 					'children' => $children
 				],
 				$args
@@ -1354,7 +1378,7 @@ class DebugMsg extends Widget {
 				'<div>' . self::printObject($this->msg, $this->varName) . '</div>';
 		} elseif (
 			isset($this->msg) &&
-			preg_match('/^(SELECT|UPDATE|INSERT|DELETE)/i', trim($this->msg))
+			preg_match('/^(SELECT|UPDATE|INSERT|DELETE|WITH)/i', trim($this->msg))
 		) {
 			$this->msg = '<pre>' . $this->msg . '</pre>';
 		} elseif (!isset($this->msg)) {
