@@ -6,8 +6,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
- * @modify  :: 2026-11-29
- * @version :: 58
+ * @modify  :: 2026-12-05
+ * @version :: 59
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -57,9 +57,9 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 55);
-cfg('core.version', '4.5.rc');
-cfg('core.release', '2026-11-11');
+cfg('core.version.code', 59);
+cfg('core.version', '4.5');
+cfg('core.release', '2026-12-04');
 cfg('core.location', ini_get('include_path'));
 cfg('core.folder', _CORE_FOLDER);
 cfg('core.config', _CONFIG_FILE);
@@ -152,7 +152,8 @@ function fileNotFound($message = null) {
  * @return string file content
  */
 function loadJS($requestFile, $ext) {
-	// $cacheTime = defined(_DEV_MODE) && _DEV_MODE ? 0 : 1*60*60; // in minutes
+	$cacheTime = defined('_DEV_MODE') && _DEV_MODE ? 0 : 3 * 24 * 60 * 60; // in minutes
+	// $cacheTime = 3 * 24 * 60 * 60; // in minutes
 	$dir = explode('/', dirname($requestFile));
 	$module = end($dir);
 
@@ -187,22 +188,44 @@ function loadJS($requestFile, $ext) {
 
 	header('Content-Type: ' . $headerType);
 
-	// if ($cacheTime > 0) {
-	// 	header("Cache-Control: public, max-age=" . $cacheTime); // HTTP/1.1
-	// 	header("Expires: " . gmdate("D, d M Y H:i:s", time() + $cacheTime) . " GMT");
-	// } else {
-	header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // Date in the past
-	header('Cache-Control: no-cache, must-revalidate'); // HTTP/1.1
-	header('Pragma: no-cache'); // HTTP/1.0
-	// }
-	header('Date: ' . gmdate('D, d M Y H:i:s') . ' GMT'); // always modified
-	header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT'); // always modified
+	if ($cacheTime > 0) {
+		header('Cache-Control: public, max-age=' . $cacheTime); // HTTP/1.1
+		header(
+			'Expires: ' . gmdate('D, d M Y H:i:s', time() + $cacheTime) . ' GMT'
+		);
+	} else {
+		header('Pragma: no-cache'); // HTTP/1.0
+		header('Cache-Control: no-cache, must-revalidate'); // HTTP/1.1
+		header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // Date in the past
+	}
+	if (!file_exists($fileName)) {
+		return '';
+	}
+
+	$fileTime = filemtime($fileName);
+	$etag = '"' . md5($fileName . $fileTime . filesize($fileName)) . '"';
+	header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $fileTime) . ' GMT');
+	header('ETag: ' . $etag);
+
+	// Send 304 when the browser copy is still current to save bandwidth
+	$ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
+	$ifModifiedSince = isset($_SERVER['HTTP_IF_MODIFIED_SINCE'])
+		? strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE'])
+		: false;
+
+	if (
+		($ifNoneMatch !== '' && $ifNoneMatch === $etag) ||
+		($ifNoneMatch === '' &&
+			$ifModifiedSince !== false &&
+			$ifModifiedSince >= $fileTime)
+	) {
+		http_response_code(304);
+		return '';
+	}
 
 	// echo "Request = $requestFile \r\nModule = $module \r\nFile location = $fileName\r\n\r\n";
 
-	if (file_exists($fileName)) {
-		require $fileName;
-	}
+	require $fileName;
 	// else echo '// '.$requestFile.' '.$fileName.' not found!!!';
 
 	// $logFile = '/tmp/js_load.log';
@@ -723,7 +746,6 @@ function sgSendLog($data = []) {
 	$forceSend = $_GET['forceSendLog'];
 	$sendLogToUrl = $forceSend ? $forceSend : cfg('error')->sendLog->toUrl;
 	$domainNotSendLog = (array) cfg('error')->sendLog->domainNotSend;
-
 	if (empty($sendLogToUrl)) {
 		return;
 	}
@@ -816,11 +838,7 @@ function sgIsFatalError($code) {
  * Function to run when progrom is done
  */
 function sgShutdown() {
-	global $R;
 	$error = error_get_last();
-	if (is_object($R->myDb) && method_exists($R->myDb, 'close')) {
-		$R->myDb->close();
-	}
 	if (sgIsFatalError($error['type'])) {
 		sgErrorHandler(
 			$error['type'],
