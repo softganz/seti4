@@ -3,8 +3,8 @@
  * Widget   :: InlineEdit
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-12-08
- * Modified :: 2026-11-21
- * Version  :: 50
+ * Modified :: 2026-12-03
+ * Version  :: 51
  *
  * @param array $args
  *
@@ -29,12 +29,30 @@ class InlineEdit extends Widget {
 	private $editFieldClassName = 'inlineedit-field';
 	private $viewFieldClassName = 'inlineedit-view';
 
-	function __construct($args = []) {
-		parent::__construct($args);
-
-		// if ($this->editMode && !$this->useParentEditClass) $this->class .= ' ' . $this->editModeClassName;
-		// if ($this->editMode && $this->action) $this->attribute['data-action'] = $this->action;
-
+	function __construct(
+		$args = [],
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		?bool $editMode = false,
+		?bool $useParentEditClass = false,
+		mixed $child = null,
+		?array $children = []
+	) {
+		parent::__construct(
+			array_replace(
+				[
+					'id' => $id,
+					'class' => $class,
+					'style' => $style,
+					'editMode' => $editMode,
+					'useParentEditClass' => $useParentEditClass,
+					'child' => $child,
+					'children' => $children
+				],
+				$args
+			)
+		);
 		if ($this->editMode && !$this->useParentEditClass) {
 			$this->class .= ' ' . $this->editModeClassName;
 		}
@@ -42,6 +60,20 @@ class InlineEdit extends Widget {
 			$this->attribute['data-action'] = $this->action;
 		}
 	}
+
+	// function __construct($args = [], ?array $children = []) {
+	// 	parent::__construct($args);
+
+	// 	// if ($this->editMode && !$this->useParentEditClass) $this->class .= ' ' . $this->editModeClassName;
+	// 	// if ($this->editMode && $this->action) $this->attribute['data-action'] = $this->action;
+
+	// 	if ($this->editMode && !$this->useParentEditClass) {
+	// 		$this->class .= ' ' . $this->editModeClassName;
+	// 	}
+	// 	if ($this->editMode && $this->action) {
+	// 		$this->attribute['data-action'] = $this->action;
+	// 	}
+	// }
 
 	/**
 	 * Init widget
