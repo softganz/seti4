@@ -3,8 +3,8 @@
  * Core     :: Init Web
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-11-26
- * Version  :: 45
+ * Modified :: 2026-12-05
+ * Version  :: 46
  */
 
 global $R;
@@ -309,7 +309,7 @@ try {
 } catch (Exception $exception) {
 	throw new Exception(
 		'[Database Connection]' . $exception->getMessage(),
-		$exception->getCode()
+		_HTTP_ERROR_SERVICE_UNAVAILABLE
 	);
 }
 
