@@ -3,8 +3,8 @@
  * Core     :: Core Function
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-11-30
- * Version  :: 54
+ * Modified :: 2026-12-05
+ * Version  :: 55
  */
 
 /* Core Function */
@@ -1015,7 +1015,7 @@ function tr($text, $translateText = null) {
  * @param string $key
  * @param mixed $value
  * @param int $pos
- * @return void
+ * @return array|string|void
  */
 function head($key = null, $value = null, $pos = null) {
 	static $items = [];
