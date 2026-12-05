@@ -3,8 +3,8 @@
  * Core Function :: Controller Process Web Configuration and Request
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2006-12-16
- * Modified :: 2026-11-26
- * Version  :: 72
+ * Modified :: 2026-12-05
+ * Version  :: 73
  */
 
 /*************************************************************
@@ -35,7 +35,6 @@ class R {
 	public object $DB;
 	public object $myDb;
 	public string $query;
-	public array $query_items = [];
 
 	function __construct() {
 		$this->setting = (object) [];
@@ -47,6 +46,12 @@ class R {
 			'type' => null,
 			'OS' => 'web',
 			'theme' => null
+		];
+		$this->DB = (object) [
+			'version' => null,
+			'queryTimes' => 0,
+			'connection' => null,
+			'queryItems' => []
 		];
 	}
 

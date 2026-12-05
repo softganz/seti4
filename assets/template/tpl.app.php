@@ -165,16 +165,7 @@ echo implode(_NL, head());
 </div><!--footer-wrapper-->
 
 </div><!--page-wrapper-->
-<?php
-if (debug('query')) {
-	echo '<strong>Query time = '
-		. $GLOBALS['mysql']->query_times
-		. ' ms.</strong><br />';
-	print_o($GLOBALS['mysql']->query_items, '$mysql', 1);
-	print_o(mydb()->_query_items, '$mydb', 1);
-}
-echo eval_php(cfg('web.complete'), _NL, _NL);
-?>
+<?php echo eval_php(cfg('web.complete'), _NL, _NL); ?>
 <script type="text/javascript">
 <?php if (cfg('tracking') && _ON_HOST) {
 	foreach (cfg('tracking') as $tracker => $track_id) {

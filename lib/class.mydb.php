@@ -3,8 +3,8 @@
  * MyDb     :: Database Management
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2009-07-06
- * Modified :: 2026-10-03
- * Version  :: 17
+ * Modified :: 2026-12-05
+ * Version  :: 18
  *
  * @uses mydb::select(stmt, where, var)
  * @uses mydb::query(stmt, where, var)
@@ -119,6 +119,7 @@ class MyDb {
 	 * @param String $dbUri
 	 */
 	function __construct($dbUri = null) {
+		$out = [];
 		if (is_string($dbUri)) {
 			$this->dbUri = $dbUri;
 			preg_match(
@@ -544,7 +545,7 @@ class MyDb {
 		$optionPara = '{}';
 		$debug = false;
 		$myDb = mydb();
-
+		$options = (object) [];
 		//$myDb = $isExtDb ? $isExtDb : mydb();
 
 		mydb()->_query_count++;
@@ -724,7 +725,7 @@ class MyDb {
 			$myDb->_query_items[] = $queryMsg;
 			mydb()->_query = $queryMsg;
 			R('query', $queryMsg);
-			R()->query_items[] = $queryMsg;
+			R('DB')->queryItems[] = $queryMsg;
 
 			if ($error) {
 				mydb()->_watchlog = false;
@@ -934,7 +935,7 @@ class MyDb {
 		}
 
 		$myDb->_query_items[] = $queryMsg;
-		R()->query_items[] = $queryMsg;
+		R('DB')->queryItems[] = $queryMsg;
 
 		$selectResult->_type = 'record set';
 		$selectResult->_empty = true;
@@ -1215,7 +1216,7 @@ class MyDb {
 	 *
 	 * @param String $table
 	 * @param String $col_name
-	 * @return Array
+	 * @return object
 	 */
 	public static function columns($table, $col_name = '', $dbname = '') {
 		static $tables = null;
@@ -1285,7 +1286,7 @@ class MyDb {
 	 *
 	 * @param String $table_name
 	 * @param String $col_name
-	 * @return Array
+	 * @return array|bool
 	 */
 	public static function get_set_member($table_name = null, $col_name = null) {
 		$rs = mydb::columns($table_name, $col_name);
@@ -1509,6 +1510,7 @@ class MyDb {
 	public static function printTable($dbs, $options = '{}') {
 		$defaults = '{class: ""}';
 		$options = \SG\json_decode($options, $defaults);
+		$thead = [];
 
 		if (is_array($dbs->items)) {
 			foreach (reset($dbs->items) as $key => $value) {

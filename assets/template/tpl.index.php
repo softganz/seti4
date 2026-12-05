@@ -272,17 +272,17 @@ function detectColorScheme(){
 </div><!--page-wrapper-->
 <?php
 if (debug('query')) {
-	echo '<strong>DB '
-		. count((array) R('query_items'))
+	echo '<strong>Total '
+		. count((array) R('DB')->queryItems)
 		. ' queries in '
-		. $GLOBALS['R']->myDb->_query_times
+		. number_format(R('DB')->queryTimes, 2)
 		. ' ms.</strong><br />';
-	echo '<b>$DB</b><ol>';
-	foreach ((array) R('query_items') as $query) {
+	echo '<b>DB()</b><ol>';
+	foreach ((array) R('DB')->queryItems as $query) {
 		echo '<li>' . $query . '</li>';
 	}
 	echo '</ul>';
-	echo '<b>$mydb</b><ol>';
+	echo '<b>mydb()</b><ol>';
 	foreach (mydb()->_query_items as $query) {
 		echo '<li>' . $query . '</li>';
 	}

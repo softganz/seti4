@@ -7,8 +7,8 @@
  *
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-11-03
- * Modified :: 2026-11-03
- * Version  :: 1
+ * Modified :: 2026-12-05
+ * Version  :: 2
  */
 
 declare(strict_types=1);
@@ -83,7 +83,12 @@ class ProgressDbEngine implements DbEngineInterface {
 			);
 		}
 
-		if (preg_match('/(LIMIT\s.*1|FETCH\s+FIRST\s+1\s+ROWS\s+ONLY)\s*;?$/i', $this->stmt)) {
+		if (
+			preg_match(
+				'/(LIMIT\s.*1|FETCH\s+FIRST\s+1\s+ROWS\s+ONLY)\s*;?$/i',
+				$this->stmt
+			)
+		) {
 			$result = new DbSelect(reset($this->items));
 		} else {
 			$result = new DbSelect([
@@ -165,7 +170,6 @@ class ProgressDbEngine implements DbEngineInterface {
 		$this->replaceWhere();
 		$this->replaceVariable();
 		$this->replaceTable();
-
 	}
 
 	function selectResult() {
@@ -488,8 +492,15 @@ class ProgressDbEngine implements DbEngineInterface {
 		// uri: progress://username:password@host[:port]/database
 		if (is_string($connection['uri'] ?? null)) {
 			$parts = parse_url($connection['uri']);
-			if (!$parts || ($parts['scheme'] ?? '') !== 'progress' || empty($parts['host']) || empty($parts['path'])) {
-				throw new \Exception('+Progress connection uri must be progress://username:password@host[:port]/database');
+			if (
+				!$parts ||
+				($parts['scheme'] ?? '') !== 'progress' ||
+				empty($parts['host']) ||
+				empty($parts['path'])
+			) {
+				throw new \Exception(
+					'+Progress connection uri must be progress://username:password@host[:port]/database'
+				);
 			}
 			$connection['user'] = rawurldecode($parts['user'] ?? '');
 			$connection['password'] = rawurldecode($parts['password'] ?? '');
@@ -499,14 +510,21 @@ class ProgressDbEngine implements DbEngineInterface {
 		}
 
 		if (empty($connection['host']) || empty($connection['database'])) {
-			throw new \Exception('+Progress connection requires uri or host and database');
+			throw new \Exception(
+				'+Progress connection requires uri or host and database'
+			);
 		}
 
 		// ODBC driver name as installed on the server, e.g. from odbcinst.ini
 		$driver = $connection['driver'] ?? 'Progress OpenEdge Driver';
-		$dsn = 'Driver={' . $driver . '};HOST=' . $connection['host']
+		$dsn =
+			'Driver={'
+			. $driver
+			. '};HOST='
+			. $connection['host']
 			. (empty($connection['port']) ? '' : ';PORT=' . $connection['port'])
-			. ';DBN=' . $connection['database'];
+			. ';DBN='
+			. $connection['database'];
 
 		$this->connection = (object) $connection;
 		$start_time = microtime(true);
@@ -518,7 +536,7 @@ class ProgressDbEngine implements DbEngineInterface {
 				$connection['password'] ?? null,
 				[
 					\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-					\PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+					\PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC
 				]
 			);
 		} catch (\PDOException $e) {
@@ -917,7 +935,7 @@ class ProgressDbEngine implements DbEngineInterface {
 		// Save query history
 		if (function_exists('R')) {
 			R('query', $stmt);
-			R()->query_items[] = $stmt;
+			R('DB')->queryItems[] = $stmt;
 			R(
 				'error',
 				$error

@@ -3,8 +3,8 @@
  * core     :: Common class
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-07-09
- * Modified :: 2026-11-19
- * Version  :: 29
+ * Modified :: 2026-12-05
+ * Version  :: 30
  */
 
 /********************************************
@@ -213,7 +213,7 @@ class Session implements SessionHandlerInterface {
 		// echo 'SESSION OPEN<br>';
 		// Capture PDO connection while it's still alive
 		if (function_exists('R')) {
-			$DB = R('DB');
+			$DB = R('DB')->connection;
 			if ($DB && $DB->PDO()) $this->PDO = $DB->PDO();
 		}
 		return true;

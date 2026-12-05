@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-28
  * Modified :: 2026-12-05
- * Version  :: 65
+ * Version  :: 66
  *
  * @param array $args
  * @return object
@@ -449,5 +449,10 @@ class DB {
 	// Public instance methods, implementation is in MariaDbEngine
 	function PDO() {
 		return $this->engine->PDO();
+	}
+
+	// Seconds taken by the engine to open the connection, null if not measured
+	function connectionTime(): ?float {
+		return $this->engine->connectionTime ?? null;
 	}
 }

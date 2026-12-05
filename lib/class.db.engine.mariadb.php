@@ -6,8 +6,8 @@
  *
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-11-03
- * Modified :: 2026-11-19
- * Version  :: 6
+ * Modified :: 2026-12-05
+ * Version  :: 7
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ class MariaDbEngine implements DbEngineInterface {
 		if (isset($args['connection']) && $args['connection']) {
 			$this->createDbConnection($args['connection']);
 		} elseif (function_exists('R')) {
-			$this->PDO = R()->DB->PDO();
+			$this->PDO = R('DB')->connection->PDO();
 			$this->status = (bool) $this->PDO;
 		}
 
@@ -231,6 +231,7 @@ class MariaDbEngine implements DbEngineInterface {
 
 			// Select complete
 			$end = microtime(true);
+			$this->addQueryTime($end - $start);
 			$this->updateLastQueryStmt(
 				'Select',
 				$this->formatStmt([
@@ -339,6 +340,7 @@ class MariaDbEngine implements DbEngineInterface {
 
 		// Query complete
 		$end = microtime(true);
+		$this->addQueryTime($end - $start);
 		$this->updateLastQueryStmt(
 			'Query',
 			$this->formatStmt([
@@ -1007,6 +1009,16 @@ class MariaDbEngine implements DbEngineInterface {
 		return $jsonString;
 	}
 
+	// Accumulate total query time (ms) into R('queryTimes')
+	private function addQueryTime(float $seconds): void {
+		if (function_exists('R')) {
+			R('DB')->queryTimes = round(
+				(R('DB')->queryTimes ?? 0) + $seconds * 1000,
+				2
+			);
+		}
+	}
+
 	private function updateLastQueryStmt(
 		string $method,
 		string $stmt,
@@ -1051,7 +1063,7 @@ class MariaDbEngine implements DbEngineInterface {
 		// Save query history
 		if (function_exists('R')) {
 			R('query', $stmt);
-			R()->query_items[] = $stmt;
+			R('DB')->queryItems[] = $stmt;
 			R(
 				'error',
 				$error

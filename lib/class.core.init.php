@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
  * Modified :: 2026-12-05
- * Version  :: 46
+ * Version  :: 47
  */
 
 global $R;
@@ -78,6 +78,7 @@ if (preg_match('/^\((.*)\)\/(.*)/', $request, $out)) {
 }
 
 $R = new R();
+
 R('request', $request);
 R(
 	'configFolder',
@@ -296,22 +297,37 @@ error_reporting(cfg('error_reporting'));
 //echo 'error after load config '.error_reporting().' : '.decbin(error_reporting()).'<br />';
 
 // Create new mydb database constant, If cannot connect DB class will throw exception
+$dbArgs = [
+	'connection' => [
+		'uri' => cfg('db'),
+		'characterSetName' => cfg('db.character_set_name')
+	]
+];
 try {
-	R(
-		'DB',
-		new \DB([
-			'connection' => [
-				'uri' => cfg('db'),
-				'characterSetName' => cfg('db.character_set_name')
-			]
-		])
-	);
+	R('DB')->connection = new \DB($dbArgs);
 } catch (Exception $exception) {
 	throw new Exception(
 		'[Database Connection]' . $exception->getMessage(),
 		_HTTP_ERROR_SERVICE_UNAVAILABLE
 	);
 }
+
+// <strong>อุ๊บ!!! เว็บไซท์ของเราให้บริการไม่ทันเสียแล้ว</strong><br /><br />ขออภัยด้วยนะคะ มีความเป็นไปได้สูงว่าเครื่องเซิร์ฟเวอร์กำลังทำงานหนักจนไม่สามารถให้บริการได้ทัน เว็บไซท์จึงหยุดการบริการชั่วคราว อีกสักครู่ขอให้ท่านแวะมาดูใหม่นะคะ
+
+// // Retry the connection once if the first attempt is slow
+// if (
+// 	R('DB')->connection->connectionTime() > cfg('system')->maxDbConnectionTime
+// ) {
+// 	R('DB')->connection = new \DB($dbArgs);
+// 	if (
+// 		R('DB')->connection->connectionTime() > cfg('system')->maxDbConnectionTime
+// 	) {
+// 		throw new Exception(
+// 			'+ฐานข้อมูลยังไม่สามารถรองรับการใช้งานหนักได้',
+// 			_HTTP_ERROR_SERVICE_UNAVAILABLE
+// 		);
+// 	}
+// }
 
 // If connect database error, end process
 try {
@@ -337,11 +353,6 @@ try {
 		'[Database Connection]' . $exception->getMessage(),
 		$exception->getCode()
 	);
-}
-
-// <strong>อุ๊บ!!! เว็บไซท์ของเราให้บริการไม่ทันเสียแล้ว</strong><br /><br />ขออภัยด้วยนะคะ มีความเป็นไปได้สูงว่าเครื่องเซิร์ฟเวอร์กำลังทำงานหนักจนไม่สามารถให้บริการได้ทัน เว็บไซท์จึงหยุดการบริการชั่วคราว อีกสักครู่ขอให้ท่านแวะมาดูใหม่นะคะ
-if (R('DB')->connectionTime > cfg('system')->maxDbConnectionTime) {
-	throw new Exception('+ฐานข้อมูลยังไม่สามารถรองรับการใช้งานหนักได้');
 }
 
 R('DB')->version = \DB::select('SELECT VERSION() `version` LIMIT 1')->version;
