@@ -2,8 +2,8 @@
  * sgui     :: Javascript Library For SoftGanz
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-12-24
- * Modified :: 2026-11-16
- * Version  :: 86
+ * Modified :: 2026-12-05
+ * Version  :: 87
  */
 'use strict';
 
@@ -3944,26 +3944,28 @@ let sgDrawMap = function (thisMap, options = {}) {
 		});
 	}
 
-	if (settings.address) {
-		$.each(settings.address, function (i, address) {
-			// console.log(address)
-			GMaps.geocode({
-				address: address,
-				callback: function (results, status) {
-					if (status == 'OK') {
-						let latlng = results[0].geometry.location;
-						if (!is_point && i == 0) $map.setCenter(latlng.lat(), latlng.lng());
-						$map.addMarker({
-							lat: latlng.lat(),
-							lng: latlng.lng(),
-							icon: 'https://softganz.com/library/img/geo/circle-green.png',
-							infoWindow: { content: address },
-						});
-					}
-				},
-			});
-		});
-	}
+	// // Show address location on map
+	// // Expensive cost
+	// if (settings.address) {
+	// 	$.each(settings.address, function (i, address) {
+	// 		// console.log(address)
+	// 		GMaps.geocode({
+	// 			address: address,
+	// 			callback: function (results, status) {
+	// 				if (status == 'OK') {
+	// 					let latlng = results[0].geometry.location;
+	// 					if (!is_point && i == 0) $map.setCenter(latlng.lat(), latlng.lng());
+	// 					$map.addMarker({
+	// 						lat: latlng.lat(),
+	// 						lng: latlng.lng(),
+	// 						icon: 'https://softganz.com/library/img/geo/circle-green.png',
+	// 						infoWindow: { content: address },
+	// 					});
+	// 				}
+	// 			},
+	// 		});
+	// 	});
+	// }
 
 	if (settings.showGetCurrent) {
 		$('#getgis').click(function () {
