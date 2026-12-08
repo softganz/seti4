@@ -3,67 +3,76 @@
  * System   :: Issue Home Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-14
- * Modified :: 2026-09-25
- * Version  :: 25
- *
- * @return Widget
+ * Modified :: 2026-12-08
+ * Version  :: 26
  *
  * @uses system/issue
  */
 
-use Softganz\DB;
+namespace System;
 
-class SystemIssueHome extends Page {
-	public $issueType;
-	public $status;
-	public $host;
-	public $items = 1000;
-	public $right;
+class SystemIssueHome extends \Page {
+	public ?string $issueType = null;
+	public ?int $status = null;
+	public ?string $host = null;
+	public int $items = 1000;
+	public object $right;
 
 	function __construct() {
 		parent::__construct([
-			'issueType' => SG\getFirst(Request::all('type')),
-			'status' => SG\getFirst(Request::all('status')),
-			'host' => SG\getFirst(Request::all('host')),
-			'items' => SG\getFirstInt(Request::all('items'), $this->items),
+			'issueType' => \Request::all('type'),
+			'status' => \Request::all('status'),
+			'host' => \Request::all('host'),
+			'items' => \Request::all('items', 'int', $this->items),
 			'right' => (object) [
 				'access' => is_admin()
 			]
 		]);
 	}
 
-	function rightToBuild() {
-		if (!$this->right->access) {
-			return error(_HTTP_ERROR_FORBIDDEN, 'Access Denied');
-		}
-		return true;
+	/**
+	 * Right to build
+	 *
+	 * @return object|boolean
+	 */
+	function rightToBuild(): object|bool {
+		return match (true) {
+			!$this->right->access => error(_HTTP_ERROR_FORBIDDEN, 'Access Denied'),
+			default => true
+		};
 	}
 
-	function build() {
+	/**
+	 * Build page
+	 *
+	 * @return object
+	 */
+	#[\Override]
+	function build(): object {
 		head('googlead', '<script></script>');
 
 		$dbs = $this->getData();
 
-		return new Scaffold([
-			'appBar' => new AppBar([
-				'title' => $dbs->count . ' Issues Report',
-				'trailing' => $this->trailing()
-			]), // AppBar
-			'body' => new Container([
-				'class' => 'system-issue-list',
-				'children' => [
+		return new \Scaffold(
+			appBar: new \AppBar(
+				title: $dbs->count . ' Issues Report',
+				trailing: $this->trailing()
+			), // AppBar
+			script: $this->script(),
+			body: new \Container(
+				class: 'system-issue-list',
+				children: [
 					empty($this->host) ? $this->domainCount() : null,
-					new Widget([
-						'children' => array_map(function ($item) {
+					new \Widget(
+						children: array_map(function ($item) {
 							// Convert description
 							if (preg_match('/^[\[\{]/', $item->description)) {
 								$descriptionList = json_decode($item->description);
 								$description =
 									'<details class="-description"><summary>Description: '
 									. array_values((array) $descriptionList)[0]
-									. '</summary>Message: <ul>'
-									. // . '<li>' . implode('</li><li>',  array_values((Array) $descriptionList)) . '</li>'
-									implode(
+									. '</summary>Message: <ul>' // . '<li>' . implode('</li><li>',  array_values((Array) $descriptionList)) . '</li>'
+									. implode(
 										'',
 										array_map(
 											function ($desc, $key) {
@@ -91,70 +100,63 @@ class SystemIssueHome extends Page {
 								. $item->path
 								. ($item->query ? '?' . $item->query : '');
 
-							return new Card([
-								'class' =>
-									'-error-'
+							return new \Card(
+								class: '-error-'
 									. str_replace(' ', '-', strtolower($item->issueType)),
-								'children' => [
-									new Header([
-										'title' => $item->issueType,
-										'leading' => new Icon($this->issueIcon($item->issueType)),
-										'subTitle' => '@' . $item->reportDate,
-										'trailing' => new Nav([
-											'children' => [
+								children: [
+									new \Header(
+										title: $item->issueType,
+										leading: new \Icon($this->issueIcon($item->issueType)),
+										subTitle: '@' . $item->reportDate,
+										trailing: new \Nav(
+											children: [
 												$item->status == _COMPLETE
 													? null
-													: new Button([
-														'type' => 'link',
-														'href' => Url::link(
+													: new \Button(
+														type: 'link',
+														href: \Url::link(
 															'api/system/issue/close/' . $item->issueId
 														),
-														'icon' => new Icon('done'),
-														'class' => 'sg-action',
-														'rel' => 'none',
-														'done' => 'remove:parent .widget-card',
-														'attribute' => [
-															'data-title' => 'Close Issue',
-															'data-confirm' =>
-																'ได้ดำเนินการแก้ไขปัญหานี้เรียบร้อยแล้ว กรุณายืนยัน?'
-														]
-													]), // Button
-												new Button([
-													'type' => 'link',
-													'href' => Url::link('system/issue/' . $item->issueId),
-													'icon' => new Icon('find_in_page'),
-													'class' => 'sg-action',
-													'rel' => 'box',
-													'attribute' => ['data-width' => 'full']
-												]), // Button
-												new Button([
-													'type' => 'link',
-													'href' => $this->createTargetUrl($item),
-													'icon' => new Icon('public'),
-													'attribute' => ['target' => '_blank']
-												]), // Button
-												new Button([
-													'type' => 'link',
-													'class' => 'sg-action',
-													'href' => Url::link(
+														icon: new \Icon('done'),
+														class: 'sg-action',
+														rel: 'none',
+														done: 'remove:parent .widget-card',
+														confirmTitle: 'Close Issue',
+														confirmText: 'ได้ดำเนินการแก้ไขปัญหานี้เรียบร้อยแล้ว กรุณายืนยัน?'
+													), // Button
+												new \Button(
+													type: 'link',
+													href: \Url::link('system/issue/' . $item->issueId),
+													icon: new \Icon('find_in_page'),
+													class: 'sg-action',
+													rel: 'box',
+													boxWidth: 'full'
+												), // Button
+												new \Button(
+													type: 'link',
+													href: $this->createTargetUrl($item),
+													icon: new \Icon('public'),
+													target: '_blank'
+												), // Button
+												new \Button(
+													type: 'link',
+													class: 'sg-action',
+													href: \Url::link(
 														'api/system/issue/delete/' . $item->issueId
 													),
-													'icon' => new Icon('delete'),
-													'rel' => 'none',
-													'done' => 'remove:parent .widget-card',
-													'attribute' => [
-														'data-title' => 'Delete Issue',
-														'data-confirm' =>
-															'ต้องการลบรายการนี้ออกจากระบบ กรุณายืนยัน?'
-													]
-												]) // Button
-											] // children
-										]) // Row
-									]), // ListTile
-									new ScrollView([
-										'child' => new Column([
-											'class' => '-sg-paddingnorm -nowrap',
-											'children' => [
+													icon: new \Icon('delete'),
+													rel: 'none',
+													done: 'remove:parent .widget-card',
+													confirmTitle: 'Delete Issue',
+													confirmText: 'ต้องการลบรายการนี้ออกจากระบบ กรุณายืนยัน?'
+												)
+											]
+										)
+									),
+									new \ScrollView([
+										'child' => new \Column(
+											class: '-sg-paddingnorm -nowrap',
+											children: [
 												'<b>Host: '
 												. '<a href="'
 												. $item->host
@@ -182,25 +184,30 @@ class SystemIssueHome extends Page {
 														. '</pre></div></details>'
 													: ''
 											]
-										]) // Column
+										) // Column
 									]) // ScrollView
 								] // children
-							]);
+							);
 						}, $dbs->items)
-					]) // Table
-				] // children
-			]) // Widget
-		]);
+					)
+				]
+			)
+		);
 	}
 
-	function domainCount() {
-		return new Table([
-			'thead' => ['Domain', 'error-count -amt' => 'Error Count'],
-			'children' => array_map(
+	/**
+	 * Render domain count
+	 *
+	 * @return object
+	 */
+	function domainCount(): object {
+		return new \Table(
+			header: ['Domain', 'error-count -amt' => 'Error Count'],
+			children: array_map(
 				function ($domain) {
 					return [
-						new Button([
-							'href' => Url::link('system/issue', [
+						new \Button([
+							'href' => \Url::link('system/issue', [
 								'type' => $this->issueType,
 								'host' => $domain->host
 							]),
@@ -209,65 +216,69 @@ class SystemIssueHome extends Page {
 						number_format($domain->amt)
 					];
 				},
-				(array) DB::select([
+				(array) \DB::select(
 					'SELECT `issue`.`host`, COUNT(*) `amt`
 					FROM %system_issue% `issue`
 					%WHERE%
 					GROUP BY `issue`.`host`',
-					'where' => [
-						'%WHERE%' => [
-							['`issue`.`status` != :status', ':status' => _COMPLETE],
-							$this->issueType
-								? [
-									'`issue`.`issueType` = :issueType',
-									':issueType' => $this->issueType
-								]
-								: null
-						]
+					where: [
+						['`issue`.`status` != :status', ':status' => _COMPLETE],
+						$this->issueType
+							? [
+								'`issue`.`issueType` = :issueType',
+								':issueType' => $this->issueType
+							]
+							: null
 					]
-				])->items
+				)->items
 			)
-		]);
+		);
 	}
 
-	private function getData() {
-		return DB::select([
+	/**
+	 * Get all data
+	 *
+	 * @return object
+	 */
+	private function getData(): object {
+		return \DB::select(
 			'SELECT *
 			FROM %system_issue% `issue`
 			%WHERE%
 			ORDER BY `issueId` DESC
 			LIMIT $ITEMS$',
-			'where' => [
-				'%WHERE%' => [
-					$this->status === 'all'
-						? null
-						: ['`issue`.`status` != :complete', ':complete' => _COMPLETE],
-					$this->issueType
-						? [
-							'`issue`.`issueType` = :issueType',
-							':issueType' => $this->issueType
-						]
-						: null,
-					$this->host
-						? ['`issue`.`host` = :host', ':host' => $this->host]
-						: null
-				]
+			where: [
+				$this->status === 'all'
+					? null
+					: ['`issue`.`status` != :complete', ':complete' => _COMPLETE],
+				$this->issueType
+					? [
+						'`issue`.`issueType` = :issueType',
+						':issueType' => $this->issueType
+					]
+					: null,
+				$this->host ? ['`issue`.`host` = :host', ':host' => $this->host] : null
 			],
-			'var' => [
+			var: [
 				'$ITEMS$' => $this->items
 			]
-		]);
+		);
 	}
 
-	private function trailing() {
-		return new Row([
+	/**
+	 * Render appbar trailing
+	 *
+	 * @return object
+	 */
+	private function trailing(): object {
+		return new \Row([
 			'crossAxisAlignment' => 'center',
 			'children' => [
-				new Form([
-					'class' => 'form-report',
-					'action' => Url::link('system/issue'),
-					'method' => 'GET',
-					'children' => [
+				new \Form(
+					class: 'form-report',
+					action: \Url::link('system/issue'),
+					method: 'GET',
+					children: [
 						'status' => [
 							'type' => 'checkbox',
 							'onChange' => 'submit',
@@ -280,54 +291,58 @@ class SystemIssueHome extends Page {
 							'value' => $this->issueType,
 							'choices' => array_merge(
 								['' => 'All'],
-								(array) DB::select([
+								(array) \DB::select(
 									'SELECT `issueType`
 									FROM %system_issue%
 									WHERE `issueType` IS NOT NULL
 									GROUP BY `issueType`
 									ORDER BY `issueType` ASC',
-									'options' => ['key' => 'issueType', 'value' => 'issueType']
-								])->items
+									key: 'issueType',
+									value: 'issueType'
+								)->items
 							)
 						],
 						'host' => $this->host
 							? ['type' => 'hidden', 'value' => $this->host]
 							: null
 					] // children
-				]),
-				new Button([
-					'type' => 'secondary',
-					'class' => 'sg-action',
-					'href' => Url::link('api/system/issue/close/*', [
+				),
+				new \Button(
+					type: 'secondary',
+					class: 'sg-action',
+					href: \Url::link('api/system/issue/close/*', [
 						'type' => $this->issueType,
 						'host' => $this->host,
 						'status' => $this->status
 					]),
-					'rel' => 'notify',
-					'done' => 'reload',
-					'icon' => new Icon('done_all'),
-					'attribute' => [
-						'data-title' => 'ล้างรายการ',
-						'data-confirm' =>
-							'ต้องการเปลี่ยนสถานะทุกรายการให้เป็นเรียบร้อย กรุณายืนยัน?'
-					]
-				]), // Button
-				new Button([
-					'type' => 'secondary',
-					// 'class' => 'sg-action',
-					'href' => Url::link('system/issue', [
+					rel: 'notify',
+					done: 'reload',
+					icon: new \Icon('done_all'),
+					confirmTitle: 'ล้างรายการ',
+					confirmText: 'ต้องการเปลี่ยนสถานะทุกรายการให้เป็นเรียบร้อย กรุณายืนยัน?'
+				), // Button
+				new \Button(
+					type: 'secondary',
+					// class: 'sg-action',
+					href: \Url::link('system/issue', [
 						'type' => $this->issueType,
 						'host' => $this->host,
 						'status' => $this->status
 					]),
-					// 'rel' => '#main',
-					'icon' => new Icon('refresh')
-				]) // Button
+					// rel: '#main',
+					icon: new \Icon('refresh')
+				) // Button
 			] // children
 		]);
 	}
 
-	private function issueIcon($issueType) {
+	/**
+	 * Get issue icon
+	 *
+	 * @param string|null $issueType
+	 * @return string
+	 */
+	private function issueIcon(?string $issueType): string {
 		$icons = [
 			'Fatal Error' => 'dangerous',
 			'Create user' => 'person_add',
@@ -341,11 +356,17 @@ class SystemIssueHome extends Page {
 			: $icons['Other'];
 	}
 
-	private function showCreateUserInfo($item) {
+	private function showCreateUserInfo(object $item) {
 		return $item->description;
 	}
 
-	private function createTargetUrl($item) {
+	/**
+	 * Create target url
+	 *
+	 * @param object $item
+	 * @return string
+	 */
+	private function createTargetUrl(object $item): string {
 		$url = '';
 		switch ($item->issueType) {
 			case 'Create user':
@@ -370,6 +391,16 @@ class SystemIssueHome extends Page {
 				break;
 		}
 		return $url;
+	}
+
+	/**
+	 * Main script
+	 *
+	 * @return string
+	 */
+	private function script(): string {
+		return '<script>
+		</script>';
 	}
 }
 ?>
