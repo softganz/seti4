@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-03
- * Version  :: 138
+ * Modified :: 2026-12-08
+ * Version  :: 139
  *
  * @uses new Widget([key => value,...])
  */
@@ -1248,14 +1248,14 @@ class SideBar extends Widget {
 	protected string $version = '0.0.01';
 	protected ?string $tagName = 'aside';
 	public ?string $type; // null, wide
-	public mixed $gripHeader = 'Menu';
+	public ?Header $gripHeader = null;
 
 	function __construct(
 		$args = [],
 		?string $id = null,
 		?string $class = null,
 		?string $type = null,
-		?string $gripHeader = null,
+		?Header $gripHeader = null,
 		?array $children = []
 	) {
 		parent::__construct(
@@ -1476,7 +1476,7 @@ class DebugMsg extends Widget {
 class Message extends WidgetBase {
 	protected string $widgetName = 'Message';
 	protected string $version = '0.0.01';
-	public int $responseCode;
+	public ?int $responseCode = null;
 	public bool $error = false;
 	public mixed $text = null;
 
@@ -1559,17 +1559,19 @@ class Button extends Widget {
 	function __construct(
 		$args = [],
 		$variable = null,
-		?string $confirmTitle = null,
-		?string $confirmText = null,
 		?string $type = null,
+		?string $id = null,
 		?string $class = null,
 		?string $href = null,
 		?string $rel = null,
 		?string $done = null,
 		?object $icon = null,
 		?string $text = null,
-		?string $description = null,
 		?string $title = null,
+		?string $target = null,
+		?string $confirmTitle = null,
+		?string $confirmText = null,
+		?string $description = null,
 		string $iconPosition = 'left',
 		string|int|null $boxWidth = null,
 		string|int|null $boxHeigth = null,
@@ -1581,12 +1583,14 @@ class Button extends Widget {
 			array_replace(
 				[
 					'type' => $type ?? $this->type,
+					'id' => $id,
 					'class' => $class,
 					'href' => $href,
 					'rel' => $rel,
 					'done' => $done,
 					'icon' => $icon,
 					'text' => $text,
+					'target' => $target,
 					'description' => $description,
 					'title' => $title,
 					'iconPosition' => $iconPosition ?? $this->iconPosition,
