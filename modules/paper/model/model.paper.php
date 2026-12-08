@@ -3,8 +3,8 @@
  * Paper    :: Paper Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-11-21
- * Modified :: 2026-12-02
- * Version  :: 16
+ * Modified :: 2026-12-08
+ * Version  :: 17
  *
  * @uses import('model:paper.php');
  * @uses new PaperModel([])
@@ -19,9 +19,9 @@ class PaperModel extends \NodeModel {
 	 * Get node by conditions
 	 *
 	 * @param array $conditions
-	 * @return void
+	 * @return ?object
 	 */
-	public static function get($conditions) {
+	public static function get($conditions): ?object {
 		$defaults = (object) ['debug' => false, 'data' => 'info,all', 'initTemplate' => false];
 		$options = sg_json_decode('', $defaults);
 		$debug = $options->debug;

@@ -3,8 +3,8 @@
  * Widget   :: Menu Group Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-09-07
- * Modified :: 2026-10-19
- * Version  :: 10
+ * Modified :: 2026-12-08
+ * Version  :: 11
  *
  * @uses new MenuGroupWidget([])
  */
@@ -131,7 +131,7 @@ class MenuGroupWidget extends Widget {
 				if (empty($right)) {
 					continue;
 				}
-				if ($this->callFrom->right->{$right}) {
+				if ($this->callFrom->right->{$right} ?? false) {
 					$hasRightToCreateButton = true;
 					break;
 				}
