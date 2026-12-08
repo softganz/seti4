@@ -1675,8 +1675,8 @@
 	display: flex;
 	flex-direction: column;
 	width: var(--min-width);
-	min-width: var(--min-width);
 	flex: 0 0 var(--min-width);
+	min-width: var(--min-width);
 	max-width: var(--max-width);
 	/* ตรึงตำแหน่งเมื่อ scroll หน้าเว็บ: sticky ยังกินพื้นที่ใน flex row เดิมไม่ให้ layout กระโดด */
 	position: sticky;
@@ -1863,6 +1863,23 @@
 		}
 		> .-title {
 			display: none;
+		}
+	}
+	/* ซ่อน ul เฉพาะตอนย่อ (ต่ำกว่า 12rem) เมื่อขยายกว้างจึงแสดงรายการย่อย */
+	&.-hide-child {
+		/* จอเล็ก (ต่ำกว่า 840px) ให้ fixed ต่ำกว่า main header ที่อยู่ด้านบน */
+		@media (max-width: 52.49em) {
+			& {
+				position: fixed;
+				top: var(--header-height, 0px);
+				left: 0;
+				max-height: calc(100dvh - var(--header-height, 0px));
+			}
+		}
+		@container widget-sidebar (width < 12rem) {
+			> ul {
+				display: none;
+			}
 		}
 	}
 	/* สลับทิศทางของ grip ตามพื้นที่: จอแคบกดเพื่อขยาย จอกว้างกดเพื่อย่อ */
