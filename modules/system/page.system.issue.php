@@ -3,8 +3,8 @@
  * System   :: Sysem Issue Page Controller
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-20
- * Modified :: 2026-11-17
- * Version  :: 3
+ * Modified :: 2026-12-08
+ * Version  :: 4
  *
  * @param int $issueId
  * @param string $action
@@ -12,10 +12,12 @@
  * @uses module[/{id}/{action}/{tranId}]
  */
 
-use Softganz\DB;
+declare(strict_types=1);
 
-class SystemIssue extends PageController {
-	public $issueId;
+namespace System;
+
+class SystemIssue extends \PageController {
+	public ?int $issueId;
 
 	function __construct($issueId = null, $action = null) {
 		if (empty($issueId) && empty($action)) {
@@ -27,18 +29,18 @@ class SystemIssue extends PageController {
 			'issueId' => $issueId,
 			'action' => 'system.issue.' . $action,
 			'args' => func_get_args(),
-			'info' => is_numeric($issueId) ? $this->getIssue($issueId) : null
+			'info' => is_numeric($issueId) ? $this->getIssue((int) $issueId) : null
 		]);
 	}
 
-	public function getIssue($issueId) {
-		return DB::select([
+	public function getIssue(int $issueId) {
+		return \DB::select(
 			'SELECT *
 			FROM %system_issue%
 			WHERE `issueId` = :issueId
 			LIMIT 1',
-			'var' => [':issueId' => $issueId]
-		]);
+			var: [':issueId' => $issueId]
+		);
 	}
 }
 ?>

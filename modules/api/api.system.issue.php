@@ -3,8 +3,8 @@
  * System   :: System API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2025-02-25
- * Modified :: 2026-11-17
- * Version  :: 3
+ * Modified :: 2026-12-08
+ * Version  :: 4
  *
  * @param string $action
  * @param int $tranId
@@ -12,11 +12,13 @@
  * @uses api/system/issue/{action}[/{tranId}]
  */
 
-use Softganz\DB;
+declare(strict_types=1);
 
-class SystemIssueApi extends PageApi {
-	public $tranId;
-	public $right;
+namespace System\Apis;
+
+class SystemIssueApi extends \PageApi {
+	public ?int $tranId;
+	public object $right;
 
 	function __construct($action = null, $tranId = null) {
 		parent::__construct([
@@ -32,39 +34,39 @@ class SystemIssueApi extends PageApi {
 		return apiError(_HTTP_ERROR_FORBIDDEN, 'Access Denied');
 	}
 
-	public function close() {
+	public function close(): object {
 		if (!$this->right->admin) {
 			return $this->_accessDenied();
 		}
 
 		$issueId = $this->tranId;
-		$issueType = Request::all('type');
-		$host = Request::all('host');
+		$issueType = \Request::all('type');
+		$host = \Request::all('host');
 
 		if (empty($issueId)) {
 			return apiError(_HTTP_ERROR_BAD_REQUEST, 'ไม่มีหมายเลข issue');
 		}
 
-		DB::query([
+		\DB::query(
 			'UPDATE %system_issue%
 			SET `status` = :status
 			%WHERE%',
-			'where' => [
-				'%WHERE%' => [
-					$issueId === '*'
-						? ['`status` = :draft', ':draft' => _START]
-						: ['`issueId` = :issueId', ':issueId' => $issueId],
-					$issueType
-						? ['`issueType` = :issueType', ':issueType' => $issueType]
-						: null,
-					$host ? ['`host` = :host', ':host' => $host] : null
-				]
+			where: [
+				$issueId === '*'
+					? ['`status` = :draft', ':draft' => _START]
+					: ['`issueId` = :issueId', ':issueId' => $issueId],
+				$issueType
+					? ['`issueType` = :issueType', ':issueType' => $issueType]
+					: null,
+				$host ? ['`host` = :host', ':host' => $host] : null
 			], // where
-			'var' => [':status' => _COMPLETE]
-		]);
+			var: [':status' => _COMPLETE]
+		);
+
+		return apiSuccess('Issue was closed.');
 	}
 
-	public function delete() {
+	public function delete(): object {
 		if (!$this->right->admin) {
 			return $this->_accessDenied();
 		}
@@ -75,12 +77,14 @@ class SystemIssueApi extends PageApi {
 			return apiError(_HTTP_ERROR_BAD_REQUEST, 'ไม่มีหมายเลข issue');
 		}
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %system_issue%
 			WHERE `issueId` = :issueId
 			LIMIT 1',
-			'var' => [':issueId' => $issueId]
-		]);
+			var: [':issueId' => $issueId]
+		);
+
+		return apiSuccess('Issue was deleted.');
 	}
 }
 ?>

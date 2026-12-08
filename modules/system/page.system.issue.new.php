@@ -1,59 +1,60 @@
 <?php
 /**
- * System  :: Save New Issue
- * Created :: 2022-10-14
- * Modify  :: 2025-11-12
- * Version :: 5
+ * System   :: Save New Issue
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2022-10-14
+ * Modified :: 2026-12-08
+ * Version  :: 6
  *
- * @return Widget
- *
- * @usage system/issue/new
+ * @uses system/issue/new
  *	Example call:
  * http://localhost/seti/softganz.com/system/issue/new?file=/Users/httpdocs/cms/seti4.00/modules/project/info/page.project.info.view.php&line=32&date=2022-10-14%2008:52:34user=&url=http://localhost/hsmi/localfund.com/project/141880&type=Test%20Log
  */
 
-use Softganz\DB;
+declare(strict_types=1);
 
-class SystemIssueNew extends Page {
-	public $reportUrl;
-	public $host;
-	public $path;
-	public $query;
-	public $issueType;
-	public $file;
-	public $line;
-	public $reportDate;
-	public $reportUser;
-	public $reportBy;
-	public $referer;
-	public $agent;
-	public $description;
+namespace System;
+
+class SystemIssueNew extends \Page {
+	public ?string $reportUrl = null;
+	public ?string $host = null;
+	public ?string $path = null;
+	public ?string $query = null;
+	public ?int $issueType = null;
+	public ?string $file = null;
+	public ?int $line = null;
+	public ?string $reportDate = null;
+	public ?int $reportUser = null;
+	public ?string $reportBy = null;
+	public ?string $referer = null;
+	public ?string $agent = null;
+	public ?string $description = null;
 
 	function __construct() {
 		// $post = json_decode(post());
-		$reportUrl = post('url');
+		$reportUrl = \Request::all('url');
 		[$scheme, $host] = $hosts = parse_url($reportUrl);
 
 		parent::__construct([
 			'reportUrl' => $reportUrl,
 			'host' => urldecode($hosts['scheme'] . '://' . $hosts['host']),
-			'path' => urldecode($hosts['path']),
-			'query' => urldecode($hosts['query']),
-			'issueType' => post('type'),
-			'file' => post('file'),
-			'line' => post('line'),
-			'reportDate' => post('date'),
-			'reportUser' => post('user'),
-			'reportBy' => post('name'),
-			'referer' => post('referer'),
-			'agent' => post('agent'),
-			'description' => post('description'),
-			'data' => SG\getFirst(post('data'), '{}')
+			'path' => urldecode($hosts['path'] ?? ''),
+			'query' => urldecode($hosts['query'] ?? ''),
+			'issueType' => \Request::all('type', 'int'),
+			'file' => \Request::all('file'),
+			'line' => \Request::all('line', 'int'),
+			'reportDate' => \Request::all('date'),
+			'reportUser' => \Request::all('user', 'int'),
+			'reportBy' => \Request::all('name'),
+			'referer' => \Request::all('referer'),
+			'agent' => \Request::all('agent'),
+			'description' => \Request::all('description'),
+			'data' => \Request::all('data', null, '{}')
 		]);
 	}
 
 	function build() {
-		DB::query([
+		$insertId = \DB::query(
 			'INSERT INTO %system_issue%
 			(
 				`host`
@@ -88,7 +89,7 @@ class SystemIssueNew extends Page {
 				, :data
 				, :created
 			)',
-			'var' => [
+			var: [
 				':host' => $this->host,
 				':path' => $this->path,
 				':query' => $this->query,
@@ -104,13 +105,13 @@ class SystemIssueNew extends Page {
 				':data' => $this->data,
 				':created' => date('U')
 			]
-		]);
+		)->insertId();
 
 		// debugMsg(R('query'));
 		// debugMsg($this, '$this');
 
 		return [
-			'issueId' => mydb()->insert_id,
+			'issueId' => $insertId,
 			'url' => $this->reportUrl
 			// 'post' => post(),
 			// 'this'=> $this,

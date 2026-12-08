@@ -4,10 +4,12 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-14
  * Modified :: 2026-12-08
- * Version  :: 27
+ * Version  :: 28
  *
  * @uses system/issue
  */
+
+declare(strict_types=1);
 
 namespace System;
 
@@ -108,7 +110,7 @@ class SystemIssueHome extends \Page {
 
 							return new \Card(
 								class: '-error-'
-									. str_replace(' ', '-', strtolower($item->issueType)),
+									. str_replace(' ', '-', strtolower($item->issueType ?? '')),
 								children: [
 									new \Header(
 										title: $item->issueType,
