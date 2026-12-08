@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-14
  * Modified :: 2026-12-08
- * Version  :: 6
+ * Version  :: 7
  *
  * @uses system/issue/new
  *	Example call:
@@ -20,7 +20,7 @@ class SystemIssueNew extends \Page {
 	public ?string $host = null;
 	public ?string $path = null;
 	public ?string $query = null;
-	public ?int $issueType = null;
+	public ?string $issueType = null;
 	public ?string $file = null;
 	public ?int $line = null;
 	public ?string $reportDate = null;
@@ -40,7 +40,7 @@ class SystemIssueNew extends \Page {
 			'host' => urldecode($hosts['scheme'] . '://' . $hosts['host']),
 			'path' => urldecode($hosts['path'] ?? ''),
 			'query' => urldecode($hosts['query'] ?? ''),
-			'issueType' => \Request::all('type', 'int'),
+			'issueType' => \Request::all('type'),
 			'file' => \Request::all('file'),
 			'line' => \Request::all('line', 'int'),
 			'reportDate' => \Request::all('date'),
