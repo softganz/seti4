@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-14
  * Modified :: 2026-12-08
- * Version  :: 26
+ * Version  :: 27
  *
  * @uses system/issue
  */
@@ -55,11 +55,17 @@ class SystemIssueHome extends \Page {
 
 		return new \Scaffold(
 			appBar: new \AppBar(
-				title: $dbs->count . ' Issues Report',
+				title: '<span id="issue-count">'
+					. $dbs->count
+					. '</span>'
+					. ' Issues Report @<span id="load-time">'
+					. date('H:i:s')
+					. '</span>',
 				trailing: $this->trailing()
 			), // AppBar
 			script: $this->script(),
 			body: new \Container(
+				id: 'system-issue-list',
 				class: 'system-issue-list',
 				children: [
 					empty($this->host) ? $this->domainCount() : null,
@@ -323,6 +329,12 @@ class SystemIssueHome extends \Page {
 				), // Button
 				new \Button(
 					type: 'secondary',
+					id: 'auto-refresh-toggle',
+					title: 'Auto refresh: Off',
+					icon: new \Icon('autorenew')
+				), // Button
+				new \Button(
+					type: 'secondary',
 					// class: 'sg-action',
 					href: \Url::link('system/issue', [
 						'type' => $this->issueType,
@@ -400,6 +412,44 @@ class SystemIssueHome extends \Page {
 	 */
 	private function script(): string {
 		return '<script>
+			(function() {
+				let loading = false;
+				let timer = null;
+
+				function updateIssueCount() {
+					$("#issue-count").text($("#system-issue-list .widget-card").length);
+				}
+
+				function refreshMain() {
+					if (loading) return;
+					loading = true;
+					$.ajax({url: window.location.href, dataType: "html"})
+						.done(function(html) {
+							let $page = $("<div>").append($.parseHTML(html, document, false));
+							let $main = $page.find("#main");
+							$("#main").html($main.length ? $main.html() : html);
+							$("#load-time").text(new Date().toTimeString().slice(0, 8));
+							updateIssueCount();
+						})
+						.always(function() { loading = false; });
+				}
+
+				function setAutoRefresh(on) {
+					if (on && !timer) timer = setInterval(refreshMain, 5000);
+					if (!on && timer) { clearInterval(timer); timer = null; }
+					$("#auto-refresh-toggle")
+						.attr("title", on ? "Auto refresh: On" : "Auto refresh: Off")
+						.css("opacity", on ? 1 : 0.4);
+				}
+
+				$(document).off("click.autoRefresh").on("click.autoRefresh", "#auto-refresh-toggle", function(e) {
+					e.preventDefault();
+					setAutoRefresh(!timer);
+				});
+
+				updateIssueCount();
+				setAutoRefresh(false);
+			})();
 		</script>';
 	}
 }
