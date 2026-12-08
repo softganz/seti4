@@ -6,8 +6,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , http://www.softganz.com
  * Created  :: 2009-08-26
- * Modified :: 2026-09-19
- * Version  :: 3
+ * Modified :: 2026-12-08
+ * Version  :: 5
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -67,11 +67,11 @@ class SG {
 	/**
 	 * PHP Evaluate
 	 *
-	 * @param String $str
-	 * @param String $prefix
-	 * @param String $postfix
+	 * @param string $str
+	 * @param string $prefix
+	 * @param string $postfix
 	 *
-	 * @return String
+	 * @return string
 	 */
 	public static function eval_php(
 		$str = null,
@@ -101,7 +101,7 @@ class SG {
 	/**
 	 * Get memory useage and peek in string
 	 *
-	 * @return String
+	 * @return string
 	 */
 	public static function memory_get_usage() {
 		$usage = memory_get_usage();
@@ -125,8 +125,8 @@ class SG {
 	/**
 	 * Extract name into name and lastname seperate by space
 	 *
-	 * @param String $name
-	 * @return Array(name,lastname)
+	 * @param string $name
+	 * @return array of [name,lastname]
 	 */
 	public static function explode_name($sep = ' ', $name = null) {
 		$name = preg_replace('/[' . $sep . ']{2,}/', ' ', $name);
@@ -139,8 +139,8 @@ class SG {
 	/**
 	 * Add tag Open Graph to head wrapper
 	 *
-	 * @param Object or Array $type
-	 * @retuen null
+	 * @param object|array $type
+	 * @return void
 	 */
 	public static function add_opengraph($type) {
 		$type = (object) array_replace(
@@ -194,9 +194,9 @@ class SG {
 	/**
 	 * Sea Level
 	 *
-	 * @param Numeric $level
-	 * @param Integer $digit
-	 * @return String;
+	 * @param int $level
+	 * @param int $digit
+	 * @return string;
 	 */
 	public static function seaLevel($level, $digit = 2, $ref_level = null) {
 		if (is_null($level)) {
@@ -243,10 +243,10 @@ class SG {
 	/**
 	 * Add condition to where
 	 *
-	 * @param Array $where
-	 * @param String $cond
-	 * @param String $key
-	 * @param Mixed $value
+	 * @param array $where
+	 * @param string $cond
+	 * @param string $key
+	 * @param mixed $value
 	 */
 	static function add_condition(
 		$where = [],
@@ -271,11 +271,12 @@ class SG {
 	/**
 	 * Check spam word in array
 	 *
-	 * @param Array $arr
-	 * @param Mixed $patterns
-	 * @return String
+	 * @param array $arr
+	 * @param mixed $patterns
+	 * @return string
 	 */
 	public static function is_spam_word($arr, $patterns = null) {
+		$spam_word = '';
 		if (!isset($patterns)) {
 			$patterns = cfg('spam.word');
 		}
@@ -306,8 +307,8 @@ class SG {
 
 	/**
 	 * Convert Thai date (5 ม.ค. 2556) to Y-m-d format
-	 * @param String str
-	 * @return String
+	 * @param string $str
+	 * @return string
 	 */
 	public static function convert_thai_date($str) {
 		$thaiMonths = [
@@ -443,11 +444,11 @@ class SG {
 	/**
 	 * Convert UTM Coordinates to Geographic
 	 * Original version: http://www.uwgb.edu/dutchs/usefuldata/ConvertUTMNoOZ.HTM
-	 * @param Integer $Easting
-	 * @param Integer $Northing
-	 * @param Integer $UtmZone
-	 * @param Boolean $SouthofEquator
-	 * @return Array
+	 * @param int $Easting
+	 * @param int $Northing
+	 * @param int $UtmZone
+	 * @param bool $SouthofEquator
+	 * @return array
 	 */
 	function UTMtoGeog_v1(
 		$Easting,
@@ -578,7 +579,7 @@ class BigData {
 		$keyName = null,
 		$keyId = null
 	) {
-		$data = [
+		$data = (object) [
 			'keyname' => $keyName,
 			'keyid' => $keyId,
 			'fldtype' => $fldType,
@@ -588,9 +589,9 @@ class BigData {
 			'ucreated' => \SG\getFirst(i()->uid, 'func.NULL')
 		];
 
-		mydb::query(
+		\DB::query(
 			'INSERT INTO %bigdata% SET `keyname`=:keyname, `keyid`=:keyid, `fldname`=:fldname, `fldtype`=:fldtype, `flddata`=:flddata, `created`=:created, `ucreated`=:ucreated',
-			$data
+			var: $data
 		);
 
 		//$this->_error=mydb()->_error;
@@ -601,44 +602,34 @@ class BigData {
 	}
 
 	public static function removeField($fldName, $keyName = null, $keyId = null) {
-		$stmt =
-			'DELETE FROM %bigdata% WHERE `keyname`=:keyname AND `keyid`=:keyid AND `fldname`=:fldname';
-		mydb::query(
-			$stmt,
-			':keyname',
-			$keyName,
-			':keyid',
-			$keyId,
-			':fldname',
-			$fldName
+		\DB::query(
+			'DELETE FROM %bigdata% WHERE `keyname`=:keyname AND `keyid`=:keyid AND `fldname`=:fldname',
+			var: [
+				':keyname' => $keyName,
+				':keyid' => $keyId,
+				':fldname' => $fldName
+			]
 		);
 		//echo R('query');
 	}
 
 	public static function getField($fldName, $keyName = null, $keyId = null) {
-		$stmt =
+		$dbs = \DB::select(
 			'SELECT * FROM %bigdata% WHERE `keyname`=:keyname'
-			. ($keyId == '*' ? '' : ' AND `keyid`=:keyid')
-			. ($fldName == '*' ? '' : ' AND `fldname`=:fldname')
-			. ' ORDER BY `bigid` ASC';
-		$dbs = mydb::select(
-			$stmt,
-			':keyname',
-			$keyName,
-			':keyid',
-			$keyId,
-			':fldname',
-			$fldName
+				. ($keyId == '*' ? '' : ' AND `keyid`=:keyid')
+				. ($fldName == '*' ? '' : ' AND `fldname`=:fldname')
+				. ' ORDER BY `bigid` ASC',
+			var: [
+				':keyname' => $keyName,
+				':keyid' => $keyId,
+				':fldname' => $fldName
+			]
 		);
 		//echo R('query');
 		return $dbs->items;
 	}
 
 	public static function get($conditions) {
-		$defaults = '{debug: false}';
-		$options = \SG\json_decode($options, $defaults);
-		$debug = $options->debug;
-
 		$result = (object) ['count' => 0, 'items' => []];
 
 		if (is_string($conditions) && preg_match('/^{/', $conditions)) {
@@ -658,22 +649,20 @@ class BigData {
 			'info' => (object) []
 		];
 
-		mydb::where('b.`bigId` = :bigId', ':bigId', $conditions->id);
-
-		$result->info = mydb::select(
+		$result->info = \DB::select(
 			'SELECT `bigId` `autoId`, `keyName`, `keyId`, `fldName` `field`
 			, `fldType` `type`, `fldRef` `ref`, `fldData` `data`
 			, `created`, `ucreated` `ownerId`, `modified`, `umodified` `modifyBy`
 			FROM %bigdata% b
 			%WHERE%
-			LIMIT 1'
+			LIMIT 1',
+			where: [['b.`bigId` = :bigId', ':bigId' => $conditions->id]]
 		);
 
 		$result->id = $result->info->autoId;
 		if ($result->info->type === 'JSON') {
 			$result->data = \SG\json_decode($result->info->data);
 		}
-		$result->info = mydb::clearProp($result->info);
 		return $result;
 	}
 
@@ -700,26 +689,28 @@ class BigData {
 			debugMsg($conditions, '$conditions');
 		}
 
-		if ($conditions->keyName) {
-			mydb::where('b.`keyName` = :keyName', ':keyName', $conditions->keyName);
-		}
-		if ($conditions->field) {
-			mydb::where('b.`fldName` = :fldName', ':fldName', $conditions->field);
-		}
-		if ($conditions->ref) {
-			mydb::where('b.`fldRef` = :fldRef', ':fldRef', $conditions->ref);
-		}
-
-		mydb::value('$ORDER$', 'ORDER BY ' . $options->order);
-		mydb::value('$SORT$', $options->sort);
-
-		$result->items = mydb::select(
+		$result->items = \DB::select(
 			'SELECT `bigId` `autoId`, `keyName`, `keyId`, `fldName` `field`
 			, `fldType` `type`, `fldRef` `ref`, `fldData` `data`
 			, `created`, `ucreated` `ownerId`, `modified`, `umodified` `modifyBy`
 			FROM %bigdata% b
 			%WHERE%
-			$ORDER$ $SORT$'
+			$ORDER$ $SORT$',
+			where: [
+				$conditions->keyName
+					? ['b.`keyName` = :keyName', ':keyName' => $conditions->keyName]
+					: null,
+				$conditions->field
+					? ['b.`fldName` = :fldName', ':fldName' => $conditions->field]
+					: null,
+				$conditions->ref
+					? ['b.`fldRef` = :fldRef', ':fldRef' => $conditions->ref]
+					: null
+			],
+			var: [
+				'$ORDER$' => 'ORDER BY ' . $options->order,
+				'$SORT$' => $options->sort
+			]
 		)->items;
 
 		$result->count = count($result->items);
@@ -759,7 +750,7 @@ class BigData {
 		$data->created = $data->modified = date('U');
 		$data->owner = $data->umodified = i()->uid;
 
-		mydb::query(
+		\DB::query(
 			'INSERT INTO %bigdata%
 			(`bigid`, `keyname`, `keyid`, `fldname`, `fldref`, `fldtype`, `flddata`, `created`, `ucreated`)
 			VALUES
@@ -770,7 +761,7 @@ class BigData {
 			, `modified` = :modified
 			, umodified = :umodified
 			',
-			$data
+			var: $data
 		);
 		if ($debug) {
 			debugMsg(R('query'));
@@ -781,9 +772,12 @@ class BigData {
 	}
 
 	public static function updateKeyId($conditions = []) {
-		mydb::query(
+		\DB::query(
 			'UPDATE %bigdata% SET `keyId` = :keyId WHERE `bigId` = :autoId LIMIT 1',
-			$conditions
+			var: [
+				':keyId' => $conditions['keyId'],
+				':autoId' => $conditions['autoId']
+			]
 		);
 	}
 }
