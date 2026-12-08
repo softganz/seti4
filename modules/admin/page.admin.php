@@ -3,8 +3,8 @@
  * Admin    :: Admin Main Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2016-11-08
- * Modified :: 2026-11-03
- * Version  :: 10
+ * Modified :: 2026-12-08
+ * Version  :: 11
  *
  * @uses admin
  */
@@ -38,6 +38,11 @@ class Admin extends Page {
 
 					'<p>Core folder <b>'
 					. cfg('core.version')
+					. '('
+					. cfg('core.version.code')
+					. ':'
+					. cfg('core.release')
+					. ')'
 					. '@'
 					. cfg('core.folder')
 					. '</b></p>',
