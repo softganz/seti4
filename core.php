@@ -7,7 +7,7 @@
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
  * @modify  :: 2026-12-09
- * @version :: 63
+ * @version :: 64
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 63);
+cfg('core.version.code', 64);
 cfg('core.version', '4.5');
 cfg('core.release', '2026-12-04');
 cfg('core.location', ini_get('include_path'));
@@ -208,7 +208,7 @@ function loadJS($requestFile, $ext) {
 	$fileName = $realFile;
 
 	header('Content-Type: ' . $allowedExt[$ext]);
-	header('X-Content-Type-Options: nosniff');
+	sendSecurityHeaders($ext === 'css' ? 'text/css' : 'text/javascript');
 
 	if ($cacheTime > 0) {
 		header('Cache-Control: public, max-age=' . $cacheTime); // HTTP/1.1
@@ -428,6 +428,36 @@ function cfg($key = null, $new_value = null, $action = null) {
 }
 
 /**
+ * Send security headers
+ *
+ * @param string $type Content type of the response
+ */
+function sendSecurityHeaders($type = 'text/html') {
+	header('X-Content-Type-Options: nosniff');
+	header('Referrer-Policy: strict-origin-when-cross-origin');
+	header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+
+	$isHtml = str_contains($type, 'text/html');
+	if ($isHtml) {
+		header('X-Frame-Options: SAMEORIGIN');
+		// Report-only: the app uses inline scripts/eval, so enforce after auditing.
+		header(
+			"Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com https://maps.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https: wss:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'"
+		);
+	}
+
+	$isHttps =
+		(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+		(($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') ||
+		(($_SERVER['SERVER_PORT'] ?? '') == 443);
+	if ($isHttps) {
+		header(
+			'Strict-Transport-Security: max-age=31536000; includeSubDomains'
+		);
+	}
+}
+
+/**
  * send header
  *
  * @param string $type eg. text/html, text/css, text/xml,
@@ -439,6 +469,7 @@ function sendHeader($type = 'text/html') {
 	header('Cache-Control: no-cache, must-revalidate'); // HTTP/1.1
 	header('Pragma: no-cache'); // HTTP/1.0
 	header('Content-Type: ' . $type . '; charset=' . cfg('client.characterset'));
+	sendSecurityHeaders($type);
 	cfg('Content-Type', $type);
 }
 
