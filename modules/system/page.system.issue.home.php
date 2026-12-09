@@ -3,8 +3,8 @@
  * System   :: Issue Home Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-14
- * Modified :: 2026-12-08
- * Version  :: 29
+ * Modified :: 2026-12-09
+ * Version  :: 30
  *
  * @uses system/issue
  */
@@ -385,6 +385,7 @@ class SystemIssueHome extends \Page {
 		$icons = [
 			'Fatal Error' => 'dangerous',
 			'Create user' => 'person_add',
+			'Create user - waiting' => 'person_add_disabled',
 			'Password request' => 'passkey',
 			'Database Connection' => 'dangerous',
 			'Other' => 'priority_high'

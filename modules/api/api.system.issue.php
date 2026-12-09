@@ -3,11 +3,11 @@
  * System   :: System API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2025-02-25
- * Modified :: 2026-12-08
- * Version  :: 4
+ * Modified :: 2026-12-09
+ * Version  :: 5
  *
- * @param string $action
- * @param int $tranId
+ * @param ?string $action
+ * @param int|string|null $tranId
  *
  * @uses api/system/issue/{action}[/{tranId}]
  */
@@ -17,13 +17,13 @@ declare(strict_types=1);
 namespace System\Apis;
 
 class SystemIssueApi extends \PageApi {
-	public ?int $tranId;
+	public int|string|null $tranId;
 	public object $right;
 
-	function __construct($action = null, $tranId = null) {
+	function __construct(?string $action = null, ?string $tranId = null) {
 		parent::__construct([
 			'action' => $action,
-			'tranId' => $tranId,
+			'tranId' => $tranId, // int,*
 			'right' => (object) [
 				'admin' => is_admin()
 			]
