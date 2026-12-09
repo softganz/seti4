@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-08
- * Version  :: 139
+ * Modified :: 2026-12-09
+ * Version  :: 140
  *
  * @uses new Widget([key => value,...])
  */
@@ -1562,6 +1562,7 @@ class Button extends Widget {
 		?string $type = null,
 		?string $id = null,
 		?string $class = null,
+		?string $style = null,
 		?string $href = null,
 		?string $rel = null,
 		?string $done = null,
@@ -1585,6 +1586,7 @@ class Button extends Widget {
 					'type' => $type ?? $this->type,
 					'id' => $id,
 					'class' => $class,
+					'style' => $style,
 					'href' => $href,
 					'rel' => $rel,
 					'done' => $done,
