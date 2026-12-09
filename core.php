@@ -6,8 +6,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
- * @modify  :: 2026-12-05
- * @version :: 59
+ * @modify  :: 2026-12-09
+ * @version :: 60
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,24 +23,8 @@ global $request;
 
 $coreFolder = preg_replace('/(\/|\\\\)core$/i', '', dirname(__FILE__));
 
-// Set core location on request
-if (array_key_exists('core', $_GET)) {
-	$setCore = $_GET['core'];
-	if ($setCore === 'clear') {
-		setcookie('core', '', time() - 1000, '/');
-		unset($_COOKIE['core']);
-	} else {
-		setcookie('core', $setCore, time() + 10 * 365 * 24 * 60 * 60, '/');
-		$_COOKIE['core'] = $setCore;
-	}
-}
-if (array_key_exists('core', $_COOKIE)) {
-	$include_path = '/Users/httpdocs/cms/' . $_COOKIE['core'];
-	if (is_dir($include_path)) {
-		ini_set('include_path', $include_path);
-		$coreFolder = $include_path;
-	}
-}
+// Core switch is disabled by default; call coreSwitch() to enable it.
+$coreFolder = coreSwitch($coreFolder) ?? $coreFolder;
 
 define('_CORE_FOLDER', $coreFolder);
 define(
@@ -57,7 +41,7 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 59);
+cfg('core.version.code', 60);
 cfg('core.version', '4.5');
 cfg('core.release', '2026-12-04');
 cfg('core.location', ini_get('include_path'));
@@ -81,7 +65,7 @@ ini_set('session.gc_probability', 1);
 // echo 'error_reporting()='.error_reporting().'('.E_ALL.')'.'<br />';
 //trigger_error("This is a test of trigger error", E_USER_WARNING);
 
-unset($include_path, $coreFolder, $setCore);
+unset($coreFolder);
 
 if ($_SERVER['SERVER_SOFTWARE'] === 'FrankenPHP') {
 	return;
@@ -129,6 +113,39 @@ if (
 /* Core Process Load End */
 
 /* Core Function */
+
+/**
+ * Switch core location from ?core= / cookie (disabled by default)
+ *
+ * @param string $defaultFolder
+ * @return string|null Switched core folder, or null to keep the default
+ */
+function coreSwitch(string $defaultFolder): ?string {
+	if (!defined('_CORE_SWITCH_ENABLED') || !_CORE_SWITCH_ENABLED) {
+		return null;
+	}
+
+	if (array_key_exists('core', $_GET)) {
+		$setCore = $_GET['core'];
+		if ($setCore === 'clear') {
+			setcookie('core', '', time() - 1000, '/');
+			unset($_COOKIE['core']);
+		} else {
+			setcookie('core', $setCore, time() + 10 * 365 * 24 * 60 * 60, '/');
+			$_COOKIE['core'] = $setCore;
+		}
+	}
+
+	if (array_key_exists('core', $_COOKIE)) {
+		$include_path = '/Users/httpdocs/cms/' . $_COOKIE['core'];
+		if (is_dir($include_path)) {
+			ini_set('include_path', $include_path);
+			return $include_path;
+		}
+	}
+
+	return null;
+}
 
 /**
  * Generate file not found from include file

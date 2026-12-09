@@ -34,6 +34,7 @@ seti4/core/modules is for system modules
 seti4/modules is for user modules
 
 ## Website structure
+
 <pre>
 domain folder
 ├── index.php
@@ -55,13 +56,17 @@ domain folder
 </pre>
 
 ### index.php
+
 ```
 <?php
+define('_CORE_SWITCH_ENABLED', false);
 $include_path = ['/server/folder/seti4', '/local/folder/seti4', ini_get('include_path')];
 ini_set('include_path', implode(PATH_SEPARATOR, $include_path));
 require 'core/core.php';
 controller();
 ?>
 ```
+
 ## History
+
 - @2022-12-17 Change model class from model => BasicModel and other module_model => ModuleModel
