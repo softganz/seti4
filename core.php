@@ -7,7 +7,7 @@
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
  * @modify  :: 2026-12-09
- * @version :: 60
+ * @version :: 61
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 60);
+cfg('core.version.code', 61);
 cfg('core.version', '4.5');
 cfg('core.release', '2026-12-04');
 cfg('core.location', ini_get('include_path'));
@@ -760,8 +760,7 @@ function getErrorTypeName($code) {
  * @param array $data
  */
 function sgSendLog($data = []) {
-	$forceSend = $_GET['forceSendLog'];
-	$sendLogToUrl = $forceSend ? $forceSend : cfg('error')->sendLog->toUrl;
+	$sendLogToUrl = cfg('error')->sendLog->toUrl;
 	$domainNotSendLog = (array) cfg('error')->sendLog->domainNotSend;
 	if (empty($sendLogToUrl)) {
 		return;
@@ -796,11 +795,6 @@ function sgSendLog($data = []) {
 		);
 	}
 
-	if (isset($data['forceSend'])) {
-		$forceSend = true;
-		unset($data['forceSend']);
-	}
-
 	if (
 		$data['description'] &&
 		(is_object($data['description']) || is_array($data['description']))
@@ -820,7 +814,7 @@ function sgSendLog($data = []) {
 		unset($data['data']);
 	}
 
-	if ($forceSend || !in_array(_DOMAIN_SHORT, $domainNotSendLog)) {
+	if (!in_array(_DOMAIN_SHORT, $domainNotSendLog)) {
 		ApiModel::send(
 			[
 				'url' => $sendLogToUrl,
