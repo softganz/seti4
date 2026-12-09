@@ -3,8 +3,8 @@
  * Core Function :: Controller Process Web Configuration and Request
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2006-12-16
- * Modified :: 2026-12-05
- * Version  :: 73
+ * Modified :: 2026-12-09
+ * Version  :: 74
  */
 
 /*************************************************************
@@ -2092,35 +2092,18 @@ class SgCore {
 		// . '"'
 	}
 
-	static function pageNotFound(array $menu) {
+	static function pageNotFound(mixed $menu = null) {
 		// Set header to no found and noacrchive when url address is load function page
 		http_response_code(_HTTP_ERROR_NOT_FOUND);
 		header('HTTP/1.0 404 Not Found');
 		head('<meta name="robots" content="noarchive" />');
 
 		LogModel::save([
-			'module' => 'system',
+			'module' => 'System',
 			'keyword' => 'Page not found'
 		]);
 
-		return '<div class="pagenotfound">
-		<h1><i class="icon -material -sg-48">report_gmailerrorred</i> Page Not Found.</h1>
-		<p>ขออภัย ไม่มีหน้าเว็บนี้อยู่ในระบบ</p><p>The requested URL <b>'
-			. $_SERVER['REQUEST_URI']
-			. '</b> was not found on this server.</p>'
-			. (user_access('access debugging program')
-				? '<p><strong> Load file detail</strong><br />'
-					. print_o($menu, '$menu')
-					. '<br />'
-				: '') // . 'File : <strong>'.$mainFolder.$pageFile.'</strong><br />' // . 'Routine : <strong>function '.$retFunc.'()</strong></p>'
-			. '<hr>
-		<address>copyright <a href="//'
-			. $_SERVER['SERVER_NAME']
-			. '">'
-			. $_SERVER['SERVER_NAME']
-			. '</a> Allright reserved.</address>
-		</div>'
-			. _NL;
+		return fileNotFound('', $menu);
 	}
 }
 ?>

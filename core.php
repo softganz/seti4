@@ -7,7 +7,7 @@
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
  * @modify  :: 2026-12-09
- * @version :: 64
+ * @version :: 66
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 64);
+cfg('core.version.code', 66);
 cfg('core.version', '4.5');
 cfg('core.release', '2026-12-04');
 cfg('core.location', ini_get('include_path'));
@@ -153,12 +153,22 @@ function coreSwitch(string $defaultFolder): ?string {
  * @param string $message
  * @return string
  */
-function fileNotFound($message = null) {
-	ob_start();
-	include 'error/404.php';
-	$ret = ob_get_contents();
-	ob_end_clean();
-	return $ret;
+function fileNotFound($message = null, mixed $menu = null) {
+	return showError([
+		'template' => '404',
+		'Title' => '404 Not Found',
+		'RequestUri' => $_SERVER['REQUEST_URI'],
+		'ServerName' => $_SERVER['SERVER_NAME'],
+		'Message' => htmlspecialchars(
+			$message ?? 'The requested resource was not found.',
+			ENT_QUOTES,
+			'UTF-8'
+		),
+		'Menu' =>
+			$menu && user_access('access debugging program')
+				? '<strong> Load file detail</strong><br />' . print_o($menu, '$menu')
+				: ''
+	]);
 }
 
 /**
@@ -174,7 +184,10 @@ function loadJS($requestFile, $ext) {
 	$dir = explode('/', dirname($requestFile));
 	$module = end($dir);
 
-	$allowedExt = ['js' => 'text/javascript; charset=utf-8', 'css' => 'text/css; charset=utf-8'];
+	$allowedExt = [
+		'js' => 'text/javascript; charset=utf-8',
+		'css' => 'text/css; charset=utf-8'
+	];
 	if (!isset($allowedExt[$ext])) {
 		http_response_code(404);
 		return '';
@@ -448,12 +461,10 @@ function sendSecurityHeaders($type = 'text/html') {
 
 	$isHttps =
 		(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
-		(($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') ||
-		(($_SERVER['SERVER_PORT'] ?? '') == 443);
+		($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' ||
+		($_SERVER['SERVER_PORT'] ?? '') == 443;
 	if ($isHttps) {
-		header(
-			'Strict-Transport-Security: max-age=31536000; includeSubDomains'
-		);
+		header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
 	}
 }
 
@@ -526,7 +537,7 @@ function showError($message = []) {
 		(function_exists('user_access') && user_access('access debugging program'));
 	$debugMsg = $isDebug ? debugMsg() : '';
 
-	$allowedTemplates = ['error', 'fatal', 'access_denied'];
+	$allowedTemplates = ['404', 'error', 'fatal', 'access_denied'];
 	$templateFile = isset($message['template'])
 		? $message['template']
 		: (_AJAX
@@ -551,15 +562,6 @@ function showError($message = []) {
 		(array) $message
 	);
 	unset($var['template']);
-
-	// Message/DebugMessage contain intentional HTML from sgErrorHandler/debugMsg;
-	// escape everything else so user input (e.g. REQUEST_URI) cannot inject markup.
-	$htmlVars = ['Message', 'DebugMessage'];
-	foreach ($var as $key => $value) {
-		if (!in_array($key, $htmlVars, true)) {
-			$var[$key] = htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-		}
-	}
 
 	// Replace {{ .Name }} with variable
 	$content = preg_replace_callback(
@@ -802,6 +804,7 @@ function getErrorTypeName($code) {
  * @param array $data
  */
 function sgSendLog($data = []) {
+	$forceSend = \Request::all('forceSend');
 	$sendLogToUrl = cfg('error')->sendLog->toUrl;
 	$domainNotSendLog = (array) cfg('error')->sendLog->domainNotSend;
 	if (empty($sendLogToUrl)) {
@@ -856,7 +859,7 @@ function sgSendLog($data = []) {
 		unset($data['data']);
 	}
 
-	if (!in_array(_DOMAIN_SHORT, $domainNotSendLog)) {
+	if ($forceSend || !in_array(_DOMAIN_SHORT, $domainNotSendLog)) {
 		ApiModel::send(
 			[
 				'url' => $sendLogToUrl,
