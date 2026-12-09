@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-14
  * Modified :: 2026-12-09
- * Version  :: 30
+ * Version  :: 31
  *
  * @uses system/issue
  */
@@ -164,7 +164,7 @@ class SystemIssueHome extends \Page {
 			$issue->host . $issue->path . ($issue->query ? '?' . $issue->query : '');
 
 		// Convert description
-		if (preg_match('/^[\[\{]/', $issue->description)) {
+		if (preg_match('/^[\[\{]/', $issue->description ?? '')) {
 			$descriptionList = json_decode($issue->description);
 			$description =
 				'<details class="-description"><summary>Description: '
@@ -357,7 +357,7 @@ class SystemIssueHome extends \Page {
 				new \Button(
 					type: 'secondary',
 					id: 'auto-refresh-toggle',
-					title: 'Auto refresh: Off',
+					title: 'Auto refresh: On',
 					icon: new \Icon('autorenew')
 				), // Button
 				new \Button(
@@ -476,7 +476,7 @@ class SystemIssueHome extends \Page {
 				});
 
 				updateIssueCount();
-				setAutoRefresh(false);
+				setAutoRefresh(true);
 			})();
 		</script>';
 	}
