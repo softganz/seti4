@@ -59,6 +59,9 @@
 			"domainNotSend": ["localhost"]
 		}
 	},
+	"api": {
+		"allowHosts": ["*"]
+	},
 	"ban": {
 		"log": false,
 		"time": null,

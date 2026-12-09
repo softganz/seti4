@@ -7,7 +7,7 @@
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
  * @modify  :: 2026-12-09
- * @version :: 70
+ * @version :: 71
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,9 +41,9 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 70);
+cfg('core.version.code', 71);
 cfg('core.version', '4.5');
-cfg('core.release', '2026-12-04');
+cfg('core.release', '2026-12-09');
 cfg('core.location', ini_get('include_path'));
 cfg('core.folder', _CORE_FOLDER);
 cfg('core.config', _CONFIG_FILE);
@@ -888,17 +888,18 @@ function sgSendLog($data = []) {
 	}
 
 	if ($forceSend || !in_array(_DOMAIN_SHORT, $domainNotSendLog)) {
-		ApiModel::send(
-			[
-				'url' => $sendLogToUrl,
-				'method' => 'post',
-				'postFields' => $data,
-				'returnTransfer' => true,
-				'result' => 'json',
-				'debug' => false
-			],
-			$curlOptions
-		);
+		try {
+			ApiModel::send(
+				url: $sendLogToUrl,
+				method: 'POST',
+				postFields: $data,
+				result: 'json',
+				debug: false,
+				followLocation: false
+			);
+		} catch (\Throwable $exception) {
+			// Logging must never break the error page itself
+		}
 	}
 }
 
