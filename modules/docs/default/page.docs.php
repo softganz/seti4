@@ -3,13 +3,11 @@
  * Docs     :: Docs Page Controller
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2024-07-14
- * Modified :: 2026-11-17
- * Version  :: 5
+ * Modified :: 2026-12-09
+ * Version  :: 6
  *
  * @uses docs
  */
-
-import('package:external/parsedown/Parsedown.php'); // https://github.com/shuchkin/simplexlsxgen
 
 class Docs extends PageController {
 	function __construct() {
@@ -86,8 +84,7 @@ class Docs extends PageController {
 			$ret
 		); // [code]...[/code]
 
-		$parser = new Parsedown();
-		$ret = $parser->text($ret);
+		$ret = \Markdown::text($ret);
 
 		return $ret;
 	}

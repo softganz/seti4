@@ -3,13 +3,11 @@
  * Docs     :: Module Docs Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-04-24
- * Modified :: 2026-11-12
- * Version  :: 6
+ * Modified :: 2026-12-09
+ * Version  :: 7
  *
  * @uses Class ModuleDocs extends ModuleDocsWidget
  */
-
-import('package:external/parsedown/Parsedown.php'); // https://github.com/parsedown/parsedown
 
 class ModuleDocsWidget extends WidgetBase {
 	protected string $widgetName = 'Widget';
@@ -96,8 +94,7 @@ class ModuleDocsWidget extends WidgetBase {
 			$ret
 		);
 
-		$parser = new Parsedown();
-		$ret = $parser->text($ret);
+		$ret = \Markdown::text($ret);
 
 		return $ret;
 	}

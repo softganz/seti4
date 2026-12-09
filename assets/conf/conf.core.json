@@ -19,7 +19,8 @@
 			"signform": "widget/widget.signform.php",
 
 			"changwatmodel": "model/model.code.php",
-			"ampurmodel": "model/model.code.php"
+			"ampurmodel": "model/model.code.php",
+			"markdown": "model/model.markdown.php"
 		}
 	},
 	"system": {
