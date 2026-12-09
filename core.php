@@ -7,7 +7,7 @@
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
  * @modify  :: 2026-12-09
- * @version :: 66
+ * @version :: 70
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 66);
+cfg('core.version.code', 70);
 cfg('core.version', '4.5');
 cfg('core.release', '2026-12-04');
 cfg('core.location', ini_get('include_path'));
@@ -110,6 +110,7 @@ if (
 	die('SORRY!!!! Core Function Not Exists.');
 }
 
+// \DB::select('xxx');
 /* Core Process Load End */
 
 /* Core Function */
@@ -563,6 +564,14 @@ function showError($message = []) {
 	);
 	unset($var['template']);
 
+	// Url/ServerName come from the request and are reflected in templates;
+	// escape them so a crafted URL cannot inject markup into the error page.
+	foreach (['Url', 'ServerName', 'RequestUri'] as $key) {
+		if (isset($var[$key])) {
+			$var[$key] = htmlspecialchars((string) $var[$key], ENT_QUOTES, 'UTF-8');
+		}
+	}
+
 	// Replace {{ .Name }} with variable
 	$content = preg_replace_callback(
 		'/\{\{\s*\.([\w]*)\s*\}\}/s',
@@ -646,41 +655,51 @@ function sgErrorHandler($code, $description, $file = null, $line = null) {
 			$description = str_replace($out[1], '', $description);
 		}
 
+		$escapedDescription = htmlspecialchars($description, ENT_QUOTES, 'UTF-8');
 		$fullDescription =
 			'<ul><li>'
-			. implode('</li><li>', explode("\n", $description))
+			. implode('</li><li>', explode("\n", $escapedDescription))
 			. '</li></ul>';
-		$errorDescription = explode("\n", str_replace('\\', '\\\\', $description));
+		$errorDescription = explode(
+			"\n",
+			str_replace('\\', '\\\\', $escapedDescription)
+		);
 
 		if (count($errorDescription) === 1) {
-			$errorDescription[0] .= ' in ' . $file . ':' . $line;
+			$errorDescription[0] .=
+				' in '
+				. htmlspecialchars((string) $file, ENT_QUOTES, 'UTF-8')
+				. ':'
+				. (int) $line;
 			foreach (debug_backtrace() as $key => $value) {
 				if (isset($value['file'])) {
 					$errorDescription[] =
-						$value['file']
+						htmlspecialchars($value['file'], ENT_QUOTES, 'UTF-8')
 						. ' @line '
-						. $value['line']
+						. (int) $value['line']
 						. (isset($value['function'])
-							? ' in ' . $value['function'] . '()'
+							? ' in '
+								. htmlspecialchars($value['function'], ENT_QUOTES, 'UTF-8')
+								. '()'
 							: '');
 					continue;
 				}
 				if (isset($value['function'])) {
-					$errorDescription[] = 'function ' . $value['function'] . '()';
+					$errorDescription[] =
+						'function '
+						. htmlspecialchars($value['function'], ENT_QUOTES, 'UTF-8')
+						. '()';
 				}
 			}
 		}
 
-		if ($isDbError) {
+		if ($isDebug && $isDbError) {
 			$dbErrorMessage =
 				'<pre style="white-space: pre-wrap; font-size: 80%;">'
 				. R('query')
 				. '</pre>';
 			$errorDescription[] = $dbErrorMessage;
-
-			if ($isDbError && $isDebug) {
-				$fullDescription .= $dbErrorMessage;
-			}
+			$fullDescription .= $dbErrorMessage;
 		}
 
 		sgSendLog([
@@ -709,7 +728,11 @@ function sgErrorHandler($code, $description, $file = null, $line = null) {
 
 			// If first charactoe is + then force show that error message
 			if (substr($cleanDescription, 0, 1) === '+') {
-				$cleanDescription = substr($cleanDescription, 1);
+				$cleanDescription = htmlspecialchars(
+					substr($cleanDescription, 1),
+					ENT_QUOTES,
+					'UTF-8'
+				);
 			} else {
 				$cleanDescription = 'Oops! An Error Occurred';
 			}
@@ -724,10 +747,10 @@ function sgErrorHandler($code, $description, $file = null, $line = null) {
 				'Title' => $cleanDescription,
 				'Message' => $isDebug
 					? 'There is error in <b>'
-						. $reportFileName
+						. htmlspecialchars((string) $reportFileName, ENT_QUOTES, 'UTF-8')
 						. '</b> '
 						. ' at line <b>'
-						. $line
+						. (int) $line
 						. '</b>.<br>'
 						. 'Memory used '
 						. round($memoryUsed / (1024 * 1024), 2)
@@ -745,29 +768,34 @@ function sgErrorHandler($code, $description, $file = null, $line = null) {
 		foreach (debug_backtrace() as $key => $value) {
 			if (isset($value['file'])) {
 				$errorDescription[] =
-					$value['file']
+					htmlspecialchars($value['file'], ENT_QUOTES, 'UTF-8')
 					. ' @line '
-					. $value['line']
+					. (int) $value['line']
 					. (isset($value['function'])
-						? ' in ' . $value['function'] . '()'
+						? ' in '
+							. htmlspecialchars($value['function'], ENT_QUOTES, 'UTF-8')
+							. '()'
 						: '');
 				continue;
 			}
 			if (isset($value['function'])) {
-				$errorDescription[] = 'function ' . $value['function'] . '()';
+				$errorDescription[] =
+					'function '
+					. htmlspecialchars($value['function'], ENT_QUOTES, 'UTF-8')
+					. '()';
 			}
 		}
 		cfg(
 			'web.message',
 			cfg('web.message')
 				. '<div class="debug-msg"><div><b>'
-				. getErrorTypeName($code)
+				. htmlspecialchars(getErrorTypeName($code), ENT_QUOTES, 'UTF-8')
 				. ':</b> '
-				. $description
+				. htmlspecialchars($description, ENT_QUOTES, 'UTF-8')
 				. ' in '
-				. $file
+				. htmlspecialchars((string) $file, ENT_QUOTES, 'UTF-8')
 				. ' on line <b>'
-				. $line
+				. (int) $line
 				. '</b></div>'
 				. '<span class="widget-button -link sg-expand" data-rel="next"><i class="icon -material">expand_more</i></span>'
 				. '<ul class="-hidden"><li>'
