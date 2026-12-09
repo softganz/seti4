@@ -1,26 +1,30 @@
 <?php
 /**
- * Paper   :: Edit Menu
- * Author  :: Little Bear<softganz@gmail.com>
- * Created :: 2019-01-01
- * Modify  :: 2026-05-29
- * Version :: 5
+ * Paper    :: Edit Menu
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2019-01-01
+ * Modified :: 2026-12-09
+ * Version  :: 6
  *
- * @param Array $args
- * @return Widget
+ * @param int $nodeId
  *
- * @example import('widget:module.widgetname.php')
- * @example new PaperEditMenuWidget([])
+ * @example import('widget:paper.edit.menu.php')
+ * @example new PaperEditMenuWidget()
  */
 
 use Softganz\DB;
 
 class PaperEditMenuWidget extends Sidebar {
-	public $nodeId;
-	public $right;
+	public int $nodeId;
+	public object $right;
 
-	function __construct($args = []) {
-		parent::__construct($args);
+	function __construct(int $nodeId) {
+		parent::__construct([
+			'nodeId' => $nodeId
+		]);
+
+		$nodeInfo = self::getNode($nodeId);
+
 		$this->right = (object) [
 			'editPhoto' => user_access('upload photo'),
 			'editDoc' => user_access('upload document'),
@@ -30,7 +34,7 @@ class PaperEditMenuWidget extends Sidebar {
 			'delete' => user_access(
 				'administer contents,administer papers',
 				'edit own paper',
-				$topic->uid
+				$nodeInfo->userId
 			)
 		];
 	}
@@ -196,6 +200,23 @@ class PaperEditMenuWidget extends Sidebar {
 					: null
 			] // children
 		]);
+	}
+
+	/**
+	 * Get node information
+	 *
+	 * @param integer $nodeId
+	 * @return object|null
+	 */
+	private static function getNode(int $nodeId): ?object {
+		if (empty($nodeId)) {
+			return null;
+		}
+
+		return \DB::select(
+			'SELECT `uid` AS `userId`, `orgId` FROM %topic% WHERE `tpid` = :nodeId LIMIT 1',
+			var: [':nodeId' => $nodeId]
+		);
 	}
 }
 ?>

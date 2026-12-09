@@ -3,8 +3,8 @@
  * Paper    :: Edit Detail
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-06-01
- * Modified :: 2026-11-17
- * Version  :: 9
+ * Modified :: 2026-12-09
+ * Version  :: 10
  *
  * @param object $nodeInfo
  *
@@ -13,12 +13,14 @@
 
 class PaperEditDetail extends Page {
 	public $nodeId;
+	public ?string $done = null;
 	public $right;
 	public $nodeInfo;
 
 	function __construct($nodeInfo = null) {
 		parent::__construct([
 			'nodeId' => $nodeInfo->nodeId,
+			'done' => \Request::all('done'),
 			'nodeInfo' => $nodeInfo,
 			'backend' => NodeModel::getBackend($nodeInfo->nodeId),
 			'right' => $nodeInfo->right
@@ -28,22 +30,20 @@ class PaperEditDetail extends Page {
 	}
 
 	function rightToBuild() {
-		if (!$this->nodeInfo->nodeId) {
-			return error(_HTTP_ERROR_BAD_REQUEST, 'PARAMETER ERROR');
-		}
-		if (!$this->right->edit) {
-			return error(_HTTP_ERROR_FORBIDDEN, 'Access Denied');
-		}
-		if (
+		return match (true) {
+			empty($this->nodeInfo->nodeId) => error(
+				_HTTP_ERROR_BAD_REQUEST,
+				'PARAMETER ERROR'
+			),
+			!$this->right->edit => error(_HTTP_ERROR_FORBIDDEN, 'Access Denied'),
 			$this->nodeInfo->property->input_format == 'php' &&
-			!user_access('input format type php')
-		) {
-			return error(
+				!user_access('input format type php')
+				=> error(
 				_HTTP_ERROR_FORBIDDEN,
 				'Access denied:ไม่สามารถแก้ไขหัวข้อที่มีรูปแบบข้อมูลเป็นโปรแกรมได้'
-			);
-		}
-		return true;
+			),
+			default => true
+		};
 	}
 
 	function build() {
@@ -127,6 +127,7 @@ class PaperEditDetail extends Page {
 			'class' => 'sg-form',
 			'checkValid' => true,
 			'rel' => 'notify',
+			'done' => $this->done,
 			'children' => [
 				'title' => $type->has_title
 					? [
@@ -156,9 +157,7 @@ class PaperEditDetail extends Page {
 					'value' =>
 						'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
 					'pretext' =>
-						'<a class="btn -link -cancel" href="'
-						. url('paper/' . $this->nodeId . '/edit')
-						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
+						'<a class="widget-button sg-action -link -cancel" rel="close"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
 					'container' => '{class: "-sg-text-right"}'
 				],
 				'คำแนะนำ : เนื่องจากได้มีการเปลี่ยนแปลงวิธีการขึ้นบรรทัดใหม่ ซึ่งมีรายละเอียดดังนี้<ul><li>วิธีการขึ้นบรรทัดใหม่โดยไม่เว้นช่องว่างระหว่างบรรทัด ให้เคาะเว้นวรรค (Space bar) ที่ท้ายบรรทัดจำนวนหนึ่งครั้ง</li><li>วิธีการขึ้นย่อหน้าใหม่ซึ่งจะมีการเว้นช่องว่างห่างจากบรรทัดด้านบนเล็กน้อย ให้เคาะ Enter จำนวน 2 ครั้ง</li><li>หากข้อความของท่านยาวเกินไป จะทำให้ไม่สามารถนำข้อความทั้งหมดไปแสดงในหน้าแรก ให้ใส่ &lt;!--break--&gt แทรกไว้ในตำแหน่งที่ต้องการให้ตัดไปแสดงผล</li></ul>',

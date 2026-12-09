@@ -1,15 +1,14 @@
 <?php
 /**
- * Paper   :: Edit Paper
- * Author  :: Little Bear<softganz@gmail.com>
- * Created :: 2021-11-22
- * Modify  :: 2026-05-29
- * Version :: 3
+ * Paper    :: Edit Paper
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2021-11-22
+ * Modified :: 2026-12-09
+ * Version  :: 4
  *
- * @param String $topicInfo
- * @return Widget
+ * @param object $topicInfo
  *
- * @example paper/{nodeId}/edit
+ * @uses paper/{nodeId}/edit
  */
 
 class PaperEdit extends Page {
@@ -46,7 +45,7 @@ class PaperEdit extends Page {
 					'icon' => new Icon('arrow_back')
 				])
 			]),
-			'sideBar' => new PaperEditMenuWidget(['nodeId' => $this->nodeId]),
+			'sideBar' => new PaperEditMenuWidget(nodeId: $this->nodeId),
 			'body' => new Column([
 				'class' => '-sg-paddingnorm',
 				'children' => [
