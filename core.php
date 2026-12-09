@@ -7,7 +7,7 @@
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
  * @modify  :: 2026-12-09
- * @version :: 61
+ * @version :: 63
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 61);
+cfg('core.version.code', 63);
 cfg('core.version', '4.5');
 cfg('core.release', '2026-12-04');
 cfg('core.location', ini_get('include_path'));
@@ -174,36 +174,41 @@ function loadJS($requestFile, $ext) {
 	$dir = explode('/', dirname($requestFile));
 	$module = end($dir);
 
+	$allowedExt = ['js' => 'text/javascript; charset=utf-8', 'css' => 'text/css; charset=utf-8'];
+	if (!isset($allowedExt[$ext])) {
+		http_response_code(404);
+		return '';
+	}
+
 	if (preg_match('/^(js|css)\//', $requestFile)) {
 		// Core js/css
-		$fileName = _CORE_FOLDER . '/core/' . $requestFile;
+		$baseDir = _CORE_FOLDER . '/core';
+		$fileName = $baseDir . '/' . $requestFile;
 	} elseif (is_dir(_CORE_FOLDER . '/core/modules/' . $module)) {
 		// Module is core module
-		$fileName =
-			_CORE_FOLDER . '/core/modules/' . $module . '/' . basename($requestFile);
+		$baseDir = _CORE_FOLDER . '/core/modules/' . $module;
+		$fileName = $baseDir . '/' . basename($requestFile);
 	} else {
 		// Module is user module
-		$fileName = _CORE_FOLDER . '/modules/' . $requestFile;
+		$baseDir = _CORE_FOLDER . '/modules';
+		$fileName = $baseDir . '/' . $requestFile;
 	}
 
-	switch ($ext) {
-		case 'js':
-			$headerType = 'text/javascript' . '; charset=utf-8';
-			break;
-		case 'css':
-			$headerType = 'text/css' . '; charset=utf-8';
-			break;
-		case 'png':
-			$headerType = 'image/png';
-			break;
-		case 'gif':
-			$headerType = 'image/gif';
-			break;
-		default:
-			$headerType = 'text/plain';
+	$realBase = realpath($baseDir);
+	$realFile = $realBase !== false ? realpath($fileName) : false;
+	if (
+		$realBase === false ||
+		$realFile === false ||
+		!is_file($realFile) ||
+		!str_starts_with($realFile, $realBase . DIRECTORY_SEPARATOR)
+	) {
+		http_response_code(404);
+		return '';
 	}
+	$fileName = $realFile;
 
-	header('Content-Type: ' . $headerType);
+	header('Content-Type: ' . $allowedExt[$ext]);
+	header('X-Content-Type-Options: nosniff');
 
 	if ($cacheTime > 0) {
 		header('Cache-Control: public, max-age=' . $cacheTime); // HTTP/1.1
@@ -214,9 +219,6 @@ function loadJS($requestFile, $ext) {
 		header('Pragma: no-cache'); // HTTP/1.0
 		header('Cache-Control: no-cache, must-revalidate'); // HTTP/1.1
 		header('Expires: Mon, 26 Jul 1997 05:00:00 GMT'); // Date in the past
-	}
-	if (!file_exists($fileName)) {
-		return '';
 	}
 
 	$fileTime = filemtime($fileName);
@@ -240,15 +242,7 @@ function loadJS($requestFile, $ext) {
 		return '';
 	}
 
-	// echo "Request = $requestFile \r\nModule = $module \r\nFile location = $fileName\r\n\r\n";
-
-	require $fileName;
-	// else echo '// '.$requestFile.' '.$fileName.' not found!!!';
-
-	// $logFile = '/tmp/js_load.log';
-	// $logMessage = date('Y-m-d H:i:s') . " | Loaded: $fileName | Referer: " . $_SERVER['HTTP_REFERER'] . "\n";
-
-	// error_log($logMessage, 3, $logFile);
+	readfile($fileName);
 
 	return '';
 }
@@ -474,7 +468,10 @@ function debugMsg($message = null, $varname = null): string {
 			$debugMsgObject = new DebugMsg($message, $varname, $callerFrom);
 			$message = $debugMsgObject->build();
 		} else {
-			$message = '<div class="debug-msg">' . print_r($message, true) . '</div>';
+			$message =
+				'<div class="debug-msg">'
+				. htmlspecialchars(print_r($message, true), ENT_QUOTES, 'UTF-8')
+				. '</div>';
 		}
 
 		$debugMsg .= $message;
@@ -498,11 +495,15 @@ function showError($message = []) {
 		(function_exists('user_access') && user_access('access debugging program'));
 	$debugMsg = $isDebug ? debugMsg() : '';
 
+	$allowedTemplates = ['error', 'fatal', 'access_denied'];
 	$templateFile = isset($message['template'])
 		? $message['template']
 		: (_AJAX
 			? 'error'
 			: 'fatal');
+	if (!in_array($templateFile, $allowedTemplates, true)) {
+		$templateFile = 'fatal';
+	}
 	$content = file_get_contents(
 		__DIR__ . '/assets/template/' . $templateFile . '.html'
 	);
@@ -511,13 +512,23 @@ function showError($message = []) {
 		[
 			'Title' => 'Oops! An Error Occurred',
 			'Version' => $isDebug ? '@PHP Version ' . phpversion() : '',
-			'Url' => _DOMAIN . $_SERVER['REQUEST_URI'],
-			'ServerName' => $_SERVER['SERVER_NAME'],
+			'Url' => _DOMAIN . ($_SERVER['REQUEST_URI'] ?? ''),
+			'ServerName' => $_SERVER['SERVER_NAME'] ?? '',
 			'Message' => '',
 			'DebugMessage' => $isDebug && $debugMsg ? $debugMsg : ''
 		],
 		(array) $message
 	);
+	unset($var['template']);
+
+	// Message/DebugMessage contain intentional HTML from sgErrorHandler/debugMsg;
+	// escape everything else so user input (e.g. REQUEST_URI) cannot inject markup.
+	$htmlVars = ['Message', 'DebugMessage'];
+	foreach ($var as $key => $value) {
+		if (!in_array($key, $htmlVars, true)) {
+			$var[$key] = htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+		}
+	}
 
 	// Replace {{ .Name }} with variable
 	$content = preg_replace_callback(

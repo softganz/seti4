@@ -1,3 +1,23 @@
 {
-  "prettier.ignorePath": "../.prettierignore"
+  "prettier.ignorePath": "../.prettierignore",
+  "chat.tools.terminal.autoApprove": {
+    "/^php -l [^;|&`$><\\n]+$/": true,
+    "/^ls( [^;|&`$><\\n]+)?$/": true,
+    "/^head( [^;|&`$><\\n]+)?$/": true,
+    "/^grep( [^;|&`$><\\n]+)?$/": true,
+    "/^cat [^;|&`$><\\n]+$/": true,
+    "/^tail( [^;|&`$><\\n]+)?$/": true,
+    "/^wc( [^;|&`$><\\n]+)?$/": true,
+    "/^rg( [^;|&`$><\\n]+)?$/": true,
+    "/^diff( [^;|&`$><\\n]+)?$/": true,
+    "/^stat( [^;|&`$><\\n]+)?$/": true,
+    "/^pwd$/": true,
+    "/^jq( [^;|&`$><\\n]+)?$/": true,
+    "/^php -v$/": true,
+    "/^php -m$/": true,
+    "/^git status( [^;|&`$><\\n]+)?$/": true,
+    "/^git diff( [^;|&`$><\\n]+)?$/": true,
+    "/^git log( [^;|&`$><\\n]+)?$/": true,
+    "/^git show( [^;|&`$><\\n]+)?$/": true
+  }
 }
