@@ -1332,17 +1332,15 @@
 		.widget-nav {
 			background-color: unset;
 		}
-		> ul {
+		ul {
 			display: flex;
 			flex-wrap: nowrap;
 			flex: none;
-			margin: 0 8px 0 0;
+			gap: 8px;
+			margin: 0;
 			padding: 0;
 			overflow: auto;
 			list-style-type: none;
-		}
-		> ul:last-child {
-			margin-right: 0;
 		}
 		> .-more {
 			position: absolute;
