@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-09
- * Version  :: 140
+ * Modified :: 2026-12-10
+ * Version  :: 141
  *
  * @uses new Widget([key => value,...])
  */
@@ -1567,7 +1567,7 @@ class Button extends Widget {
 		?string $rel = null,
 		?string $done = null,
 		?object $icon = null,
-		?string $text = null,
+		mixed $text = null,
 		?string $title = null,
 		?string $target = null,
 		?string $confirmTitle = null,
