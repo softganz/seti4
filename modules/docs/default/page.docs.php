@@ -3,15 +3,23 @@
  * Docs     :: Docs Page Controller
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2024-07-14
- * Modified :: 2026-12-09
- * Version  :: 6
+ * Modified :: 2026-12-10
+ * Version  :: 7
  *
  * @uses docs
  */
 
 class Docs extends PageController {
+	public array $path = [];
+	public object $right;
+
 	function __construct() {
-		$this->args = func_get_args();
+		parent::__construct([
+			'path' => func_get_args() ?: (array) \Request::all('file'),
+			'right' => (object) [
+				'admin' => is_admin()
+			]
+		]);
 	}
 
 	function build() {
@@ -29,7 +37,7 @@ class Docs extends PageController {
 			'sideBar' => $this->load('docs.list'),
 			'body' => new Widget([
 				'children' => [
-					empty($this->args) ? $this->load('overview') : $this->loadPage(),
+					empty($this->path) ? $this->load('overview') : $this->loadPage(),
 					$this->script()
 				] // children
 			])
@@ -45,21 +53,21 @@ class Docs extends PageController {
 					'child' => new Container([
 						'class' => 'docs-article-body',
 						'child' => (function () {
-							// if ($this->args[0] == 'page') {
-							// 	array_shift($this->args);
-							// 	$page = implode('.',$this->args);
+							// if ($this->path[0] == 'page') {
+							// 	array_shift($this->path);
+							// 	$page = implode('.',$this->path);
 							// 	return R::pageWidget($page);
 							// } else {
-							// 	if (count($this->args) >= 3) {
-							// 		$file = implode('/',array_slice($this->args,0,2)).'/'.implode('.',array_slice($this->args,2));
-							// 	} else if (count($this->args) >= 2) {
-							// 		$file = implode('/',array_slice($this->args,0,1)).'/'.implode('.',array_slice($this->args,1));
+							// 	if (count($this->path) >= 3) {
+							// 		$file = implode('/',array_slice($this->path,0,2)).'/'.implode('.',array_slice($this->path,2));
+							// 	} else if (count($this->path) >= 2) {
+							// 		$file = implode('/',array_slice($this->path,0,1)).'/'.implode('.',array_slice($this->path,1));
 							// 	} else {
-							// 		$file = $this->args[0];
+							// 		$file = $this->path[0];
 							// 	}
 							// 	$ret .= $this->load($file);
 							// }
-							$file = implode('/', (array) $this->args);
+							$file = implode('/', (array) $this->path);
 
 							return $this->load($file);
 						})() // child
@@ -69,8 +77,16 @@ class Docs extends PageController {
 		]);
 	}
 
-	private function load($file) {
-		$file = dirname(__FILE__) . '/../page/' . $file . '.md';
+	private function load(string $file) {
+		if (preg_match('/^\//', $file)) {
+			// Load file from core root
+			if (!$this->right->admin) {
+				return error(_HTTP_ERROR_FORBIDDEN, _ERROR_MSG_ACCESS_DENIED);
+			}
+			$file = _CORE_FOLDER . $file . '.md';
+		} else {
+			$file = dirname(__FILE__) . '/../page/' . $file . '.md';
+		}
 
 		$ret = file_get_contents($file);
 		$ret = preg_replace_callback(
@@ -89,7 +105,7 @@ class Docs extends PageController {
 		return $ret;
 	}
 
-	public static function url_replace($m) {
+	public static function url_replace(array $m) {
 		return ' ' . Url::link('docs/' . $m[1]);
 	}
 
