@@ -3,10 +3,10 @@
  * Docs     :: Module Docs Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-04-24
- * Modified :: 2026-12-09
- * Version  :: 7
+ * Modified :: 2026-12-10
+ * Version  :: 8
  *
- * @uses Class ModuleDocs extends ModuleDocsWidget
+ * @uses new ModuleDocsWidget()
  */
 
 class ModuleDocsWidget extends WidgetBase {
@@ -16,10 +16,10 @@ class ModuleDocsWidget extends WidgetBase {
 	public $module = 'imed';
 	public $sideBarPage = 'toc';
 	public $startPage = 'overview';
-	public $folder;
-	public $docPath;
-	public $leading;
-	public $trailing;
+	public string $folder;
+	public string $docPath;
+	public mixed $leading;
+	public mixed $trailing;
 
 	function __construct($args = []) {
 		parent::__construct(
@@ -74,7 +74,7 @@ class ModuleDocsWidget extends WidgetBase {
 		]);
 	}
 
-	protected function load($file) {
+	protected function load(string $file) {
 		$file = $this->folder . '/page/' . $file . '.md';
 
 		$ret = file_get_contents($file);
