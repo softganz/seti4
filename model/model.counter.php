@@ -3,14 +3,12 @@
  * Counter  :: Counter Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-11-26
- * Modified :: 2026-12-05
- * Version  :: 22
+ * Modified :: 2026-12-10
+ * Version  :: 23
  *
- * @uses new CounterModel([])
+ * @uses new CounterModel()
  * @uses CounterModel::function($conditions, $options)
  */
-
-use Softganz\DB;
 
 class CounterModel {
 	public static function hit() {
@@ -67,16 +65,16 @@ class CounterModel {
 		//$checked_online_time = $today->time - 1 * 60;
 
 		// Delete old online user
-		DB::query([
+		\DB::query(
 			'DELETE FROM %users_online% WHERE `access` < :checktime',
-			'var' => [':checktime' => $checked_online_time]
-		]);
+			var: [':checktime' => $checked_online_time]
+		);
 
 		$new_user = empty(
-			DB::select([
+			\DB::select(
 				'SELECT `keyId` FROM %users_online% WHERE `keyId` = :keyId LIMIT 1',
-				'var' => [':keyId' => $onlinekey]
-			])->keyId
+				var: [':keyId' => $onlinekey]
+			)->valueOf('keyId')
 		);
 
 		$counter->hits_count++;
@@ -117,7 +115,7 @@ class CounterModel {
 			}
 
 			try {
-				DB::query([
+				\DB::query(
 					'INSERT INTO %users_online%
 						(`keyid`, `uid`, `name`, `coming`, `access`, `ip`, `host`, `browser`)
 						VALUES
@@ -128,23 +126,22 @@ class CounterModel {
 						, `hits` = `hits` + 1
 						, `access` = :access
 						, `browser` = :browser',
-					'var' => $online
-					// 'options' => ['debug' => true]
-				]);
+					var: $online
+				);
 			} catch (Exception $e) {
 			}
 
 			//--- add/update online user information
-			DB::query(['SET @@group_concat_max_len = 100000']);
+			\DB::query('SET @@group_concat_max_len = 100000');
 
-			$dbs = DB::select([
+			$dbs = \DB::select(
 				'SELECT
 					COUNT(*) `online_count`
 					, COUNT(`uid`) `online_members`
 					, GROUP_CONCAT(`name`) `online_name`
 					FROM %users_online%
 					LIMIT 1'
-			]);
+			);
 
 			$counter->online_members = $dbs->online_members;
 			$counter->online_count = $dbs->online_count;
@@ -162,10 +159,11 @@ class CounterModel {
 		return $counter;
 	}
 
-	private static function getBrowserName($userAgent) {
+	private static function getBrowserName(string $userAgent) {
 		$browser = 'Unknown';
 		$platform = 'Unknown';
 		$version = '';
+		$ub = '';
 
 		// Make case insensitive.
 		[$engine] = explode(' ', $userAgent);
@@ -310,7 +308,7 @@ class CounterModel {
 		return $browser . ' ' . $version . ' (' . $platform . ' ' . $engine . ')';
 	}
 
-	public static function dayLog($date, $hr, $new_user) {
+	public static function dayLog(string $date, string $hr, ?int $new_user) {
 		// Check logDayHit configuration
 		if (!cfg('system')->logDayHit) {
 			return false;
@@ -334,32 +332,32 @@ class CounterModel {
 			$data['todayUsers'] = 0;
 		}
 
-		DB::query([
+		\DB::query(
 			'INSERT INTO %counter_day%
 			(`log_date`, `hits`, `users`, `h_'
-			. $hr
-			. '`, `u_'
-			. $hr
-			. '`)
+				. $hr
+				. '`, `u_'
+				. $hr
+				. '`)
 			VALUES
 			(:date , 1 , :users, :todayHits, :todayUsers)
 			ON DUPLICATE KEY UPDATE
 				`hits`=`hits`+1
 				, '
-			. ($new_user ? '`users` = `users`+1,' : '')
-			. ' `h_'
-			. $hr
-			. '` = `h_'
-			. $hr
-			. '`+1'
-			. ($new_user ? ', `u_' . $hr . '`=`u_' . $hr . '`+1' : ''),
-			'var' => [
+				. ($new_user ? '`users` = `users`+1,' : '')
+				. ' `h_'
+				. $hr
+				. '` = `h_'
+				. $hr
+				. '`+1'
+				. ($new_user ? ', `u_' . $hr . '`=`u_' . $hr . '`+1' : ''),
+			var: [
 				':date' => $data['date'],
 				':users' => $data['users'],
 				':todayHits' => $data['todayHits'],
 				':todayUsers' => $data['todayUsers']
 			]
-		]);
+		);
 	}
 
 	// Update user hit count
@@ -371,12 +369,12 @@ class CounterModel {
 		// Check logApiHit configuration
 		if (!cfg('system')->logApiHit && isApiRequest()) {
 			try {
-				DB::query([
+				\DB::query(
 					'UPDATE %users%
 					SET `lastHitTime` = NOW()
 					WHERE uid = :userId LIMIT 1',
-					'var' => [':userId' => i()->uid]
-				]);
+					var: [':userId' => i()->uid]
+				);
 			} catch (Exception $e) {
 				if (i()->uid === 1) {
 					debugMsg('Update user hit error: ' . $e->getMessage());
@@ -386,12 +384,12 @@ class CounterModel {
 		}
 
 		try {
-			DB::query([
+			\DB::query(
 				'UPDATE %users%
 				SET `hits` = `hits` + 1, `lastHitTime` = NOW()
 				WHERE uid = :userId LIMIT 1',
-				'var' => [':userId' => i()->uid]
-			]);
+				var: [':userId' => i()->uid]
+			);
 		} catch (Exception $e) {
 			if (i()->uid === 1) {
 				debugMsg('Update user hit error: ' . $e->getMessage());
@@ -533,7 +531,7 @@ class CounterModel {
 		// 	foreach (explode('-- End of statement', $logWaitingStmt) as $logWaitingStmtItem) {
 		// 		$logWaitingStmtItem = trim($logWaitingStmtItem);
 		// 		if (!$logWaitingStmtItem) continue;
-		// 		DB::query([$logWaitingStmtItem, 'options' => ['multiple' => true]]);
+		// 		\DB::query($logWaitingStmtItem, multiple: true]);
 		// 	}
 		// 	cfg_db_delete('log.writing');
 		// 	if ($debug) debugMsg('Write log waiting<br />'.$logWaitingStmt);
@@ -576,9 +574,9 @@ class CounterModel {
 				$counter->created_date = date('Y-m-d H:i:s');
 			}
 		} else {
-			$rs = DB::select([
+			$rs = \DB::select(
 				'SELECT MIN(`log_date`) `created`, SUM(`hits`) `total_hits`, SUM(`users`) `total_users` FROM %counter_day% LIMIT 1'
-			]);
+			);
 			$counter = (object) [
 				'users_count' => $rs->total_users,
 				'hits_count' => $rs->total_hits,
@@ -587,48 +585,49 @@ class CounterModel {
 				'created_date' => $rs->created
 			];
 		}
-		$counter->members = DB::select([
+		$counter->members = \DB::select(
 			'SELECT COUNT(*) `total` FROM %users% LIMIT 1'
-		])->total;
+		)->total;
 		return $counter;
 	}
 
 	public static function onlineCount() {
-		return DB::select(['SELECT COUNT(*) `total` FROM %users_online% LIMIT 1'])
-			->total;
+		return \DB::select(
+			'SELECT COUNT(*) `total` FROM %users_online% LIMIT 1'
+		)->valueOf('total');
 	}
 
 	public static function onlineMemberCount() {
-		return DB::select([
+		return \DB::select(
 			'SELECT COUNT(*) `total` FROM %users_online% WHERE `uid` IS NOT NULL LIMIT 1'
-		])->total;
+		)->valueOf('total');
 	}
 
-	public static function onlineUsers($conditions = []) {
-		return (array) DB::select([
+	public static function onlineUsers(?string $type = null, int $items = 2000) {
+		return (array) \DB::select(
 			'SELECT o.*, u.`username`
 			FROM %users_online% o
 				LEFT JOIN %users% u ON u.`uid` = o.`uid`
 			%WHERE%
-			ORDER BY o.`access` DESC',
-			'where' => [
-				'%WHERE%' => [
-					$conditions['type'] === 'user'
-						? [
-							'o.`host` NOT REGEXP :bot',
-							':bot' => str_replace(',', '|', cfg('ban')->botContain)
-						]
-						: null,
-					$conditions['type'] === 'member' ? ['o.`uid` IS NOT NULL'] : null,
-					$conditions['type'] === 'bot'
-						? [
-							'o.`host` REGEXP :bot',
-							':bot' => str_replace(',', '|', cfg('ban')->botContain)
-						]
-						: null
-				]
+			ORDER BY o.`access` DESC LIMIT $ITEMS$',
+			where: [
+				match ($type) {
+					'user' => [
+						'o.`host` NOT REGEXP :bot',
+						':bot' => str_replace(',', '|', cfg('ban')->botContain)
+					],
+					'member' => ['o.`uid` IS NOT NULL'],
+					'bot' => [
+						'o.`host` REGEXP :bot',
+						':bot' => str_replace(',', '|', cfg('ban')->botContain)
+					],
+					default => null
+				}
+			],
+			var: [
+				'$ITEMS$' => $items
 			]
-		])->items;
+		)->items;
 	}
 }
 ?>
