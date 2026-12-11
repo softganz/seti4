@@ -3,8 +3,8 @@
  * Core     :: Core Function
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-12-05
- * Version  :: 55
+ * Modified :: 2026-12-11
+ * Version  :: 56
  */
 
 /* Core Function */
@@ -50,8 +50,8 @@ function controller($loadTemplate = true, $pageTemplate = null) {
 function load_lib($file, $folder = null) {
 	$error = error_reporting(E_ALL);
 	$libFile = _CORE_FOLDER.'/core/'.($folder ? $folder.'/' : '').$file;
-	// echo 'LOAD LIB '.$libFile.(file_exists($libFile) ? ' COMPLETE' : ' <font color="red">NOT FOUND</font>').' [error_reporting = '.$error.']<br />'."\r\n";
-	if (file_exists($libFile)) {
+	// echo 'LOAD LIB '.$libFile.(is_file($libFile) ? ' COMPLETE' : ' <font color="red">NOT FOUND</font>').' [error_reporting = '.$error.']<br />'."\r\n";
+	if (is_file($libFile)) {
 		require_once($libFile);
 		error_reporting($error);
 		return $libFile;
@@ -511,7 +511,7 @@ function set_theme($themeName = null, $style = 'style.css') {
 	} else if (isset($_COOKIE['style'])) {
 		cfg('theme.stylesheet',cfg('theme.name',$_COOKIE['style']));
 	} else {
-		cfg('theme.stylesheet',file_exists($css_file)?cfg('theme').$style:'/themes/'.$name.'/'.$style);
+		cfg('theme.stylesheet',is_file($css_file)?cfg('theme').$style:'/themes/'.$name.'/'.$style);
 	}
 
 	// create theme folder list
@@ -877,7 +877,7 @@ function core_version_check() {
 	if (!cfg('version.autoupgrade')) return 'ระบบมีความต้องการปรับปรุงจากรุ่น <strong>'.$version_install.'</strong> เป็นรุ่น <strong>'.$version_current.'</strong> แต่การปรับปรุงอัตโนมัติถูกปิด. <a href="'.url(q(),'upgrade=yes').'">เริ่มปรับปรุงรุ่น?</a>';
 
 	$upgrade_folder = _CORE_FOLDER.'/core/upgrade/';
-	if (!file_exists($upgrade_folder)) return 'Upgrade folder not extsts.';
+	if (!is_dir($upgrade_folder)) return 'Upgrade folder not extsts.';
 
 	// set_time_limit(0); // run very long time
 
@@ -965,7 +965,8 @@ function tr($text, $translateText = null) {
 	$current_lang_po = strtolower('core.'.$lang.'-'.cfg('client.characterset').'.po');
 	if (!in_array($current_lang_po,$load)) {
 		$load[] = $current_lang_po;
-		include(_CORE_FOLDER.'/core/po/'.$current_lang_po);
+		$poFile = _CORE_FOLDER.'/core/po/'.$current_lang_po;
+		if (is_file($poFile)) include(_CORE_FOLDER.'/core/po/'.$current_lang_po);
 		//print_o($dict,'$dict',1);
 		if ($dict && is_array($dict)) {
 			foreach ($dict[$lang] as $key => $value) {
@@ -978,7 +979,7 @@ function tr($text, $translateText = null) {
 	if ($text == 'load' && $translateText) {
 		$load_lang_po = strtolower($translateText.'.'.$lang.'-'.cfg('client.characterset').'.po');
 		$load_lang_file = _CORE_FOLDER.'/core/po/'.$load_lang_po;
-		if (!in_array($load_lang_po,$load) && file_exists($load_lang_file)) {
+		if (!in_array($load_lang_po,$load) && is_file($load_lang_file)) {
 			$load[] = $load_lang_po;
 			unset($dict);
 			include($load_lang_file);
