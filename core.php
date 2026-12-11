@@ -6,15 +6,14 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
- * @modify  :: 2026-12-09
- * @version :: 71
+ * @modify  :: 2026-12-11
+ * @version :: 72
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License.
  * ============================================
  */
-
 declare(strict_types=1);
 
 error_reporting(E_ALL);
@@ -41,9 +40,9 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 71);
+cfg('core.version.code', 72);
 cfg('core.version', '4.5');
-cfg('core.release', '2026-12-09');
+cfg('core.release', '2026-12-11');
 cfg('core.location', ini_get('include_path'));
 cfg('core.folder', _CORE_FOLDER);
 cfg('core.config', _CONFIG_FILE);
@@ -79,8 +78,9 @@ if (
 	preg_match('/^(js|css)\//', $request) ||
 	(in_array($ext, ['js', 'css']) && basename($request) != 'theme.css')
 ) {
-	// echo "/* Load JS/CSS ".$request." */\r\n";
+	// echo '/* Load JS/CSS ' . $request . " */\r\n";
 	loadJS($request, $ext);
+	// die('@' . date('H:i:s'));
 	die();
 } elseif (
 	in_array($ext, [
@@ -187,7 +187,10 @@ function loadJS($requestFile, $ext) {
 
 	$allowedExt = [
 		'js' => 'text/javascript; charset=utf-8',
-		'css' => 'text/css; charset=utf-8'
+		'css' => 'text/css; charset=utf-8',
+		'png' => 'image/png',
+		'gif' => 'image/gif',
+		'jpg' => 'image/jpeg'
 	];
 	if (!isset($allowedExt[$ext])) {
 		http_response_code(404);
@@ -210,6 +213,7 @@ function loadJS($requestFile, $ext) {
 
 	$realBase = realpath($baseDir);
 	$realFile = $realBase !== false ? realpath($fileName) : false;
+	// echo '$fileName=' . $fileName;
 	if (
 		$realBase === false ||
 		$realFile === false ||
