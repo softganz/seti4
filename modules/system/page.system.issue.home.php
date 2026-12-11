@@ -3,8 +3,8 @@
  * System   :: Issue Home Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-14
- * Modified :: 2026-12-09
- * Version  :: 31
+ * Modified :: 2026-12-11
+ * Version  :: 32
  *
  * @uses system/issue
  */
@@ -450,6 +450,7 @@ class SystemIssueHome extends \Page {
 
 				function refreshMain() {
 					if (loading) return;
+					if ($(".jconfirm").length) return;
 					loading = true;
 					$.ajax({url: window.location.href, dataType: "html"})
 						.done(function(html) {
