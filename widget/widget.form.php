@@ -3,8 +3,8 @@
  * Widget   :: Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-10
- * Version  :: 69
+ * Modified :: 2026-12-11
+ * Version  :: 70
  *
  * @uses new Form([key => value,...])
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -50,7 +50,8 @@ class Form extends Widget {
 		?string $done = null,
 		?bool $debug = false,
 		mixed $footer = null,
-		?array $children = []
+		?array $children = [],
+		?array $attributes = []
 	) {
 		$this->initConfig();
 		if (is_object($args) || is_array($args)) {
@@ -70,7 +71,8 @@ class Form extends Widget {
 						'done' => $done,
 						'footer' => $footer,
 						'debug' => $debug,
-						'children' => $children
+						'children' => $children,
+						'attribute' => $attributes
 					],
 					(array) $args
 				)
