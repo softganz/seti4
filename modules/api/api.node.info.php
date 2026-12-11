@@ -3,8 +3,8 @@
  * Node     :: Node Info API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-26
- * Modified :: 2026-11-17
- * Version  :: 3
+ * Modified :: 2026-12-11
+ * Version  :: 4
  *
  * @param int $nodeId
  * @param string $action
@@ -54,7 +54,7 @@ class NodeInfoApi extends PageApi {
 			$bookmarkLabel,
 			'{addType: "toggle"}'
 		);
-		return success('บันทึกเรียบร้อย');
+		return apiSuccess('บันทึกเรียบร้อย');
 		// return \ReactionModel::get(['id' => $this->nodeId, 'bookmark' => $bookmarkLabel]);
 	}
 
@@ -74,8 +74,14 @@ class NodeInfoApi extends PageApi {
 			'{addType: "toggle", count: "topic:liketimes"}'
 		);
 
-		return success('บันทึกเรียบร้อย');
-		// return \ReactionModel::get(['id' => $this->nodeId, 'bookmark' => $this->tranId.'.BOOKM']);
+		$likeTimes = \DB::select(
+			'SELECT `likeTimes` FROM %topic% WHERE `tpid` = :nodeId LIMIT 1',
+			var: [':nodeId' => $this->nodeId]
+		)->valueOf('likeTimes');
+
+		return apiSuccess([
+			'likeTimes' => (int) $likeTimes
+		]);
 	}
 
 	function reviewSave() {
@@ -142,7 +148,7 @@ class NodeInfoApi extends PageApi {
 			'var' => $data
 		]);
 		// debugMsg(R('query'));
-		return success('บันทึกเรียบร้อย');
+		return apiSuccess('บันทึกเรียบร้อย');
 	}
 }
 ?>
