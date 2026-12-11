@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-10
- * Version  :: 141
+ * Modified :: 2026-12-11
+ * Version  :: 142
  *
  * @uses new Widget([key => value,...])
  */
@@ -749,7 +749,8 @@ class Container extends Widget {
 		?string $tagName = 'div',
 		?string $dataUrl = null,
 		mixed $child = null,
-		?array $children = []
+		?array $children = [],
+		?array $attributes = []
 	) {
 		parent::__construct(
 			array_replace(
@@ -760,7 +761,8 @@ class Container extends Widget {
 					'tagName' => $tagName,
 					'dataUrl' => $dataUrl,
 					'child' => $child,
-					'children' => $children
+					'children' => $children,
+					'attribute' => $attributes
 				],
 				$args
 			)
@@ -2296,6 +2298,36 @@ class GridView extends Widget {
  */
 class Drawer extends Widget {
 	protected string $version = '0.0.01';
+}
+/**
+ * Widget :: Drawer Widget
+ *
+ * @uses new PageLoader()
+ */
+class PageLoader extends Widget {
+	protected string $version = '0.0.01';
+	public ?string $class = 'widget-pageloader sg-load';
+
+	function __construct(string $url, ?string $id = null, ?string $class = null) {
+		parent::__construct([
+			'id' => $id,
+			'class' => $class,
+			'url' => $url
+		]);
+	}
+
+	#[Override]
+	function toString() {
+		return '<div '
+			. ($this->id ? 'id="' . $this->id . '" ' : '')
+			. 'class="'
+			. $this->class
+			. '" data-url="'
+			. $this->url
+			. '">'
+			. '<div class="loader -rotate"></div>'
+			. '</div>';
+	}
 }
 
 // Complex Widget Group
