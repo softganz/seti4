@@ -1812,25 +1812,71 @@ $SCREENS
 		border-radius: 3px;
 		background-color: #fff;
 	}
-	input[type='radio'],
-	input[type='checkbox'] {
-		transition: none;
-		-webkit-transition: none;
-		-moz-transition: none;
-		-o-transition: none;
-		box-shadow: none;
-	}
-	input[type='radio'] + .icon,
-	input[type='checkbox'] + .icon {
-		color: #d0d0d0;
+	/* Radio/Checkbox: Material Symbols icon แทน native (ใช้ได้กับทุก markup)
+	   ยกเว้น checkbox ที่ซ่อนไว้ใช้สลับสถานะ เช่น .-toggle-checkbox ของ sidebar */
+	input[type='radio']:not(.-hidden),
+	input[type='checkbox']:not(.-hidden):not(.-toggle-checkbox) {
+		appearance: none;
+		-webkit-appearance: none;
+		width: 2.4rem;
+		height: 2.4rem;
+		margin: 0;
+		padding: 0;
 		border: none;
-		box-shadow: none;
-	}
-	input[type='radio']:checked + .icon,
-	input[type='checkbox']:checked + .icon {
-		color: green;
-	}
+		background: none;
+		vertical-align: middle;
+		cursor: pointer;
+		font-family: var(--icon-font);
+		font-variation-settings: var(--icon-settings);
+		font-size: 2.4rem;
+		line-height: 1;
+		text-align: center;
+		color: #d0d0d0;
 
+		&:focus-visible {
+			outline: 2px solid green;
+			outline-offset: 2px;
+		}
+		&:disabled {
+			cursor: not-allowed;
+			opacity: 0.4;
+		}
+		/* markup เดิม input + .icon: ซ่อน icon ที่ตามมา กันซ้อนกับ icon ของ input เอง */
+		& + .icon.-material {
+			display: none;
+		}
+	}
+	input[type='radio']:not(.-hidden) {
+		&::before {
+			content: 'radio_button_unchecked';
+		}
+		&:checked {
+			color: green;
+			&::before {
+				content: 'radio_button_checked';
+			}
+		}
+		&:focus-visible {
+			border-radius: 50%;
+		}
+	}
+	input[type='checkbox']:not(.-hidden):not(.-toggle-checkbox) {
+		&::before {
+			content: 'check_box_outline_blank';
+		}
+		&:checked {
+			color: green;
+			&::before {
+				content: 'check_box';
+			}
+		}
+		&:indeterminate {
+			color: green;
+			&::before {
+				content: 'indeterminate_check_box';
+			}
+		}
+	}
 	/* @end */
 
 	.has-icons-right .icons.is-right {
@@ -1859,34 +1905,41 @@ $SCREENS
 		display: flex;
 		flex-wrap: nowrap;
 		align-items: center;
-	}
-	.search-box .form-item {
-		padding: 0;
-		margin: 0;
-		height: 100%;
-	}
-	.search-box .form-item:first-child {
-		flex: 1;
-	}
-	.search-box input[type='text'] {
-		flex: 1;
-		height: 100%;
-		font-size: 1em;
-		margin: 0;
-		padding: 0 8px;
-		border: none;
-		box-shadow: none;
-		display: block;
-		opacity: 0.8;
-	}
-	.search-box button {
-		margin: 0;
-		padding: 8px;
-		position: absolute;
-		top: 0;
-		right: 0;
-		border: none;
-		background-color: transparent;
+		border-radius: 24px;
+		.form-item {
+			padding: 0;
+			margin: 0;
+			height: 100%;
+			display: flex;
+			flex: 1;
+			overflow: hidden;
+		}
+		.form-item:first-child {
+			flex: 1;
+		}
+		input[type='text'] {
+			flex: 1;
+			height: 100%;
+			font-size: 1em;
+			margin: 0;
+			padding: 0 8px 0 20px;
+			border: none;
+			box-shadow: none;
+			display: block;
+			opacity: 0.8;
+			&:hover {
+				border: none;
+			}
+		}
+		button {
+			margin: 0;
+			padding: 8px;
+			position: absolute;
+			top: 0;
+			right: 0;
+			border: none;
+			background-color: transparent;
+		}
 	}
 
 	/* @group navigator */
@@ -4474,6 +4527,27 @@ $PRINT
 		color: #000;
 		box-shadow: 0 0 0 2px #000 inset !important;
 		border: none;
+	}
+
+	/* พิมพ์: icon ของ radio/checkbox ไม่พิมพ์ออกมา (Material Symbols เป็น webfont) */
+	input[type='radio']:not(.-hidden),
+	input[type='checkbox']:not(.-hidden):not(.-toggle-checkbox) {
+		appearance: auto;
+		-webkit-appearance: auto;
+		width: auto;
+		height: auto;
+		font-family: inherit;
+		font-size: inherit;
+		color: #000;
+
+		&::before,
+		&:checked::before,
+		&:indeterminate::before {
+			content: none;
+		}
+		& + .icon.-material {
+			display: inline-block;
+		}
 	}
 
 	.cc-window {

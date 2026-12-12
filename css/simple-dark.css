@@ -521,6 +521,11 @@ $PRINT
 	input[type="radio"]:checked+.icon
 	, input[type="checkbox"]:checked+.icon {color: #000; box-shadow: 0 0 0 2px #000 inset !important; border: none;}
 
+	/* พิมพ์: icon ของ radio/checkbox ไม่พิมพ์ออกมา (Material Symbols เป็น webfont) */
+	input[type="radio"], input[type="checkbox"] {appearance: auto; -webkit-appearance: auto; width: auto; height: auto; font-family: inherit; font-size: inherit; color: #000;}
+	input[type="radio"]::before, input[type="radio"]:checked::before, input[type="checkbox"]::before, input[type="checkbox"]:checked::before, input[type="checkbox"]:indeterminate::before {content: none;}
+	input[type="radio"]+.icon.-material, input[type="checkbox"]+.icon.-material {display: inline-block;}
+
 	.cc-window {display: none;}
 }
 
