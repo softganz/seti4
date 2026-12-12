@@ -6,8 +6,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
- * @modify  :: 2026-12-11
- * @version :: 72
+ * @modify  :: 2026-12-12
+ * @version :: 73
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,6 +25,9 @@ $coreFolder = preg_replace('/(\/|\\\\)core$/i', '', dirname(__FILE__));
 // Core switch is disabled by default; call coreSwitch() to enable it.
 $coreFolder = coreSwitch($coreFolder) ?? $coreFolder;
 
+if (!defined('_CORE_CACHE_TIME')) {
+	define('_CORE_CACHE_TIME', 3 * 24 * 60 * 60); // 3 days * 24 hour * 60 min * 60 second)
+}
 define('_CORE_FOLDER', $coreFolder);
 define(
 	'_CORE_CONTROLLER_FILE',
@@ -40,9 +43,9 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 72);
+cfg('core.version.code', 73);
 cfg('core.version', '4.5');
-cfg('core.release', '2026-12-11');
+cfg('core.release', '2026-12-12');
 cfg('core.location', ini_get('include_path'));
 cfg('core.folder', _CORE_FOLDER);
 cfg('core.config', _CONFIG_FILE);
@@ -180,8 +183,7 @@ function fileNotFound($message = null, mixed $menu = null) {
  * @return string file content
  */
 function loadJS($requestFile, $ext) {
-	$cacheTime = defined('_DEV_MODE') && _DEV_MODE ? 0 : 3 * 24 * 60 * 60; // in minutes
-	// $cacheTime = 3 * 24 * 60 * 60; // in minutes
+	$cacheTime = defined('_DEV_MODE') && _DEV_MODE ? 0 : _CORE_CACHE_TIME; // $cacheTime = 3 * 24 * 60 * 60; // in minutes
 	$dir = explode('/', dirname($requestFile));
 	$module = end($dir);
 
