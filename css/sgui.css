@@ -2428,12 +2428,51 @@
 		&.-warning,
 		.inline-edit-view.-warning {
 			color: blue;
+			&::after {
+				content: 'warning';
+				font-family: var(--icon-font);
+				font-variation-settings: var(--icon-settings);
+				font-size: 1.6rem;
+				line-height: 1;
+				vertical-align: middle;
+				color: #e6a755;
+				position: absolute;
+				top: calc(50% - 8px);
+				right: 4px;
+			}
 		}
 		&.-error {
 			color: red;
 			background-color: #fdd;
+			&::after {
+				content: 'error';
+				font-family: var(--icon-font);
+				font-variation-settings: var(--icon-settings);
+				font-size: 1.6rem;
+				line-height: 1;
+				vertical-align: middle;
+				color: red;
+				position: absolute;
+				top: calc(50% - 8px);
+				right: 4px;
+			}
 			> span:hover {
 				background-color: #ffe4e4;
+			}
+		}
+		&.-correct {
+			color: green;
+			&::after {
+				content: 'check_circle';
+				font-family: var(--icon-font);
+				font-variation-settings: var(--icon-settings);
+				font-size: 1.6rem;
+				line-height: 1;
+				vertical-align: middle;
+				color: green;
+				position: absolute;
+				top: calc(50% - 8px);
+				right: 4px;
 			}
 		}
 
