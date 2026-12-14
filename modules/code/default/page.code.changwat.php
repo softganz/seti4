@@ -3,19 +3,17 @@
  * Code     :: Changwat
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-05-15
- * Modified :: 2026-08-23
- * Version  :: 2
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @return Widget
  *
  * @uses code/changwat
  */
 
-use Softganz\DB;
-
 class CodeChangwat extends Page {
 	function build() {
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 			a.*
 			, COUNT(DISTINCT v.`villid`) `totalVillage`
@@ -30,12 +28,11 @@ class CodeChangwat extends Page {
 				ORDER BY `provid` ASC) a
 					LEFT JOIN %co_village% v ON LEFT(v.`villid`, 2) = a.`provid` AND RIGHT(v.`villname`,1) != "*"
 				GROUP BY `provid`'
-		]);
-
+		);
 
 		return new Scaffold([
 			'appBar' => new AppBar([
-				'title' => 'รหัสจังหวัด',
+				'title' => 'รหัสจังหวัด'
 			]),
 			'body' => new Widget([
 				'children' => [
@@ -47,18 +44,22 @@ class CodeChangwat extends Page {
 							'tambon -amt -nowrap' => 'จำนวนตำบล',
 							'village -amt -nowrap' => 'จำนวนหมู่บ้าน'
 						],
-						'children' => array_map(function($item) {
+						'children' => array_map(function ($item) {
 							return [
 								$item->provid,
-								'<a class="sg-action" href="'.url('code/ampur/'.$item->provid).'" data-rel="box" data-width="640">'.$item->provname.'</a>',
+								'<a class="sg-action" href="'
+								. url('code/ampur/' . $item->provid)
+								. '" data-rel="box" data-width="640">'
+								. $item->provname
+								. '</a>',
 								$item->totalAmpur,
 								$item->totalTambon,
-								$item->totalVillage,
+								$item->totalVillage
 							];
-						},$dbs->items),
-					]), // Table
-				], // children
-			]), // Widget
+						}, $dbs->items)
+					]) // Table
+				] // children
+			]) // Widget
 		]);
 	}
 }

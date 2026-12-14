@@ -3,15 +3,13 @@
  * RSS      :: Get Counter
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-09-20
- * Modified :: 2026-08-24
- * Version  :: 2
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @return Widget
  *
  * @uses rss/counter
  */
-
-use Softganz\DB;
 
 class RssCounter extends Page {
 	function build() {
@@ -22,21 +20,21 @@ class RssCounter extends Page {
 
 		$counter = cfg('counter');
 
-		$result = DB::select([
+		$result = \DB::select(
 			'SELECT
 				`log_date`, SUM(`hits`) `hits`, SUM(`users`) `users`
 			FROM %counter_day%
 			GROUP BY `log_date`
 			ORDER BY `log_date` DESC
 			LIMIT $LIMIT$',
-			'var' => ['$LIMIT$' => $day]
-		]);
+			var: ['$LIMIT$' => $day]
+		);
 
 		$timer->stop(0);
 
 		$channel = [
 			'title' => 'Counter Statistics',
-			'link' => cfg('domain').'/rss/counter/day/'.$day,
+			'link' => cfg('domain') . '/rss/counter/day/' . $day,
 			'description' => strip_tags(cfg('web.slogan')),
 			'language' => 'en-us',
 			'pubDate' => date('Y-m-d H:i:s'),
@@ -49,18 +47,18 @@ class RssCounter extends Page {
 				'date' => date('Y-m-d H:i:s'),
 				'members' => intval($counter->online_members),
 				'users' => intval($counter->online_count),
-				'memberName' => htmlspecialchars($counter->online_name),
+				'memberName' => htmlspecialchars($counter->online_name)
 			],
-			'items' => [],
+			'items' => []
 		];
 
-		foreach ( $result->items as $rs) {
+		foreach ($result->items as $rs) {
 			$channel['items'][] = [
 				'title' => 'stat',
 				'date' => $rs->log_date,
 				'hits' => intval($rs->hits),
 				'users' => intval($rs->users),
-				'description' => $rs->log_date.'/'.$rs->hits.'/'.$rs->users
+				'description' => $rs->log_date . '/' . $rs->hits . '/' . $rs->users
 			];
 		}
 

@@ -3,15 +3,13 @@
  * Admin    :: List Topic and Comment
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-01-01
- * Modified :: 2026-06-30
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @return Widget
  *
  * @uses admin/comment/list
  */
-
-use Softganz\DB;
 
 class AdminCommentList extends Page {
 	public $items = 100;
@@ -211,7 +209,7 @@ class AdminCommentList extends Page {
 	}
 
 	private function getContents() {
-		return DB::select([
+		return \DB::select(
 			'SELECT
 				c.`tpid`
 			, c.`cid`
@@ -229,10 +227,10 @@ class AdminCommentList extends Page {
 				LEFT JOIN %users% u ON c.`uid`=u.`uid`
 			WHERE (TRIM(c.`subject`) = "")
 			'
-			. ($this->search
-				? ' AND (c.`comment` LIKE :searchStr OR c.`name` LIKE :searchStr)'
-				: '')
-			. '
+				. ($this->search
+					? ' AND (c.`comment` LIKE :searchStr OR c.`name` LIKE :searchStr)'
+					: '')
+				. '
 			UNION
 			SELECT
 				t.`tpid`
@@ -249,19 +247,19 @@ class AdminCommentList extends Page {
 			FROM %topic% t
 				LEFT JOIN %users% u USING (`uid`)
 			'
-			. ($this->search
-				? 'WHERE t.`title` like :searchStr OR t.`poster` LIKE :searchStr'
-				: '')
-			. '
+				. ($this->search
+					? 'WHERE t.`title` like :searchStr OR t.`poster` LIKE :searchStr'
+					: '')
+				. '
 			ORDER BY `timestamp` DESC
 			LIMIT '
-			. ($this->page - 1) * $this->items
-			. ' , '
-			. $this->items,
-			'var' => [
+				. ($this->page - 1) * $this->items
+				. ' , '
+				. $this->items,
+			var: [
 				':searchStr' => '%' . $this->search . '%'
 			]
-		]);
+		);
 	}
 }
 ?>

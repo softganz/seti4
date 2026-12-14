@@ -1,16 +1,16 @@
 <?php
 /**
- * Admin   :: List of Cache Log
- * Created :: 2018-03-07
- * Modify  :: 2024-08-29
- * Version :: 2
+ * Admin    :: List of Cache Log
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2018-03-07
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @return Widget
  *
  * @usage admin/log/cache
  */
 
-use Softganz\DB;
 use Softganz\SetDataModel;
 
 class AdminLogCache extends Page {
@@ -63,7 +63,7 @@ class AdminLogCache extends Page {
 	}
 
 	private function data() {
-		return DB::select([
+		return \DB::select(
 			'SELECT
 			`cache`.*,
 			`expire` as `remain`,
@@ -72,30 +72,29 @@ class AdminLogCache extends Page {
 				LEFT JOIN %users% `user` ON `user`.`username` = `cache`.`headers`
 			%WHERE%
 			ORDER BY $ORDER$ $SORT$, `cache`.`headers` ASC',
-			'where' => [
-				'%WHERE%' => [
-					$this->user
-						? ['`cache`.`headers` = :user', ':user' => $this->user]
-						: null,
-					$this->order === 'roles' ? ['`user`.`roles` != ""'] : null
-				]
+			where: [
+				$this->user
+					? ['`cache`.`headers` = :user', ':user' => $this->user]
+					: null,
+				$this->order === 'roles' ? ['`user`.`roles` != ""'] : null
 			],
-			'var' => [
+			var: [
 				'$ORDER$' => addslashes($this->order),
 				'$SORT$' => addslashes($this->sort)
 			]
-		]);
+		);
 	}
 
 	private function getUser() {
-		return DB::select([
+		return \DB::select(
 			'SELECT `cache`.`headers`, `user`.`name`
 			FROM %cache% `cache`
 				LEFT JOIN %users% `user` ON `cache`.`headers` = `user`.`username`
 			GROUP BY `headers`
 			ORDER BY CONVERT(`name` USING tis620) ASC',
-			'options' => ['key' => 'headers', 'value' => 'name']
-		])->items;
+			key: 'headers',
+			value: 'name'
+		)->items;
 	}
 
 	private function delete() {
@@ -103,13 +102,13 @@ class AdminLogCache extends Page {
 			return error(_HTTP_ERROR_NOT_ACCEPTABLE, 'ไม่ระบุรายการที่ต้องการลบ');
 		}
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %cache%
 			WHERE cid IN ( :cid )',
-			'var' => [
+			var: [
 				':cid' => new SetDataModel($this->clearCaches)
 			]
-		]);
+		);
 	}
 
 	function list($data) {
@@ -220,10 +219,10 @@ class AdminLogCache extends Page {
 			return error(_HTTP_ERROR_BAD_REQUEST, 'ไม่ระบุ');
 		}
 
-		$data = DB::select([
+		$data = \DB::select(
 			'SELECT `data` FROM %cache% WHERE `cid` = :token LIMIT 1',
-			'var' => [':token' => $token]
-		])->data;
+			var: [':token' => $token]
+		)->valueOf('data');
 
 		return new ScrollView([
 			'child' =>

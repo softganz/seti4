@@ -3,13 +3,12 @@
  * Core     :: Core Function
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-12-11
- * Version  :: 56
+ * Modified :: 2026-12-14
+ * Version  :: 57
  */
 
 /* Core Function */
 
-use Softganz\DB;
 /**
  * function R :: Access core resource
  */
@@ -309,22 +308,22 @@ function cfg_db($name = null, $value = null) {
 		// else if (is_bool($value) || is_numeric($value)) $write_value = serialize($value);
 		else $write_value = $value;
 
-		DB::query([
+		\DB::query(
 			'INSERT INTO %variable% ( `name` , `value` ) VALUES ( :name, :value)
 			ON DUPLICATE KEY UPDATE `value` = :value',
-			'var' => [':name' => $name, ':value' => $write_value]
-		]);
+			var: [':name' => $name, ':value' => $write_value]
+		);
 
 		$result = $value;
 		cfg($name, $value);
 	} else if (isset($name)) {
-		$rs = DB::select([
+		$rs = \DB::select(
 			'SELECT `name`, `value` FROM %variable% WHERE name = :name LIMIT 1;',
-			'var' => [':name' => $name]
-		]);
+			var: [':name' => $name]
+		);
 		$result = $rs->name ? (__is_serialized($rs->value) ? unserialize($rs->value) : $rs->value) : null;
 	} else {
-		$dbs = DB::select(['SELECT `name`, `value` FROM %variable%']);
+		$dbs = \DB::select('SELECT `name`, `value` FROM %variable%');
 
 		$conf = [];
 		if (isset($dbs->items) && $dbs->items) {
@@ -343,10 +342,10 @@ function cfg_db($name = null, $value = null) {
  */
 function cfg_db_delete($name) {
 	if (isset($name)) {
-		DB::query([
+		\DB::query(
 			'DELETE FROM %variable% WHERE name = :name LIMIT 1',
-			'var' => [':name' => $name]
-		]);
+			var: [':name' => $name]
+		);
 		cfg($name, null, 'delete');
 	}
 }
@@ -710,7 +709,7 @@ function url_alias($request = null): object|bool {
 	static $alias = null;
 
 	try {
-		if (!isset($alias)) $alias = DB::select(['SELECT * FROM %url_alias% ORDER BY `alias` ASC']);
+		if (!isset($alias)) $alias = \DB::select('SELECT * FROM %url_alias% ORDER BY `alias` ASC');
 	} catch (Exception $exception) {
 		// Do not throw becuase it run before install database
 	}
@@ -865,7 +864,7 @@ function callFromApp() {
  */
 function core_version_check() {
 	if (!is_admin()) return;
-	if (!DB::tableExists('%variable%')) return;
+	if (!\DB::tableExists('%variable%')) return;
 
 	$version_current = cfg('core.version.install');
 	$version_install = cfg('version.install');
@@ -925,7 +924,7 @@ function banRequest($ip = null, $host = null) {
 		BanModel::deleteExpiredBan();
 	} catch (Exception $e) {
 		// Table not exists -> create ban table
-		if (!DB::tableExists('%ban%')) {
+		if (!\DB::tableExists('%ban%')) {
 			BanModel::createTable();
 			banModel::copyFromConfig();
 		}

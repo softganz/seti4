@@ -3,15 +3,13 @@
  * System  :: Database Field In All Table Page
  * Author  :: Little Bear<softganz@gmail.com>
  * Created :: 2026-02-08
- * Modify  :: 2026-03-02
- * Version :: 2
+ * Modified :: 2026-12-14
+ * Version :: 3
  *
  * @return Widget
  *
  * @usage system/database
  */
-
-use Softganz\DB;
 
 class SystemDatabase extends Page {
 	public $nodeId;
@@ -83,27 +81,26 @@ class SystemDatabase extends Page {
 	}
 
 	private function getTables() {
-		return DB::select([
+		return \DB::select(
 			'SELECT `table_name` AS `name`
 			FROM information_schema.tables
 			WHERE table_schema = :dbname
 			AND table_type = "BASE TABLE"
 			ORDER BY `name` ASC',
-			'var' => [':dbname' => R()->myDb->db]
-		]);
-		return DB::select(['SHOW FULL TABLES', 'var' => []]);
+			var: [':dbname' => R()->myDb->db]
+		);
 	}
 
 	private function getColumns($tableName) {
 		try {
-			$columns = DB::select([
+			$columns = \DB::select(
 				'SHOW COLUMNS FROM $tableName$;',
-				'var' => ['$tableName$' => $tableName],
-				'options' => ['key' => 'Field']
-				// 'onComplete' => function($data) {
+				var: ['$tableName$' => $tableName],
+				options: ['key' => 'Field']
+				// onComplete: function($data) {
 				// 	debugMsg($data, '$data');
 				// }
-			]);
+			);
 			$columns->items = array_change_key_case($columns->items, CASE_LOWER);
 			return $columns;
 		} catch (Exception $exception) {
@@ -113,21 +110,21 @@ class SystemDatabase extends Page {
 
 	private function showDatas($tableName) {
 		try {
-			$datas = DB::select([
+			$datas = \DB::select(
 				'SELECT *
 				-- , \'<a href="'
-				. Url::link('system/database/', [
-					'field' => $this->fieldName,
-					'table' => $tableName
-				])
-				. '">x</a>\' AS `showDeleteButton`
+					. Url::link('system/database/', [
+						'field' => $this->fieldName,
+						'table' => $tableName
+					])
+					. '">x</a>\' AS `showDeleteButton`
 				FROM $TABLE$ WHERE `$FIELDNAME$` = :fieldValue ORDER BY `$FIELDNAME$` ASC',
-				'var' => [
+				var: [
 					'$TABLE$' => $tableName,
 					'$FIELDNAME$' => $this->fieldName,
 					':fieldValue' => $this->fieldValue
 				]
-			]);
+			);
 		} catch (Exception $exception) {
 			return new DebugMsg($exception->getMessage() . ' : ' . R('query'));
 		}

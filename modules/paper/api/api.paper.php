@@ -3,8 +3,8 @@
  * Paper    :: Info API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-23
- * Modified :: 2026-11-17
- * Version  :: 24
+ * Modified :: 2026-12-14
+ * Version  :: 25
  *
  * @param int $nodeId
  * @param string $action
@@ -14,7 +14,6 @@
  */
 
 use Paper\Model\PaperModel;
-use Softganz\DB;
 
 class PaperApi extends PageApi {
 	protected ?string $actionDefault = 'detail';
@@ -57,14 +56,14 @@ class PaperApi extends PageApi {
 		); // Change .\w to uppercase
 		$apiClassName = 'Paper' . $this->nodeId . 'Api';
 
-		$apiCode = DB::select([
+		$apiCode = \DB::select(
 			'SELECT `rev`.`phpBackend`
 			FROM %topic% `topic`
 				LEFT JOIN %topic_revisions% `rev` ON `topic`.`tpid` = `rev`.`tpid` AND `topic`.`revId` = `rev`.`revId`
 			WHERE `topic`.`tpid` = :nodeId
 			LIMIT 1',
-			'var' => [':nodeId' => $this->nodeId]
-		])->phpBackend;
+			var: [':nodeId' => $this->nodeId]
+		)->valueOf('phpBackend');
 
 		if (!preg_match('/^\<\?php/', $apiCode)) {
 			$apiCode = '<?php' . _NL . $apiCode . _NL . '?>';
@@ -464,14 +463,14 @@ class PaperApi extends PageApi {
 			return error(_HTTP_ERROR_NOT_ACCEPTABLE, 'ข้อมูลไม่ครบถ้วน');
 		}
 
-		DB::query([
+		\DB::query(
 			'INSERT INTO %tag_topic% (`tpid`, `vid`, `tid`) VALUES (:tpid, :vid, :tid) ON DUPLICATE KEY UPDATE `tid` = :tid',
-			'var' => [
+			var: [
 				':tpid' => $this->nodeId,
 				':vid' => $getVocab,
 				':tid' => $getTag
 			]
-		]);
+		);
 	}
 
 	function tagRemove() {
@@ -482,13 +481,13 @@ class PaperApi extends PageApi {
 			return error(_HTTP_ERROR_NOT_ACCEPTABLE, 'ข้อมูลไม่ครบถ้วน');
 		}
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %tag_topic% WHERE `tpid` = :tpid AND `tid` = :tid LIMIT 1',
-			'var' => [
+			var: [
 				':tpid' => $this->nodeId,
 				':tid' => $this->tranId
 			]
-		]);
+		);
 	}
 
 	function nodeDuplicate() {
@@ -497,31 +496,31 @@ class PaperApi extends PageApi {
 		}
 
 		// Get old record
-		$oldNode = DB::select([
+		$oldNode = \DB::select(
 			'SELECT * FROM %topic% WHERE `tpid` = :tpid LIMIT 1',
-			'var' => [':tpid' => $this->nodeId]
-		]);
+			var: [':tpid' => $this->nodeId]
+		);
 
-		$oldRev = DB::select([
+		$oldRev = \DB::select(
 			'SELECT * FROM %topic_revisions% WHERE `revid` = :revid LIMIT 1',
-			'var' => [':revid' => $oldNode->revid]
-		]);
+			var: [':revid' => $oldNode->revid]
+		);
 
 		// Create new topic record
 		$oldNode->tpid = null;
 		$oldNode->revid = null;
 
-		$result = DB::query([
+		$result = \DB::query(
 			'INSERT INTO %topic%
 				(`'
-			. implode('`,`', array_keys((array) get_object_vars($oldNode)))
-			. '`)
+				. implode('`,`', array_keys((array) get_object_vars($oldNode)))
+				. '`)
 				VALUES
 				(:'
-			. implode(', :', array_keys((array) get_object_vars($oldNode)))
-			. ')',
-			'var' => $oldNode
-		]);
+				. implode(', :', array_keys((array) get_object_vars($oldNode)))
+				. ')',
+			var: $oldNode
+		);
 		$newNodeId = $result->insertId();
 
 		// debugMsg('$newNodeId = '.$newNodeId);
@@ -531,51 +530,51 @@ class PaperApi extends PageApi {
 		$oldRev->tpid = $newNodeId;
 		$oldRev->revid = null;
 
-		$result = DB::query([
+		$result = \DB::query(
 			'INSERT INTO %topic_revisions%
 				(`'
-			. implode('`,`', array_keys((array) get_object_vars($oldRev)))
-			. '`)
+				. implode('`,`', array_keys((array) get_object_vars($oldRev)))
+				. '`)
 				VALUES
 				(:'
-			. implode(', :', array_keys((array) get_object_vars($oldRev)))
-			. ')',
-			'var' => $oldRev
-		]);
+				. implode(', :', array_keys((array) get_object_vars($oldRev)))
+				. ')',
+			var: $oldRev
+		);
 		$newRevId = $result->insertId();
 
 		// debugMsg('$newRevId = '.$newRevId);
 		// debugMsg(R('query'));
 
 		// Update topic revid
-		DB::query([
+		\DB::query(
 			'UPDATE %topic% SET `revid` = :newRevId WHERE `tpid` = :newNodeId LIMIT 1',
-			'var' => [
+			var: [
 				':newNodeId' => $newNodeId,
 				':newRevId' => $newRevId
 			]
-		]);
+		);
 		// debugMsg(R('query'));
 
 		// Create topic user
-		$nodeUser = DB::select([
+		$nodeUser = \DB::select(
 			'SELECT * FROM %topic_user% WHERE `tpid` = :oldNodeId',
-			'var' => [':oldNodeId' => $this->nodeId]
-		]);
+			var: [':oldNodeId' => $this->nodeId]
+		);
 		// debugMsg($nodeUser, '$nodeUser');
 		foreach ($nodeUser->items as $user) {
 			$user->tpid = $newNodeId;
-			DB::query([
+			\DB::query(
 				'INSERT INTO %topic_user%
 				(`'
-				. implode('`,`', array_keys((array) $user))
-				. '`)
+					. implode('`,`', array_keys((array) $user))
+					. '`)
 				VALUES
 				(:'
-				. implode(', :', array_keys((array) $user))
-				. ')',
-				'var' => $user
-			]);
+					. implode(', :', array_keys((array) $user))
+					. ')',
+				var: $user
+			);
 			// debugMsg(R('query'));
 		}
 		return [
@@ -621,13 +620,13 @@ class PaperApi extends PageApi {
 		mydb::query($stmt, $post);
 
 		if (post('delete_photo')) {
-			$deletePhoto = DB::select([
+			$deletePhoto = \DB::select(
 				'SELECT * FROM %topic_files% WHERE `tpid` = :tpid AND `cid` = :commentId AND `type`="photo" LIMIT 1',
-				'var' => [
+				var: [
 					':tpid' => $nodeId,
 					':commentId' => $commentId
 				]
-			]);
+			);
 			if ($deletePhoto->fid) {
 				FileModel::delete($deletePhoto->fid, ['deleteRecord' => true]);
 			}
@@ -863,72 +862,52 @@ class PaperApi extends PageApi {
 
 		$data = (object) post('poll', _TRIM + _STRIPTAG);
 		if (
-			!mydb::select(
-				'SELECT `tpid` FROM %poll% WHERE `tpid` = :tpid LIMIT 1',
-				':tpid',
-				$nodeId
-			)->tpid
+			empty(
+				\DB::select(
+					'SELECT `tpid` FROM %poll% WHERE `tpid` = :tpid LIMIT 1',
+					var: [':tpid' => $nodeId]
+				)->valueOf('tpid')
+			)
 		) {
-			$stmt =
-				'INSERT INTO %poll% (`tpid`, `start_date`, `end_date`, `created`) VALUES (:tpid, :start_date, :end_date, :created)';
-
-			mydb::query(
-				$stmt,
-				':tpid',
-				$nodeId,
-				':start_date',
-				date('Y-m-d H:i:s'),
-				':end_date',
-				'func.NULL',
-				':created',
-				date('Y-m-d H:i:s')
+			\DB::query(
+				'INSERT INTO %poll% (`tpid`, `start_date`, `end_date`, `created`) VALUES (:tpid, :start_date, :end_date, :created)',
+				var: [
+					':tpid' => $nodeId,
+					':start_date' => date('Y-m-d H:i:s'),
+					':end_date' => 'func.NULL',
+					':created' => date('Y-m-d H:i:s')
+				]
 			);
 			//$ret .= R('query').'<br />';
 		}
 
 		foreach ($data as $k => $v) {
 			if (
-				mydb::select(
+				\DB::select(
 					'SELECT `choice` FROM %poll_choice% WHERE `tpid`=:tpid AND `choice`=:choice LIMIT 1',
-					':tpid',
-					$nodeId,
-					':choice',
-					$k
-				)->choice
+					var: [':tpid' => $nodeId, ':choice' => $k]
+				)->valueOf('choice')
 			) {
 				if ($v == '') {
 					// Delete on empty
-					mydb::query(
+					\DB::query(
 						'DELETE FROM %poll_choice% WHERE  `tpid`=:tpid AND `choice`=:choice LIMIT 1',
-						':tpid',
-						$nodeId,
-						':choice',
-						$k
+						var: [':tpid' => $nodeId, ':choice' => $k]
 					);
 				} else {
 					// Update
-					mydb::query(
+					\DB::query(
 						'UPDATE %poll_choice% SET `detail`=:detail WHERE  `tpid`=:tpid AND `choice`=:choice LIMIT 1',
-						':tpid',
-						$nodeId,
-						':choice',
-						$k,
-						':detail',
-						$v
+						var: [':tpid' => $nodeId, ':choice' => $k, ':detail' => $v]
 					);
 				}
 				//$ret.='Update '.R('query').'<br />';
 			} else {
 				if ($v == '') {
 				} else {
-					mydb::query(
+					\DB::query(
 						'INSERT INTO %poll_choice% (`tpid`, `choice`, `detail`) VALUES (:tpid, :choice, :detail)',
-						':tpid',
-						$nodeId,
-						':choice',
-						$k,
-						':detail',
-						$v
+						var: [':tpid' => $nodeId, ':choice' => $k, ':detail' => $v]
 					);
 					//$ret.='Insert '.R('query').'<br />';
 				}

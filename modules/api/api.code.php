@@ -3,11 +3,11 @@
  * API      :: Code API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-08-07
- * Modified :: 2026-12-03
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  */
 
-use Softganz\DB, Softganz\SetDataModel;
+use Softganz\SetDataModel;
 
 class CodeApi extends PageApi {
 	function __construct($action = null) {
@@ -41,26 +41,24 @@ class CodeApi extends PageApi {
 		$result = [];
 
 		try {
-			$dbs = DB::select([
+			$dbs = \DB::select(
 				'SELECT `cop`.`provId`, `cop`.`provName`
 					FROM %co_province% AS `cop`
 					%WHERE%
 					ORDER BY CONVERT(`cop`.`provName` USING tis620) ASC',
-				'where' => [
-					'%WHERE%' => [
-						['RIGHT(`cop`.`provname`,1) != "*"'],
-						is_numeric($queryText)
-							? ['cop.`provId` LIKE :provId', ':provId' => $queryText . '%']
-							: ['`cop`.`provName` LIKE :q', ':q' => '%' . $queryText . '%'],
-						'areaFund' => $areaFund
-							? [
-								'`cop`.`provId` IN (SELECT `changwat` FROM %project_fund% WHERE `areaId` = :areaId)',
-								':areaId' => $areaFund
-							]
-							: null
-					]
+				where: [
+					['RIGHT(`cop`.`provname`,1) != "*"'],
+					is_numeric($queryText)
+						? ['cop.`provId` LIKE :provId', ':provId' => $queryText . '%']
+						: ['`cop`.`provName` LIKE :q', ':q' => '%' . $queryText . '%'],
+					'areaFund' => $areaFund
+						? [
+							'`cop`.`provId` IN (SELECT `changwat` FROM %project_fund% WHERE `areaId` = :areaId)',
+							':areaId' => $areaFund
+						]
+						: null
 				]
-			]);
+			);
 		} catch (Exception $e) {
 			return apiError(_HTTP_ERROR_BAD_REQUEST, 'Invalid areaFund parameter.');
 		}
@@ -178,7 +176,7 @@ class CodeApi extends PageApi {
 			return $result;
 		}
 
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT `subdistid`, `subdistname`, `distname`, `provname`
 			FROM %co_subdistrict% co
 				LEFT JOIN %co_district% cod ON cod.`distid`=LEFT(co.`subdistid`,4)
@@ -186,7 +184,7 @@ class CodeApi extends PageApi {
 			%WHERE%
 			ORDER BY CONVERT(`subdistname` USING tis620) ASC
 			$LIMIT$',
-			'%WHERE%' => [
+			where: [
 				is_numeric($queryText)
 					? ['cod.`distid` = :distid', ':distid' => $queryText]
 					: [
@@ -195,10 +193,10 @@ class CodeApi extends PageApi {
 					],
 				['LEFT(`subdistname`,1) != "*" AND RIGHT(`subdistname`,1) != "*"']
 			],
-			'var' => [
+			var: [
 				'$LIMIT$' => 'LIMIT ' . ($page - 1) . ',' . $items
 			]
-		]);
+		);
 
 		foreach ($dbs->items as $rs) {
 			$tambonName = is_numeric($queryText)
@@ -246,7 +244,7 @@ class CodeApi extends PageApi {
 			return $result;
 		}
 
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT `villid`, `villname`, `subdistname`, `distname`, `provname`
 			FROM %co_village% co
 				LEFT JOIN %co_subdistrict% cos ON cos.`subdistid` = LEFT(co.`villid`,6)
@@ -255,15 +253,15 @@ class CodeApi extends PageApi {
 			%WHERE%
 			ORDER BY `villid` ASC
 			$LIMIT$',
-			'%WHERE%' => [
+			where: [
 				is_numeric($queryText)
 					? ['cos.`subdistid` = :subdistid', ':subdistid' => $queryText]
 					: ['co.`villname` LIKE :q', ':q' => '%' . $queryText . '%']
 			],
-			'var' => [
+			var: [
 				'$LIMIT$' => 'LIMIT ' . ($page - 1) . ',' . $items
 			]
-		]);
+		);
 		foreach ($dbs->items as $rs) {
 			$villageName = is_numeric($queryText)
 				? 'ม.' . intval(substr($rs->villid, -2)) . ' - บ้าน' . $rs->villname
@@ -305,7 +303,7 @@ class CodeApi extends PageApi {
 	 */
 	function issue(): object {
 		header('Access-Control-Allow-Origin: *');
-		return DB::select(
+		return \DB::select(
 			'SELECT
 				`catId` `id`
 				, `catParent` `parent`
@@ -335,15 +333,15 @@ class CodeApi extends PageApi {
 			return $result;
 		}
 
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT `off_id`, `off_name` FROM %co_office% co
 				WHERE `off_name` LIKE :q
 				ORDER BY `off_name` ASC
 				$LIMIT$',
-			'var' => [
+			var: [
 				':q' => '%' . $queryText . '%'
 			]
-		]);
+		);
 
 		foreach ($dbs->items as $rs) {
 			$result[] = [
@@ -379,7 +377,7 @@ class CodeApi extends PageApi {
 			return $result;
 		}
 
-		$dbs = DB::select(
+		$dbs = \DB::select(
 			'SELECT DISTINCT `commune`
 			FROM %db_person% p
 			WHERE `commune` LIKE :q

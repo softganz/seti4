@@ -3,16 +3,13 @@
  * Stats    :: Hit Per Day
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-12-20
- * Modified :: 2026-08-24
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @param String $year
- * @return Widget
  *
  * @uses stats/hits/per/day
  */
-
-use Softganz\DB;
 
 class StatsHitsPerDay extends Page {
 	public $year;
@@ -48,18 +45,18 @@ class StatsHitsPerDay extends Page {
 	}
 
 	private static function showHitPerDay($year = null, $month = null) {
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT `hits`, `users`, `log_date`
 			FROM %counter_day%
 			%WHERE%
 			ORDER BY `log_date` DESC',
-			'%WHERE%' => [
+			where: [
 				['DATE_FORMAT(log_date,"%Y") = :year', ':year' => $year],
 				$month
 					? ['DATE_FORMAT(log_date,"%m") = :month', ':month' => $month]
 					: null
 			]
-		]);
+		);
 
 		$max_hits = 0;
 		$max_users = 0;

@@ -3,24 +3,23 @@
  * Model    :: Node Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-09-30
- * Modified :: 2026-12-01
- * Version  :: 35
+ * Modified :: 2026-12-14
+ * Version  :: 36
  *
  * @uses new NodeModel([])
  * @uses NodeModel::function($conditions, $options)
  */
 
-use Softganz\DB;
 use Softganz\SetDataModel;
 
 class NodeModel {
 	public static function get($id) {
 		$result = (object) ['nodeId' => null, 'title' => '', 'info' => null];
 
-		$result->info = DB::select([
+		$result->info = \DB::select(
 			'SELECT t.`tpid` `nodeId`, t.* FROM %topic% t WHERE t.`tpid` = :nodeId LIMIT 1',
-			'var' => [':nodeId' => $id]
-		]);
+			var: [':nodeId' => $id]
+		);
 
 		// debugMsg(R('query'));
 
@@ -35,7 +34,7 @@ class NodeModel {
 	}
 
 	public static function getBackend($nodeId) {
-		return DB::select([
+		return \DB::select(
 			'SELECT
 				 `topic`.`tpid` `nodeId`
 				, `rev`.`phpBackend`
@@ -46,14 +45,14 @@ class NodeModel {
 				LEFT JOIN %topic_revisions% `rev` ON `rev`.`revid` = `topic`.`revid`
 			WHERE `topic`.`tpid` = :nodeId
 			LIMIT 1',
-			'var' => [':nodeId' => $nodeId],
-			'onComplete' => function (&$data) {
+			var: [':nodeId' => $nodeId],
+			onComplete: function (&$data) {
 				$data->data = json_encode(
 					json_decode($data->data),
 					JSON_PRETTY_PRINT + JSON_UNESCAPED_UNICODE
 				);
 			}
-		]);
+		);
 	}
 
 	public static function getData($nodeId) {
@@ -309,7 +308,7 @@ class NodeModel {
 		}
 
 		if (in_array('tag', $fields) && $nodeList) {
-			$tagList = DB::select([
+			$tagList = \DB::select(
 				'SELECT
 				`node`.`tpid` `nodeId`
 				, `node`.`tid` `tagId`
@@ -317,15 +316,13 @@ class NodeModel {
 				FROM %tag_topic% `node`
 					LEFT JOIN %tag% `tag` ON `node`.`tid` = `tag`.`tid`
 				%WHERE%',
-				'where' => [
-					'%WHERE%' => [
-						[
-							'`node`.`tpid` IN ( :nodeList )',
-							':nodeList' => new SetDataModel($nodeList)
-						]
+				where: [
+					[
+						'`node`.`tpid` IN ( :nodeList )',
+						':nodeList' => new SetDataModel($nodeList)
 					]
 				]
-			])->items;
+			)->items;
 			foreach ($tagList as $tag) {
 				if (empty($result->items[$tag->nodeId]->tags)) {
 					$result->items[$tag->nodeId]->tags = [];
@@ -338,13 +335,13 @@ class NodeModel {
 		}
 
 		if (in_array('photo', $fields) && $nodeList) {
-			$photoList = mydb::select(
+			$photoList = \DB::select(
 				'SELECT `fid` `fileId`, `tpid` `nodeId`, `file`, `folder`
 				FROM %topic_files%
 				WHERE `tpid` IN ( :nodeList ) AND (`cid` = 0 OR `cid` IS NULL) AND `type` = "photo" AND `tagName` IS NULL
 				GROUP BY `tpid`
 				ORDER BY `tpid` ASC',
-				[':nodeList' => 'SET:' . implode(',', $nodeList)]
+				var: [':nodeList' => 'SET:' . implode(',', $nodeList)]
 			)->items;
 
 			$result->debug['PHOTOS'] = R('query');
@@ -358,14 +355,14 @@ class NodeModel {
 		}
 
 		if (in_array('doc', $fields) && $nodeList) {
-			$docList = DB::select([
+			$docList = \DB::select(
 				'SELECT `fid` `fileId`, `tpid` `nodeId`, `file`, `folder`, `title`
 				FROM %topic_files%
 				WHERE `tpid` IN ( :nodeList ) AND (`cid` = 0 OR `cid` IS NULL) AND `type` = "doc" AND `tagName` IS NULL
 				-- GROUP BY `tpid`
 				ORDER BY `tpid` ASC',
-				'var' => [':nodeList' => new SetDataModel($nodeList)]
-			])->items;
+				var: [':nodeList' => new SetDataModel($nodeList)]
+			)->items;
 
 			$result->debug['DOCS'] = R('query');
 
@@ -385,7 +382,7 @@ class NodeModel {
 	}
 
 	public static function getAlbum($docId, $projectId = null) {
-		return DB::select([
+		return \DB::select(
 			'SELECT
 			`doc`.`tpid` `nodeId`
 			, `doc`.`fid` `docId`
@@ -400,18 +397,13 @@ class NodeModel {
 				LEFT JOIN %topic_files% `photo` ON `photo`.`tpid` = `doc`.`tpid` AND `photo`.`refId` = `doc`.`fid`
 			%WHERE%
 			LIMIT 1',
-			'where' => [
-				'%WHERE%' => [
-					[
-						'`doc`.`fid` = :docId AND `doc`.`refId` IS NULL',
-						':docId' => $docId
-					],
-					$projectId
-						? ['`doc`.`tpid` = :projectId', ':projectId' => $projectId]
-						: null
-				]
+			where: [
+				['`doc`.`fid` = :docId AND `doc`.`refId` IS NULL', ':docId' => $docId],
+				$projectId
+					? ['`doc`.`tpid` = :projectId', ':projectId' => $projectId]
+					: null
 			]
-		]);
+		);
 	}
 
 	public static function getAlbums($conditions = []) {
@@ -423,7 +415,7 @@ class NodeModel {
 			(array) $conditions
 		);
 
-		return (array) DB::select([
+		return (array) \DB::select(
 			'SELECT
 			`doc`.`tpid` `nodeId`
 			, `doc`.`fid` `docId`
@@ -438,20 +430,18 @@ class NodeModel {
 				LEFT JOIN %topic_files% `cover` ON `cover`.`tpid` = `doc`.`tpid` AND `cover`.`refId` = `doc`.`fid`
 			%WHERE%
 			ORDER BY `doc`.`fid` ASC',
-			'where' => [
-				'%WHERE%' => [
-					[
-						'`doc`.`tpid` = :nodeId AND `doc`.`refId` IS NULL',
-						':nodeId' => $conditions->nodeId
-					],
-					[
-						'`doc`.`tagName` LIKE :tagNameLike',
-						':tagNameLike' => $conditions->tagNameLike
-					]
+			where: [
+				[
+					'`doc`.`tpid` = :nodeId AND `doc`.`refId` IS NULL',
+					':nodeId' => $conditions->nodeId
+				],
+				[
+					'`doc`.`tagName` LIKE :tagNameLike',
+					':tagNameLike' => $conditions->tagNameLike
 				]
 			],
-			'options' => ['group' => 'tagName']
-		])->items;
+			group: 'tagName'
+		)->items;
 	}
 
 	/**
@@ -460,10 +450,10 @@ class NodeModel {
 	 * @return int
 	 */
 	public static function countNodeByUserId($userId) {
-		return DB::select([
+		return \DB::select(
 			'SELECT COUNT(*) `count` FROM %topic% WHERE `uid` = :userId LIMIT 1',
-			'var' => [':userId' => $userId]
-		])->count;
+			var: [':userId' => $userId]
+		)->valueOf('count');
 	}
 
 	/**
@@ -472,21 +462,21 @@ class NodeModel {
 	 * @return int
 	 */
 	public static function countNodeJoinByUserId($userId) {
-		return DB::select([
+		return \DB::select(
 			'SELECT COUNT(*) `count`
 			FROM %topic_user% `topicuser`
 				LEFT JOIN %topic% `topic` ON `topicuser`.`tpid` = `topic`.`tpid`
 			WHERE `topicuser`.`uid` = :userId AND `topic`.`uid` != `topicuser`.`uid`
 			LIMIT 1',
-			'var' => [':userId' => $userId]
-		])->count;
+			var: [':userId' => $userId]
+		)->count;
 	}
 
 	public static function countCommentByUserId($userId) {
-		return DB::select([
+		return \DB::select(
 			'SELECT COUNT(*) `count` FROM %topic_comments% WHERE `uid` = :userId LIMIT 1',
-			'var' => [':userId' => $userId]
-		])->count;
+			var: [':userId' => $userId]
+		)->valueOf('count');
 	}
 
 	/**
@@ -784,9 +774,9 @@ class NodeModel {
 		$result->tpid = $nodeId;
 
 		if ($simulate) {
-			$nodeId = $topic->tpid = $topic->post->tpid = DB::select([
+			$nodeId = $topic->tpid = $topic->post->tpid = \DB::select(
 				'SELECT MAX(tpid)+1 AS `nodeId` from %topic%'
-			])->nodeId;
+			)->valueOf('nodeId');
 		}
 
 		// save detail into revision and update revision in topic
@@ -995,74 +985,74 @@ class NodeModel {
 
 		$simulate = false;
 
-		$result->data = DB::select([
+		$result->data = \DB::select(
 			'SELECT * FROM %topic%
 			WHERE `tpid` = :tpid LIMIT 1',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 
 		// delete topic
 		$result->process[] = 'Delete paper topic and re-autoindex';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic% WHERE `tpid` = :tpid LIMIT 1',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
 		// delete detail
 		$result->process[] = 'Delete paper detail';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_revisions% WHERE `tpid` = :tpid LIMIT 1',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
 		// delete tag topic
 		$result->process[] = 'Delete Tag Topic';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %tag_topic% WHERE `tpid` = :tpid',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_user% WHERE `tpid` = :tpid',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_parent% WHERE `tpid` = :tpid',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %reaction% WHERE `action` LIKE "TOPIC.%" AND `refid` = :tpid',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
 		// Delete topic property
 		$result->process[] = 'Delete topic property';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %property% WHERE `module` = "paper" AND `propid` = :tpid',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
 		// delete photos
 		$result->process[] = 'Start delete all photo';
-		$photoDbs = DB::select([
+		$photoDbs = \DB::select(
 			'SELECT * FROM %topic_files% WHERE tpid = :tpid AND `type` = "photo"',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_files% WHERE tpid = :tpid AND `type` = "photo"',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
 		foreach ($photoDbs->items as $photo) {
@@ -1083,16 +1073,16 @@ class NodeModel {
 
 		// delete documents
 		$result->process[] = 'Delete document';
-		$docDbs = DB::select([
+		$docDbs = \DB::select(
 			'SELECT `file` FROM %topic_files% WHERE tpid = :tpid AND `type` = "doc"',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_files% WHERE tpid = :tpid AND `type` = "doc"',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
 		foreach ($docDbs->items as $rs) {
@@ -1122,10 +1112,10 @@ class NodeModel {
 		// delete comment post
 		$result->process[] = 'Delete comment';
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_comments% WHERE tpid = :tpid',
-			'var' => [':tpid' => $nodeId]
-		]);
+			var: [':tpid' => $nodeId]
+		);
 		$result->process[] = R('query');
 
 		// save delete log
@@ -1168,20 +1158,20 @@ class NodeModel {
 			];
 		}
 
-		$toDelete = DB::select([
+		$toDelete = \DB::select(
 			'SELECT `cid` `commentId`, `tpid` `nodeId` FROM %topic_comments% WHERE `cid` = :commentId LIMIT 1',
-			'var' => [':commentId' => $commentId]
-		]);
+			var: [':commentId' => $commentId]
+		);
 
 		if (empty($toDelete->commentId)) {
 			return (object) ['error' => true, 'message' => 'Nothing to delete'];
 		}
 
 		$result->process[] = 'Process delete file of comment';
-		$photoDbs = DB::select([
+		$photoDbs = \DB::select(
 			'SELECT `fid` `fileId`, `file` FROM %topic_files% WHERE `cid` = :commentId',
-			'var' => [':commentId' => $commentId]
-		]);
+			var: [':commentId' => $commentId]
+		);
 
 		// Delete comment file
 		$result->process[] = R('query');
@@ -1193,20 +1183,20 @@ class NodeModel {
 
 		// Delete comment record
 		$result->process[] = 'Delete comment';
-		DB::query([
+		\DB::query(
 			'DELETE FROM %topic_comments% WHERE `cid` = :commentId LIMIT 1',
-			'var' => [':commentId' => $commentId]
-		]);
+			var: [':commentId' => $commentId]
+		);
 		$result->process[] = R('query');
 
 		// Update topic comment count and last reply
-		DB::query([
+		\DB::query(
 			'UPDATE %topic% SET
 			`reply` = (SELECT COUNT(*) FROM %topic_comments% WHERE `tpid` = :nodeId)
 			, `last_reply` = (SELECT MAX(`timestamp`) FROM %topic_comments% WHERE `tpid` = :nodeId)
 			WHERE `tpid` = :nodeId LIMIT 1',
-			'var' => [':nodeId' => $toDelete->nodeId]
-		]);
+			var: [':nodeId' => $toDelete->nodeId]
+		);
 
 		$result->process[] = R('query');
 
@@ -1235,13 +1225,13 @@ class NodeModel {
 
 		R::manifest('project');
 
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT `tpid`, `type`, `title`
 			 FROM %topic%
 			 WHERE `uid` = :uid AND `type` IN ("story", "page", "forum")
 			 ORDER BY `created` DESC',
-			'var' => [':uid' => $userId]
-		]);
+			var: [':uid' => $userId]
+		);
 
 		// Delete node
 		foreach ($dbs->items as $rs) {
@@ -1257,12 +1247,12 @@ class NodeModel {
 			return false;
 		}
 
-		$comments = DB::select([
+		$comments = \DB::select(
 			'SELECT `cid` `commentId`, `tpid`
 			 FROM %topic_comments%
 			 WHERE `uid` = :userId',
-			'var' => [':userId' => $userId]
-		])->items;
+			var: [':userId' => $userId]
+		)->items;
 
 		foreach ($comments as $comment) {
 			$result = self::deleteCommentById($comment->commentId);
@@ -1275,7 +1265,7 @@ class NodeModel {
 	 * @return object
 	 */
 	public static function getCommentById(int $commentId) {
-		return DB::select([
+		return \DB::select(
 			'SELECT
 				c.`cid` `commentId`, c.`tpid` `nodeId`
 				, c.tpid AS tpid , t.title
@@ -1287,8 +1277,8 @@ class NodeModel {
 				LEFT JOIN %topic_files% as p ON p.tpid=c.tpid AND p.cid=c.cid AND p.`type`="photo"
 				LEFT JOIN %users% AS u ON u.uid=c.uid
 			WHERE c.`cid` = :commentId LIMIT 1',
-			'var' => [':commentId' => $commentId]
-		]);
+			var: [':commentId' => $commentId]
+		);
 	}
 
 	public static function photoInUsed($fileName, $fileId) {
@@ -1297,17 +1287,17 @@ class NodeModel {
 			return false;
 		}
 
-		return DB::SELECT([
+		return \DB::SELECT(
 			'SELECT COUNT(*) `amt` FROM %topic_files% WHERE `file` = :fileName AND `fid` != :fileId LIMIT 1',
-			'var' => [
+			var: [
 				':fileName' => $fileName,
 				':fileId' => $fileId
 			]
-		])->amt;
+		)->amt;
 	}
 
 	public static function members($nodeId) {
-		return (array) DB::select([
+		return (array) \DB::select(
 			'SELECT a.`uid`, UPPER(a.`membership`) `membership`
 			, u.`username`, u.`name`, u.`email`
 			FROM
@@ -1323,9 +1313,9 @@ class NodeModel {
 				LEFT JOIN %users% u ON u.`uid` = a.`uid`
 			GROUP BY `uid`
 			ORDER BY FIELD(`membership`,"ADMIN","MANAGER","TRAINER","OWNER","ACCOUNTANT","FINANCE","FOLLOWER","COMMENTATOR","VIEWER","REGULAR MEMBER", "DELETED", "") ASC, CONVERT(u.`name` USING tis620) ASC;',
-			'var' => [':tpid' => $nodeId],
-			'options' => ['key' => 'uid']
-		])->items;
+			var: [':tpid' => $nodeId],
+			key: 'uid'
+		)->items;
 	}
 
 	public static function pageNavigator($conditions) {
@@ -1352,17 +1342,18 @@ class NodeModel {
 			return false;
 		}
 
-		DB::query([
+		\DB::query(
 			'UPDATE %topic_comments% SET
 			`status` = IF(`status` = :block, :publish, :block)
 			WHERE `cid` = :commentId
 			LIMIT 1',
-			'var' => [
+			var: [
 				':commentId' => $commentId,
 				':block' => _BLOCK,
 				':publish' => _PUBLISH
 			]
-		]);
+		);
+
 		return true;
 	}
 }

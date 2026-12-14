@@ -3,13 +3,11 @@
  * Code     :: Code Collection Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-09-11
- * Modified :: 2026-08-23
- * Version  :: 5
+ * Modified :: 2026-12-14
+ * Version  :: 6
  *
  * @usage import('model:code')
  */
-
-use Softganz\DB;
 
 class ChangwatModel {
 	public static function items($conditions = null, $options = '{}') {
@@ -39,17 +37,17 @@ class ChangwatModel {
 			$result[-1] = $options->selectText;
 		}
 
-		$changwatList = DB::select([
+		$changwatList = \DB::select(
 			'SELECT `provid`, `provname`
 			FROM %co_province%
 			%WHERE%
 			ORDER BY CONVERT(`provname` USING tis620) ASC',
-			'%WHERE%' => [
+			where: [
 				!empty($conditions->idLike)
 					? ['`provId` LIKE :idLike', ':idLike' => $conditions->idLike . '%']
 					: null
 			]
-		])->items;
+		)->items;
 
 		if ($options->zone === 'country') {
 			$result = $result + [
@@ -86,7 +84,7 @@ class ChangwatModel {
 			return;
 		}
 
-		$areaName = DB::select([
+		$areaName = \DB::select(
 			'SELECT
 				CONCAT(
 					IF(`tambon`.`subDistName` IS NOT NULL, CONCAT("ต.", `tambon`.`subDistName`, " "), "")
@@ -99,12 +97,12 @@ class ChangwatModel {
 				LEFT JOIN %co_subdistrict% `tambon` ON `tambon`.`subDistId` = :tambonId
 			WHERE `provId` = :changwatId
 			LIMIT 1',
-			'var' => [
+			var: [
 				':changwatId' => substr($areacode, 0, 2),
 				':ampurId' => substr($areacode, 0, 4),
 				':tambonId' => substr($areacode, 0, 6)
 			]
-		])->areaName;
+		)->valueOf('areaName');
 
 		return $areaName;
 	}
@@ -116,13 +114,14 @@ class AmpurModel {
 			return [];
 		}
 
-		return DB::select([
+		return \DB::select(
 			'SELECT `distid`, `distname`
 			FROM  %co_district%
 			WHERE LEFT(`distid`, 2) = :changwat AND NOT INSTR(`distname`, "*")',
-			'var' => [':changwat' => $changwat],
-			'options' => ['key' => 'distid', 'value' => 'distname']
-		])->items;
+			var: [':changwat' => $changwat],
+			key: 'distid',
+			value: 'distname'
+		)->items;
 	}
 }
 ?>

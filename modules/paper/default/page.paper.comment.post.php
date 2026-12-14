@@ -1,17 +1,16 @@
 <?php
 /**
- * Paper save post comment
- * Created :: 2019-06-05
- * Modify  :: 2025-06-24
- * Version :: 5
+ * Paper    :: save post comment
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2019-06-05
+ * Modified :: 2026-12-14
+ * Version  :: 6
  *
  * @param object $self
  * @param int $tpid
  * @param array $_POST
  * @return string
  */
-
-use Softganz\DB;
 
 function paper_comment_post($self, $topicInfo = null) {
 	if (!$topicInfo) {
@@ -163,10 +162,11 @@ function paper_comment_post($self, $topicInfo = null) {
 	if ($simulate) {
 		$ret .= '<p><strong>comment post sql :</strong> ' . $stmt . '</p>';
 		$post_id =
-			DB::select(['SELECT MAX(pid) AS `postId` FROM %topic_comments%'])
-				->postId + 1;
+			\DB::select('SELECT MAX(pid) AS `postId` FROM %topic_comments%')->valueOf(
+				'postId'
+			) + 1;
 	} else {
-		mydb::query($stmt, $comment);
+		\DB::query($stmt, var: $comment);
 
 		//debugMsg(R('query'));
 
@@ -194,7 +194,13 @@ function paper_comment_post($self, $topicInfo = null) {
 	if ($simulate) {
 		$ret .= '<p><strong>increse reply sql :</strong> ' . $stmt . '</p>';
 	} else {
-		mydb::query($stmt, ':tpid', $tpid, ':now', date('Y-m-d H:i:s'));
+		\DB::query(
+			$stmt,
+			var: [
+				':tpid' => $tpid,
+				':now' => date('Y-m-d H:i:s')
+			]
+		);
 		//debugMsg(R('query'));
 	}
 

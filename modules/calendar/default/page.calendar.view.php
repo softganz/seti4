@@ -3,15 +3,13 @@
  * Calendar :: View
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-03-06
- * Modified :: 2026-22-18
- * Version  :: 9
+ * Modified :: 2026-12-14
+ * Version  :: 10
  *
  * @param object $calendarInfo
  *
  * @uses calendar/{calendarId}
  */
-
-use Softganz\DB;
 
 class CalendarView extends Page {
 	public $calendarId;
@@ -44,10 +42,10 @@ class CalendarView extends Page {
 		) {
 			$isEdit = true;
 		} elseif ($this->calendarInfo->tpid && i()->ok) {
-			$membership = DB::select([
+			$membership = \DB::select(
 				'SELECT UPPER(`membership`) `membership` FROM %topic_user% WHERE `tpid` = :nodeId AND `uid` = :userId LIMIT 1',
-				'var' => [':nodeId' => $this->calendarInfo->tpid, ':userId' => i()->uid]
-			])->membership;
+				var: [':nodeId' => $this->calendarInfo->tpid, ':userId' => i()->uid]
+			)->valueOf('membership');
 			if (in_array($membership, ['TRAINER', 'OWNER'])) {
 				$isEdit = true;
 			}

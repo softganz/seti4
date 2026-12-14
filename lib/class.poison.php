@@ -12,22 +12,19 @@
  * ============================================
  *
  * class poison for block spam messege
- * Created :: 2007-01-06
- * Modify  :: 2023-10-04
- * Version :: 2
+ * Created  :: 2007-01-06
+ * Modified :: 2026-12-14
+ * Version  :: 3
  */
 
-define('_SGZ_BLOCK_TIME'		, 1000); // 10 second
-define('_SGZ_BLOCK_KEYLIFE'	, 60000); // 600 second
-
-use Softganz\DB;
+define('_SGZ_BLOCK_TIME', 1000); // 10 second
+define('_SGZ_BLOCK_KEYLIFE', 60000); // 600 second
 
 /************************
 Class  :: Poison
 *************************/
 
 class Poison {
-
 	// Public call method
 	public static function getDayKey($index, $generate = false) {
 		$dayKey = Poison::getKeyByIndex($index);
@@ -39,76 +36,80 @@ class Poison {
 		return $dayKey;
 	}
 
-	public static function existDayKey($index, $key){
+	public static function existDayKey($index, $key) {
 		$index = intval($index);
-		if (preg_match('/ /', $key)) return false;
-		$dayKey = DB::select([
+		if (preg_match('/ /', $key)) {
+			return false;
+		}
+		$dayKey = \DB::select(
 			'SELECT `id` FROM %block_daykey% WHERE `key:index` = :key LIMIT 1',
-			'var' => [':index' => $index, ':key' => $key]
-		]);
+			var: [':index' => $index, ':key' => $key]
+		);
 		$exist = $dayKey->id ? true : false;
 		return $exist;
 	}
 
 	// Self call method
-	public static function generateDayKey(){
-		$remainKey = DB::select([
+	public static function generateDayKey() {
+		$remainKey = \DB::select(
 			'SELECT `id` FROM %block_daykey% WHERE `generate_on` > :expire',
-		  'var' => [':expire' => Poison::expireTime()]
-		]);
+			var: [':expire' => Poison::expireTime()]
+		);
 
 		if (!$remainKey->id) {
-			DB::query([
+			\DB::query(
 				'INSERT INTO %block_daykey%
 				(`key1`, `key2`, `key3`, `key4`, `key5`, `generate_on`)
 				VALUES
 				(:key1, :key2, :key3, :key4, :key5, :expire)',
-				'var' => [
+				var: [
 					':key1' => Poison::generateKey(5),
 					':key2' => Poison::generateKey(5),
 					':key3' => Poison::generateKey(5),
 					':key4' => Poison::generateKey(5),
-					':key5' => Poison::generateKey(4,true),
+					':key5' => Poison::generateKey(4, true),
 					':expire' => date('Y-m-d-H-i-s')
 				]
-			]);
+			);
 			Poison::deleteExpire();
 		}
 	}
 
 	public static function deleteExpire() {
-		DB::query([
+		\DB::query(
 			'DELETE FROM %block_daykey% WHERE `generate_on` < :expire',
-		  'var' => [':expire' => Poison::expireTime()]
-		]);
+			var: [':expire' => Poison::expireTime()]
+		);
 	}
 
 	public static function getKeyByIndex($index) {
 		$index = intval($index);
 
-		return DB::select([
+		return \DB::select(
 			'SELECT
 			`key:index` `dayKey`
 			FROM %block_daykey%
 			WHERE `generate_on` > :expire
 			ORDER BY `id` DESC
 			LIMIT 1',
-			'var' => [
+			var: [
 				':index' => $index,
-				':expire' => Poison::expireTime(),
+				':expire' => Poison::expireTime()
 			]
-		])->dayKey;
+		)->valueOf('dayKey');
 	}
 
-	public static function generateKey($length, $numeric = false){
-		$extraKey = "";
-		for($j = 0; $j < $length; $j++){
-			while(true){
-				mt_srand((double)microtime()*1000000);
-				$zufall = $numeric ? mt_rand(48,57) : mt_rand(48,122);
-				if(($zufall >= 48 && $zufall <= 57) ||
-				   ($zufall >= 65 && $zufall <= 90) ||
-				   ($zufall >= 97 && $zufall <= 122)){
+	public static function generateKey($length, $numeric = false) {
+		$extraKey = '';
+		for ($j = 0; $j < $length; $j++) {
+			while (true) {
+				mt_srand((float) microtime() * 1000000);
+				$zufall = $numeric ? mt_rand(48, 57) : mt_rand(48, 122);
+				if (
+					($zufall >= 48 && $zufall <= 57) ||
+					($zufall >= 65 && $zufall <= 90) ||
+					($zufall >= 97 && $zufall <= 122)
+				) {
 					$extraKey .= chr($zufall);
 					break;
 				}
@@ -120,6 +121,5 @@ class Poison {
 	public static function expireTime() {
 		return date('Y-m-d H:i:s', date('U') - _SGZ_BLOCK_KEYLIFE);
 	}
-
 } // end of class Poison
 ?>

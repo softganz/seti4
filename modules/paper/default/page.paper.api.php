@@ -3,16 +3,14 @@
  * Paper    :: Call Paper API that save in api field of topic revision
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2024-08-10
- * Modified :: 2026-11-17
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @param int $nodeId
  * @param string $apiMethod
  *
  * @uses paer/{nodeId}/api/{apiMethod}
  */
-
-use Softganz\DB;
 
 class PaperApi extends Page {
 	public $nodeId;
@@ -36,10 +34,10 @@ class PaperApi extends Page {
 			'nodeInfo' => $nodeInfo
 		]);
 
-		$this->apiCode = DB::select([
+		$this->apiCode = \DB::select(
 			'SELECT `phpBackend` FROM %topic_revisions% WHERE `tpid` = :nodeId LIMIT 1',
-			'var' => [':nodeId' => $this->nodeId]
-		])->phpBackend;
+			var: [':nodeId' => $this->nodeId]
+		)->phpBackend;
 
 		if (!preg_match('/^\<\?php/', $this->apiCode)) {
 			$this->apiCode = '<?php' . _NL . $this->apiCode . _NL . '?>';
@@ -100,19 +98,19 @@ class PaperApi extends Page {
 					return (Object) ["id" => $id];
 				}
 				static function getBooks($nodeId) {
-					$dbs = DB::select([
+					$dbs = \DB::select(
 						"SELECT `tpid`, `title` FROM %topic% LIMIT 10",
-					]);
+					);
 					return $dbs;
-				// 	$dbs = DB::select([
+				// 	$dbs = \DB::select(
 				// 		\'SELECT
 				// 		-- `rev`.`data` ->> "$.books" `books`
 				// 		JSON_EXTRACT(`rev`.`data`, "$.books") `books`
 				// 		FROM %topic_revisions% `rev`
 				// 		WHERE `rev`.`tpid` = :nodeId
 				// 		LIMIT 1\',
-				// 		"var" => [":nodeId" => $nodeId]
-				// 	]);
+				// 		var: [":nodeId" => $nodeId]
+				// 	);
 				// 	print_r(R("query"));
 				// 	echo "<pre>".print_r($dbs)."</pre>";
 				// 	return $dbs;

@@ -3,14 +3,12 @@
  * Model    :: File Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-12-21
- * Modified :: 2026-11-03
- * Version  :: 23
+ * Modified :: 2026-12-14
+ * Version  :: 24
  *
  * @uses new FileModel()
  * @uses FileModel::method()
  */
-
-use Softganz\DB;
 
 class FileModel {
 	/**
@@ -29,7 +27,7 @@ class FileModel {
 			return null;
 		}
 
-		$rs = DB::select([
+		$rs = \DB::select(
 			'SELECT
 			`file`.`fid` `id`
 			, `file`.`fkey` `key`
@@ -58,13 +56,11 @@ class FileModel {
 			FROM %topic_files% AS `file`
 			%WHERE%
 			LIMIT 1',
-			'where' => [
-				'%WHERE%' => [
-					['`fid` = :fileId', ':fileId' => $fileId],
-					$nodeId ? ['`tpid` = :nodeId', ':nodeId' => $nodeId] : null
-				]
+			where: [
+				['`fid` = :fileId', ':fileId' => $fileId],
+				$nodeId ? ['`tpid` = :nodeId', ':nodeId' => $nodeId] : null
 			]
-		]);
+		);
 
 		if (empty($rs->id)) {
 			return null;
@@ -116,7 +112,7 @@ class FileModel {
 
 		$conditions->orderBy = $orderList[$conditions->orderBy] ?? $orderList['id'];
 
-		return DB::select([
+		return \DB::select(
 			'SELECT
 			`file`.`fid` AS `id`
 			, `file`.`fkey` AS `key`
@@ -147,7 +143,7 @@ class FileModel {
 				LEFT JOIN %users% AS `user` ON `file`.`uid` = `user`.`uid`
 			%WHERE%
 			$ORDER$',
-			'%WHERE%' => [
+			where: [
 				$conditions->nodeId
 					? ['`file`.`tpid` = :nodeId', ':nodeId' => $conditions->nodeId]
 					: null,
@@ -171,14 +167,12 @@ class FileModel {
 					: null,
 				$conditions->cover ? ['`file`.`cover` = "Yes"'] : null
 			],
-			'var' => [
+			var: [
 				'$ORDER$' =>
 					'ORDER BY ' . $conditions->orderBy . ' ' . $conditions->orderDir
 			],
-			'options' => [
-				'group' => $conditions->resultGroup
-			]
-		]);
+			group: $conditions->resultGroup
+		);
 	}
 
 	/**
@@ -269,18 +263,18 @@ class FileModel {
 
 		// Update table record only, when no upload file
 		if ($data->fileId && empty($uploadPhotoFiles)) {
-			DB::query([
+			\DB::query(
 				'UPDATE %topic_files%
 				SET
 				`title` = IFNULL(:title, `title`)
 				, `tagName` = IFNULL(:tagName, `tagName`)
 				WHERE `fid` = :fileId LIMIT 1',
-				'var' => [
+				var: [
 					':fileId' => $data->fileId,
 					':title' => $data->title,
 					':tagName' => $data->tagName
 				]
-			]);
+			);
 			$result->fileId = $data->fileId;
 			$result->query[] = R('query');
 			return $result;
@@ -389,7 +383,7 @@ class FileModel {
 
 			//$ret.='<p>Upload file '.$postFile['name'].' save complete.</p>';
 
-			$insertId = DB::query([
+			$insertId = \DB::query(
 				'INSERT INTO %topic_files%
 				(
 				  `fid`, `tpid`, `cid`, `type`
@@ -408,8 +402,8 @@ class FileModel {
 				) ON DUPLICATE KEY UPDATE
 				`file` = :fileName
 				, `title` = :title',
-				'var' => $picsData
-			])->insertId();
+				var: $picsData
+			)->insertId();
 
 			if (empty($picsData->fileId)) {
 				$fileId = $picsData->fileId = $insertId;
@@ -536,10 +530,10 @@ class FileModel {
 		if ($fileInfo->info->type == 'photo') {
 			// Delete file record
 			if ($options->deleteRecord) {
-				DB::query([
+				\DB::query(
 					'DELETE FROM %topic_files% WHERE fid = :fid LIMIT 1',
-					'var' => [':fid' => $fileId]
-				]);
+					var: [':fid' => $fileId]
+				);
 				$result->_query[] = R('query');
 			}
 
@@ -579,10 +573,10 @@ class FileModel {
 		} elseif ($fileInfo->info->type == 'doc') {
 			// Delete doc record
 			if ($options->deleteRecord) {
-				DB::query([
+				\DB::query(
 					'DELETE FROM %topic_files% WHERE fid = :fid LIMIT 1',
-					'var' => [':fid' => $fileId]
-				]);
+					var: [':fid' => $fileId]
+				);
 				$result->_query[] = R('query');
 			}
 
@@ -622,19 +616,19 @@ class FileModel {
 		$fileName = null,
 		$folder = null
 	) {
-		return DB::select([
+		return \DB::select(
 			'SELECT `fid`, `tpid` `nodeId`, `folder`, `file`
 			FROM %topic_files%
 			%WHERE%',
-			'%WHERE%' => [
+			where: [
 				['`file` = :fileName', ':fileName' => $fileName],
 				$folder
 					? ['`folder` = :folder', ':folder' => $folder]
 					: ['`folder` IS NULL'],
 				$fileId ? ['`fid` != :fileId', ':fileId' => $fileId] : null
 			],
-			'options' => ['key' => 'fid']
-		])->items;
+			key: 'fid'
+		)->items;
 	}
 
 	public static function photoProperty(string $file, $folder = null) {

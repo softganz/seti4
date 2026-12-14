@@ -3,17 +3,15 @@
  * Admin    :: Admin Main Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2016-11-08
- * Modified :: 2026-12-08
- * Version  :: 11
+ * Modified :: 2026-12-14
+ * Version  :: 12
  *
  * @uses admin
  */
 
-use Softganz\DB;
-
 class Admin extends Page {
 	function build() {
-		if (!DB::tableExists('%variable%')) {
+		if (!\DB::tableExists('%variable%')) {
 			location('admin/install');
 		}
 
@@ -26,9 +24,9 @@ class Admin extends Page {
 			// 'help' => ''
 		];
 
-		$dbInfo = DB::select([
+		$dbInfo = \DB::select(
 			'SELECT VERSION() `version`, DATABASE() `db_name` LIMIT 1'
-		]);
+		);
 
 		return new Scaffold([
 			'appBar' => new AdminAppBarWidget(),

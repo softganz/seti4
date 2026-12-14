@@ -3,13 +3,11 @@
  * API      :: Tags API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-11-19
- * Modified :: 2026-11-17
- * Version  :: 5
+ * Modified :: 2026-12-14
+ * Version  :: 6
  *
  * @uses api/tag/{action}/{id}?input=tagString
  */
-
-use Softganz\DB;
 
 class TagApi extends PageApi {
 	protected ?string $actionDefault = 'items';
@@ -35,16 +33,16 @@ class TagApi extends PageApi {
 		}
 
 		if ($len > 0) {
-			$tags = DB::select([
+			$tags = \DB::select(
 				'SELECT tid,name
 				FROM %tag%
 				WHERE `vid` = :vid AND `name` LIKE :name
 				ORDER BY `name` ASC',
-				'var' => [
+				var: [
 					':vid' => $this->id,
 					':name' => $this->input . '%'
 				]
-			]);
+			);
 		}
 
 		$ret = '<?xml version="1.0" encoding="utf-8" ?><results>';
@@ -69,7 +67,7 @@ class TagApi extends PageApi {
 			return error(_HTTP_ERROR_BAD_REQUEST, 'ข้อมูลไม่ครบถ้วน');
 		}
 
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 			`tag`.`tid` `id`
 			, `tag`.`name`
@@ -78,12 +76,8 @@ class TagApi extends PageApi {
 			FROM %tag% `tag`
 			%WHERE%
 			LIMIT 1',
-			'where' => [
-				'%WHERE%' => [
-					$tagId ? ['`tag`.`tid` = :tagId', ':tagId' => $tagId] : null
-				]
-			]
-		]);
+			where: [$tagId ? ['`tag`.`tid` = :tagId', ':tagId' => $tagId] : null]
+		);
 
 		return $dbs;
 	}
@@ -98,7 +92,7 @@ class TagApi extends PageApi {
 			'items' => []
 		];
 
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 			`tag`.`tid` `tagId`
 			, `tag`.`name`
@@ -108,15 +102,13 @@ class TagApi extends PageApi {
 			FROM %tag% `tag`
 				LEFT JOIN %tag_hierarchy% `hierarchy` ON `tag`.`tid` = `hierarchy`.`tid`
 			%WHERE%',
-			'where' => [
-				'%WHERE%' => [
-					$tagId ? ['`tag`.`tid` = :tagId', ':tagId' => $tagId] : null,
-					$childOf
-						? ['`hierarchy`.`parent` = :parent', ':parent' => $childOf]
-						: null
-				]
+			where: [
+				$tagId ? ['`tag`.`tid` = :tagId', ':tagId' => $tagId] : null,
+				$childOf
+					? ['`hierarchy`.`parent` = :parent', ':parent' => $childOf]
+					: null
 			]
-		]);
+		);
 
 		$result->count = count($dbs->items);
 		$result->items = $dbs->items;
@@ -124,10 +116,10 @@ class TagApi extends PageApi {
 		// $result->query = R('query');
 
 		if ($childOf) {
-			$result->childOf = DB::select([
+			$result->childOf = \DB::select(
 				'SELECT `tid` `tagId`, `name` FROM %tag% WHERE `tid` = :tid LIMIT 1',
-				'var' => [':tid' => $childOf]
-			]);
+				var: [':tid' => $childOf]
+			);
 		} else {
 			unset($result->childOf);
 		}

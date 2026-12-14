@@ -3,14 +3,13 @@
  * Person   :: Person Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-09-27
- * Modified :: 2026-11-09
- * Version  :: 6
+ * Modified :: 2026-12-14
+ * Version  :: 7
  *
  * @uses new PersonModel([])
  * @uses PersonModel::function($conditions, $options)
  */
 
-use Softganz\DB;
 use Imed\Models\ImedModel;
 
 class PersonModel {
@@ -21,7 +20,7 @@ class PersonModel {
 		$options = sg_json_decode($options, $defaults);
 		$debug = $options->debug;
 
-		$rs = DB::select([
+		$rs = \DB::select(
 			'SELECT
 			  p.`psnId`, p.`cid`, p.`uid`
 			, p.`preName`
@@ -72,8 +71,8 @@ class PersonModel {
 
 				LEFT JOIN %gis% g ON p.`gis`=g.`gis`
 			WHERE p.`psnId` = :id LIMIT 1',
-			'var' => [':id' => $id]
-		]);
+			var: [':id' => $id]
+		);
 
 		if (empty($rs->psnId)) {
 			return null;
@@ -372,7 +371,7 @@ class PersonModel {
 		$data->userId = \SG\getFirst($data->userId, null);
 
 		try {
-			$insertId = DB::query([
+			$insertId = \DB::query(
 				'INSERT INTO %db_person%
 				(
 					`psnId`
@@ -396,8 +395,8 @@ class PersonModel {
 					, :created, :userid
 				) ON DUPLICATE KEY UPDATE
 				' . implode(', ', $updateFields),
-				'var' => $data
-			])->insertId();
+				var: $data
+			)->insertId();
 		} catch (\Exception $exception) {
 			throw new \Exception(
 				$exception->getMessage(),

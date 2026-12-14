@@ -3,15 +3,13 @@
  * Code     :: Tambon Code
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-01-29
- * Modified :: 2026-08-23
+ * Modified :: 2026-12-14
  * Version  :: 2
  *
  * @param Object $self
  * @param Int $ampurId
  * @return String
  */
-
-use Softganz\DB;
 
 function code_tambon($self, $ampurId = null) {
 	$ret =
@@ -21,19 +19,19 @@ function code_tambon($self, $ampurId = null) {
 		return message('error', 'กรุณาระบุรหัสตำบล');
 	}
 
-	$dbs = DB::select([
+	$dbs = \DB::select(
 		'SELECT
 		d.*
 		, (SELECT COUNT(*) FROM %co_village% WHERE LEFT(`villid`,6) = `subdistid`) `totalVillage`
 		FROM %co_subdistrict% d
 		%WHERE%
 		ORDER BY `subdistid` ASC',
-		'%WHERE%' => [
+		where: [
 			$ampurId
 				? ['LEFT(`subdistid`,4) = :ampurId', ':ampurId' => $ampurId]
 				: null
 		]
-	]);
+	);
 
 	$tables = new Table();
 	$tables->thead = [

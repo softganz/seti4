@@ -3,11 +3,11 @@
  * Widget   :: Inline tag label Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2011-11-04
- * Modified :: 2026-08-24
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @param Array $args
- * 
+ *
  * @param String $para
  * 	data-header=Header
  * 	data-limit=Limit (default all)
@@ -16,29 +16,45 @@
  * @return String
  */
 
-use Softganz\DB;
-
 function widget_label() {
-	$para=para(func_get_args(),'data-header=Labels','data-limit=-1','data-order=name','data-sort=ASC');
+	$para = para(
+		func_get_args(),
+		'data-header=Labels',
+		'data-limit=-1',
+		'data-order=name',
+		'data-sort=ASC'
+	);
 
-	$tags = DB::select([
+	$tags = \DB::select(
 		'SELECT t.tid,t.name,
 		(SELECT COUNT(tid) max FROM %tag_topic% GROUP BY tid ORDER BY max DESC LIMIT 1) AS max,
 		(SELECT COUNT(*) FROM %tag_topic% tp WHERE tp.tid = t.tid) AS topics
 		FROM %tag% t
 		ORDER BY :`ORDER` ::SORT::
-		'.($para->{'data-limit'} != -1 ? ' LIMIT ::LIMIT::' : ''),
-		'var' => [
+		' . ($para->{'data-limit'} != -1 ? ' LIMIT ::LIMIT::' : ''),
+		var: [
 			':`ORDER`' => $para->{'data-order'},
 			'::SORT::' => $para->{'data-order'},
 			'::LIMIT::' => $para->{'data-limit'}
 		]
-	]);
+	);
 
 	foreach ($tags->items as $rs) {
-		$level=round(($rs->topics/$rs->max)*4)+1;
-		$ret.='<span class="label-size label-size-'.$level.'"><a class=" tagadelic level'.$level.'" href="'.url('tags/'.$rs->tid).'" title="'.$rs->topics.' หัวข้อ">'.$rs->name.'</a></span>'._NL;
+		$level = round(($rs->topics / $rs->max) * 4) + 1;
+		$ret .=
+			'<span class="label-size label-size-'
+			. $level
+			. '"><a class=" tagadelic level'
+			. $level
+			. '" href="'
+			. url('tags/' . $rs->tid)
+			. '" title="'
+			. $rs->topics
+			. ' หัวข้อ">'
+			. $rs->name
+			. '</a></span>'
+			. _NL;
 	}
-	return array($ret,$para);
+	return [$ret, $para];
 }
 ?>

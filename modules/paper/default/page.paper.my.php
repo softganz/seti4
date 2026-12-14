@@ -3,8 +3,8 @@
  * Paper    :: My Paper
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-01-01
- * Modified :: 2026-07-12
- * Version  :: 4
+ * Modified :: 2026-12-14
+ * Version  :: 5
  *
  * @return Widet
  *
@@ -12,7 +12,6 @@
  */
 
 use Paper\Model\PaperModel;
-use Softganz\DB;
 
 class PaperMy extends Page {
 	public $year;
@@ -69,14 +68,15 @@ class PaperMy extends Page {
 								'onChange' => 'submit',
 								'choices' =>
 									['' => '== ทุกปี =='] +
-									(array) DB::select([
+									\DB::select(
 										'SELECT YEAR(`created`) `year`, CONCAT("พ.ศ.",YEAR(`created`)+543) `bcyear`
 										FROM %topic%
 										WHERE `created` IS NOT NULL AND `type` IN ("story", "page")
 										GROUP BY `year`
 										ORDER BY `year` DESC',
-										'options' => ['key' => 'year', 'value' => 'bcyear']
-									])->items,
+										key: 'year',
+										value: 'bcyear'
+									)->items,
 								'value' => $this->year
 							],
 							'user' => $this->right->admin
@@ -85,14 +85,15 @@ class PaperMy extends Page {
 									'onChange' => 'submit',
 									'choices' =>
 										['' => '== ทุกผู้ส่ง =='] +
-										(array) DB::select([
+										\DB::select(
 											'SELECT u.`uid`, u.`name`
-										FROM %topic% t
-											LEFT JOIN %users% u USING(`uid`)
-										WHERE u.`uid` IS NOT NULL AND `type` IN ("story", "page")
-										ORDER BY CONVERT(`name` USING tis620) ASC',
-											'options' => ['key' => 'uid', 'value' => 'name']
-										])->items,
+											FROM %topic% t
+												LEFT JOIN %users% u USING(`uid`)
+											WHERE u.`uid` IS NOT NULL AND `type` IN ("story", "page")
+											ORDER BY CONVERT(`name` USING tis620) ASC',
+											key: 'uid',
+											value: 'name'
+										)->items,
 									'value' => $this->user
 								]
 								: null,

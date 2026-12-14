@@ -3,16 +3,14 @@
  * Paper    :: Document Management
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-06-02
- * Modified :: 2026-06-24
- * Version  :: 7
+ * Modified :: 2026-12-14
+ * Version  :: 8
  *
  * @param String $nodeInfo
  * @return Widget
  *
  * @uses paper/{nodeId}/edit.docs
  */
-
-use Softganz\DB;
 
 class PaperEditDocs extends Page {
 	public $nodeId;
@@ -66,12 +64,12 @@ class PaperEditDocs extends Page {
 	}
 
 	function list() {
-		$docs = DB::select([
+		$docs = \DB::select(
 			'SELECT `fid`, `file`, `folder`, `title`
 			FROM %topic_files%
 			WHERE `tpid` = :tpid AND (`cid` = 0 OR `cid` IS NULL) AND `type`="doc"',
-			'var' => [':tpid' => $this->nodeId]
-		]);
+			var: [':tpid' => $this->nodeId]
+		);
 
 		return new Container([
 			'id' => 'paper-edit-docs-list',

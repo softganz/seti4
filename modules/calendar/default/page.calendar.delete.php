@@ -2,15 +2,13 @@
 /**
  * Calendar :: Delete Calendar Page
  * Created  :: 2007-03-06
- * Modified :: 2026-11-18
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @param string $calendarInfo
  *
  * @uses calendar/{calendarId}/delete
  */
-
-use Softganz\DB;
 
 class CalendarDelete extends Page {
 	public $calendarId;
@@ -46,13 +44,13 @@ class CalendarDelete extends Page {
 		) {
 			$isEdit = true;
 		} elseif ($this->calendarInfo->tpid && i()->ok) {
-			$membership = DB::select([
+			$membership = \DB::select(
 				'SELECT UPPER(`membership`) `membership` FROM %topic_user% WHERE `tpid` = :nodeId AND `uid` = :userId LIMIT 1',
-				'var' => [
+				var: [
 					':nodeId' => $this->calendarInfo->tpid,
 					':userId' => i()->uid
 				]
-			])->membership;
+			)->valueOf('membership');
 			$isEdit = in_array($membership, ['OWNER', 'ADMIN', 'MANAGER', 'TRAINER']);
 		}
 

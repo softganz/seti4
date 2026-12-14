@@ -3,8 +3,8 @@
  * Tags     :: List Of Tags
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2008-07-19
- * Modified :: 2026-11-19
- * Version  :: 5
+ * Modified :: 2026-12-14
+ * Version  :: 6
  *
  * @param string $tagIdList
  *
@@ -13,7 +13,6 @@
 
 use Paper\Model\PaperModel;
 use Paper\Widget\PaperListWidget;
-use Softganz\DB;
 
 class Tags extends Page {
 	public $tagIdList;
@@ -52,7 +51,7 @@ class Tags extends Page {
 	function listTags() {
 		$ret = '';
 
-		$tagDbs = DB::select([
+		$tagDbs = \DB::select(
 			'SELECT
 				t.`tid`, t.`name`, t.`process`
 			, (SELECT COUNT(`tid`) AS `max` FROM %tag_topic% GROUP BY `tid` ORDER BY `max` DESC LIMIT 1) AS `max`
@@ -60,7 +59,7 @@ class Tags extends Page {
 			FROM %tag% t
 			WHERE `vid` IS NOT NULL
 			ORDER BY t.`name` ASC'
-		]);
+		);
 
 		foreach ($tagDbs->items as $tag) {
 			if ($tag->process == -1) {

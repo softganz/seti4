@@ -3,15 +3,13 @@
  * Code     :: Ampur Distance
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-05-15
- * Modified :: 2026-12-01
- * Version  :: 5
+ * Modified :: 2026-12-14
+ * Version  :: 6
  *
  * @param object $self
  * @param int $var
  * @return string
  */
-
-use Softganz\DB;
 
 $debug = true;
 
@@ -56,7 +54,7 @@ function code_ampur_distance($self, $ampurId = null) {
 	$ret .= $form->build();
 
 	if ($fromSelect) {
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 			d.`distid` `fromareacode`
 			, d.`distname` `ampurName`
@@ -68,18 +66,16 @@ function code_ampur_distance($self, $ampurId = null) {
 				LEFT JOIN %co_province% p ON p.`provid` = LEFT(d.`distid`,2)
 			%WHERE%
 			ORDER BY `distid` ASC',
-			'where' => [
-				'%WHERE%' => [
-					[
-						'LEFT(`distid`,2) = :ampurId AND RIGHT(`distName`, 1) != "*"',
-						':ampurId' => $fromSelect
-					],
-					[null, ':toareacode' => $ampurInfo->id]
-				]
+			where: [
+				[
+					'LEFT(`distid`,2) = :ampurId AND RIGHT(`distName`, 1) != "*"',
+					':ampurId' => $fromSelect
+				],
+				[null, ':toareacode' => $ampurInfo->id]
 			]
-		]);
+		);
 	} else {
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 			  dt.*
 			, d.`distname` `ampurName`
@@ -89,12 +85,8 @@ function code_ampur_distance($self, $ampurId = null) {
 				LEFT JOIN %co_province% p ON p.`provid` = LEFT(dt.`fromareacode`,2)
 			%WHERE%
 			ORDER BY CONVERT(`changwatName` USING tis620) ASC, `fromareacode` ASC',
-			'where' => [
-				'%WHERE%' => [
-					['dt.`toareacode` = :ampurId', ':ampurId' => $ampurInfo->id]
-				]
-			]
-		]);
+			where: [['dt.`toareacode` = :ampurId', ':ampurId' => $ampurInfo->id]]
+		);
 	}
 
 	$inlineAttr = [];

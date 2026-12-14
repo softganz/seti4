@@ -3,13 +3,11 @@
  * Watchdog :: Analysis
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-01-01
- * Modified :: 2026-11-18
- * Version  :: 8
+ * Modified :: 2026-12-14
+ * Version  :: 9
  *
  * @uses watchdog/analysis
  */
-
-use Softganz\DB;
 
 class WatchdogAnalysis extends Page {
 	public $keyword;
@@ -127,7 +125,7 @@ class WatchdogAnalysis extends Page {
 										: null
 								];
 							},
-							(array) DB::select([
+							\DB::select(
 								'SELECT
 								`module`
 								, `keyword`
@@ -135,20 +133,18 @@ class WatchdogAnalysis extends Page {
 								FROM %watchdog%
 								%WHERE%
 								GROUP BY `module`, `keyword`',
-								'where' => [
-									'%WHERE%' => [
-										is_numeric($this->days)
-											? [
-												'`date` >= :date',
-												':date' => date(
-													'Y-m-d 00:00:00',
-													strtotime('today - ' . $this->days . ' days')
-												)
-											]
-											: null
-									]
+								where: [
+									is_numeric($this->days)
+										? [
+											'`date` >= :date',
+											':date' => date(
+												'Y-m-d 00:00:00',
+												strtotime('today - ' . $this->days . ' days')
+											)
+										]
+										: null
 								]
-							])->items
+							)->items
 						)
 					]) // Table
 				] // children
@@ -157,26 +153,26 @@ class WatchdogAnalysis extends Page {
 	}
 
 	private function getSummary() {
-		return DB::select([
+		return \DB::select(
 			'SELECT
 			COUNT(*) `totalLog`, COUNT(DISTINCT DATE(`date`)) `totalDate`
 			FROM %watchdog%
 			LIMIT 1'
-		]);
+		);
 	}
 
 	function logs() {
-		$logs = DB::select([
+		$logs = \DB::select(
 			'SELECT
-					`watch`.`wid`, `watch`.`date`, `watch`.`module`, `watch`.`keyword`, `watch`.`message`
-					, `watch`.`ip`, `watch`.`keyid`, `watch`.`fldname`, `watch`.`url`, `watch`.`referer`, `watch`.`browser`
-					, `user`.`uid`, `user`.`username`
-				FROM %watchdog% AS `watch`
-					LEFT JOIN %users% AS `user` ON `watch`.`uid` = `user`.`uid`
-				%WHERE%
-				ORDER BY `watch`.`wid` DESC
-				LIMIT $ITEMS$',
-			'%WHERE%' => [
+				`watch`.`wid`, `watch`.`date`, `watch`.`module`, `watch`.`keyword`, `watch`.`message`
+				, `watch`.`ip`, `watch`.`keyid`, `watch`.`fldname`, `watch`.`url`, `watch`.`referer`, `watch`.`browser`
+				, `user`.`uid`, `user`.`username`
+			FROM %watchdog% AS `watch`
+				LEFT JOIN %users% AS `user` ON `watch`.`uid` = `user`.`uid`
+			%WHERE%
+			ORDER BY `watch`.`wid` DESC
+			LIMIT $ITEMS$',
+			where: [
 				is_numeric($this->days)
 					? [
 						'`watch`.`date` >= :date',
@@ -206,8 +202,8 @@ class WatchdogAnalysis extends Page {
 					]
 					: null
 			],
-			'var' => ['$ITEMS$' => $this->items]
-		]);
+			var: ['$ITEMS$' => $this->items]
+		);
 
 		return new Scaffold([
 			'appBar' => new AppBar([
@@ -224,23 +220,21 @@ class WatchdogAnalysis extends Page {
 
 	function delete() {
 		if ($this->delete == 'emptymodule') {
-			DB::query([
+			\DB::query(
 				'DELETE FROM %watchdog% WHERE `module` IS NULL OR `module` = ""'
-			]);
+			);
 		} else {
 			[$module, $keyword] = explode(':', $this->delete);
-			DB::query([
+			\DB::query(
 				'DELETE FROM %watchdog%
 				%WHERE%',
-				'where' => [
-					'%WHERE%' => [
-						$module
-							? ['`module` = :module', ':module' => $module]
-							: ['`module` IS NULL'],
-						$keyword ? ['`keyword` = :keyword', ':keyword' => $keyword] : null
-					]
+				where: [
+					$module
+						? ['`module` = :module', ':module' => $module]
+						: ['`module` IS NULL'],
+					$keyword ? ['`keyword` = :keyword', ':keyword' => $keyword] : null
 				]
-			]);
+			);
 		}
 		return apiSuccess('Delete watchdog completed.');
 	}

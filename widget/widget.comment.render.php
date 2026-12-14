@@ -3,13 +3,11 @@
  * Widget   :: Render Comment
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-04-06
- * Modified :: 2026-11-19
- * Version  :: 5
+ * Modified :: 2026-12-14
+ * Version  :: 6
  *
  * @uses new CommentRenderWidget([])
  */
-
-use Softganz\DB;
 
 class CommentRenderWidget extends Widget {
 	public $node;
@@ -47,12 +45,12 @@ class CommentRenderWidget extends Widget {
 		} else {
 			$page = \SG\getFirst($options->commentPage, 2);
 			$page_items = SG\getFirst(cfg('comment.items'), 20);
-			$comment_count = DB::select([
+			$comment_count = \DB::select(
 				'SELECT COUNT(*) `amt` FROM %'
-				. ($archive ? 'archive_topic_comments' : 'topic_comments')
-				. '% WHERE `tpid` = :tpid LIMIT 1',
-				'var' => [':tpid' => $tpid]
-			])->amt;
+					. ($archive ? 'archive_topic_comments' : 'topic_comments')
+					. '% WHERE `tpid` = :tpid LIMIT 1',
+				var: [':tpid' => $tpid]
+			)->valueOf('amt');
 			$page_count = ceil($comment_count / $page_items);
 			if (!isset($options->commentPage) && cfg('comment.page') == 'first') {
 				$page = 1;
@@ -77,35 +75,35 @@ class CommentRenderWidget extends Widget {
 			}
 			$page_start_item = $page_items * ($page - 1);
 
-			$result = DB::select([
+			$result = \DB::select(
 				'SELECT
 				c.* , u.`name` as ownername , u.`username`
 				, GROUP_CONCAT(DISTINCT p.`file`) photos
 				, GROUP_CONCAT(DISTINCT d.`file`) docs
 				FROM %'
-				. ($archive ? 'archive_topic_comments' : 'topic_comments')
-				. '% c
+					. ($archive ? 'archive_topic_comments' : 'topic_comments')
+					. '% c
 					LEFT JOIN %users% as u ON c.uid=u.uid
 					LEFT JOIN %'
-				. ($archive ? 'archive_topic_files' : 'topic_files')
-				. '% p ON p.tpid=c.tpid AND p.cid=c.cid AND p.`type`="photo"
+					. ($archive ? 'archive_topic_files' : 'topic_files')
+					. '% p ON p.tpid=c.tpid AND p.cid=c.cid AND p.`type`="photo"
 					LEFT JOIN %'
-				. ($archive ? 'archive_topic_files' : 'topic_files')
-				. '% d ON d.tpid=c.tpid AND d.cid=c.cid AND d.`type`="doc"
+					. ($archive ? 'archive_topic_files' : 'topic_files')
+					. '% d ON d.tpid=c.tpid AND d.cid=c.cid AND d.`type`="doc"
 				%WHERE%
 				GROUP BY cid
 				ORDER BY c.cid '
-				. cfg('comment.order')
-				. '
+					. cfg('comment.order')
+					. '
 				LIMIT '
-				. $page_start_item
-				. ','
-				. $page_items,
-				'%WHERE%' => [
+					. $page_start_item
+					. ','
+					. $page_items,
+				where: [
 					['c.tpid = :tpid', ':tpid' => $tpid],
 					$thread ? ['c.`thread` = :thread', ':thread' => $thread] : null
 				]
-			]);
+			);
 		}
 
 		if (empty($result->count)) {

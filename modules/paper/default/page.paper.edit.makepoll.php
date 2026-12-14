@@ -3,15 +3,13 @@
  * Paper    :: Make Paper as Poll
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-06-02
- * Modified :: 2026-22-18
- * Version  :: 5
+ * Modified :: 2026-12-14
+ * Version  :: 6
  *
  * @param object $topicInfo
  *
  * @uses paper/{Id}/edit.makepoll
  */
-
-use Softganz\DB;
 
 class PaperEditMakepoll extends Page {
 	public $nodeId;
@@ -53,11 +51,11 @@ class PaperEditMakepoll extends Page {
 					new Children(
 						children: (function () {
 							$polls = [];
-							$pollAnswer = DB::select([
+							$pollAnswer = \DB::select(
 								'SELECT * FROM %poll_choice% WHERE `tpid` = :tpid ORDER BY `choice` ASC',
-								'var' => [':tpid' => $this->nodeId],
-								'options' => ['key' => 'choice']
-							])->items;
+								var: [':tpid' => $this->nodeId],
+								key: 'choice'
+							)->items;
 
 							for ($i = 1; $i <= 10; $i++) {
 								$polls[$i] = [

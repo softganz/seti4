@@ -3,15 +3,14 @@
  * User     :: Reset Passsword Request Form
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-11-26
- * Modified :: 2026-08-24
- * Version  :: 8
+ * Modified :: 2026-12-14
+ * Version  :: 9
  *
  * @return Widget
  *
  * @uses user/password
  */
 
-use Softganz\DB;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
@@ -70,10 +69,10 @@ class UserPassword extends Page {
 	private static function token() {
 		do {
 			$token = md5(uniqid($username . rand(), true));
-			$tokenrs = DB::select([
+			$tokenrs = \DB::select(
 				'SELECT `code` FROM %users% WHERE `code` = :token LIMIT 1',
-				'var' => [':token' => $token]
-			]);
+				var: [':token' => $token]
+			);
 		} while ($tokenrs->code);
 
 		return $token;
@@ -134,17 +133,15 @@ class UserPassword extends Page {
 			$get_by_email = 'ตามที่ท่านได้ลงทะเบียนไว้ในชื่อ ' . $username;
 		}
 
-		$users = DB::select([
+		$users = \DB::select(
 			'SELECT `uid`, `username`, `name`, `email` FROM %users% %WHERE%',
-			'where' => [
-				'%WHERE%' => [
-					$mail->IsValidEmail($username)
-						? ['`email` = :email', ':email' => $username]
-						: ['`username` = :username', ':username' => $username],
-					['`status` = "enable"']
-				]
+			where: [
+				$mail->IsValidEmail($username)
+					? ['`email` = :email', ':email' => $username]
+					: ['`username` = :username', ':username' => $username],
+				['`status` = "enable"']
 			]
-		]);
+		);
 
 		if (empty($users->items)) {
 			return 'ไม่มีข้อมูลสมาชิกตามรายละเอียดที่ท่านระบุ';
@@ -199,14 +196,14 @@ class UserPassword extends Page {
 					. '</strong> เรียบร้อยแล้ว :<br />กรุณาตรวจสอบอีเมล์ตามที่ท่านระบุไว้ในทะเบียนสมาชิก และคลิกลิงก์เพื่อเปลี่ยนรหัสผ่าน<br />หากยังไม่ได้รับอีเมล์ ให้ลองตรวจสอบใน <b>เมล์ขยะ (Spam mail)</b> ด้วยเพราะอาจจะถูกนำไปเก็บไว้ในนั้น';
 				$logMsg .= ' And password is send to email complete.';
 
-				DB::query([
+				\DB::query(
 					'UPDATE %users% SET `code` = :token, `pwresettime` = :now WHERE `uid` = :uid LIMIT 1',
-					'var' => [
+					var: [
 						':token' => $token,
 						':now' => date('U'),
 						':uid' => $user->uid
 					]
-				]);
+				);
 
 				sgSendLog([
 					'file' => __FILE__,

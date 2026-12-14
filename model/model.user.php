@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-12-02
- * Version  :: 34
+ * Modified :: 2026-12-14
+ * Version  :: 35
  *
  * @param int $userId
  *
@@ -122,7 +122,7 @@ class UserModel {
 		}
 
 		try {
-			$userId = DB::query(
+			$userId = \DB::query(
 				'INSERT INTO %users%
 				( `username` , `password` , `name` , `roles`, `phone` , `email` , `real_name`, `last_name`, `status` , `code`, `datein` , `about`, `organization`, `admin_remark` )
 				VALUES
@@ -158,21 +158,21 @@ class UserModel {
 		]);
 
 		if ($user->roles) {
-			DB::query([
+			\DB::query(
 				'INSERT INTO %users_role%
 				(`uid`, `role`, `status`, `approved`, `created`)
 				VALUES
 				(:userId, :role, :status, :approved, :created)
 				ON DUPLICATE KEY UPDATE
 				`uid` = :userId',
-				'var' => [
+				var: [
 					':userId' => $result->uid,
 					':role' => $user->roles->role,
 					':status' => $user->roles->status,
 					':approved' => $user->roles->approved,
 					':created' => date('U'),
 				]
-			]);
+			);
 			if ($debug) $result->process[] = R('query');
 		}
 
@@ -199,22 +199,22 @@ class UserModel {
 
 		$condition->option = (object) $condition->option;
 
-		return DB::select([
+		return \DB::select(
 			'SELECT `user`.`uid` AS `userId`, `user`.`username`, `user`.`name`, `user`.`email`, `user`.`status`
 			FROM %users% `user`
 			%WHERE%
 			ORDER BY CONVERT(`user`.`name` USING tis620) ASC
 			$LIMIT$',
-			'%WHERE%' => [
+			where: [
 				$condition->status && $condition->status != 'all' ? ['`user`.`status` = :status', ':status' => $condition->status] : null,
 				$condition->queryText ? ['(`user`.`username` LIKE :queryText OR `user`.`name` LIKE :queryText  OR `user`.`email` LIKE :queryText)', ':queryText' => '%'.$condition->queryText.'%'] : null,
 				$condition->username ? ['`user`.`username` LIKE :username', ':username' => $condition->username.'%'] : null,
 				$condition->email ? ['`user`.`email` LIKE :email', ':email' => $condition->email.'%'] : null,
 			],
-			'var' => [
+			var: [
 				'$LIMIT$' => $condition->option->item ? 'LIMIT '.$condition->option->item : '',
 			],
-		]);
+		);
 	}
 
 	//TODO: Change value in table cache/session
@@ -227,13 +227,13 @@ class UserModel {
 		if ($newUserInfo->userId) return false;
 
 		try {
-			DB::query([
+			\DB::query(
 				'UPDATE %users% SET `username` = :newUsername WHERE `username` = :oldUsername',
-				'var' => [
+				var: [
 					':oldUsername' => $oldUsername,
 					':newUsername' => $newUsername,
 				]
-			]);
+			);
 		} catch (Exception $exception) {
 			throw new Exception('เปลี่ยนชื่อไม่สำเร็จ', _HTTP_ERROR_NOT_ACCEPTABLE);
 		}
@@ -244,32 +244,32 @@ class UserModel {
 		if (file_exists('file/'.$oldUsername)) rename($oldFolder, $newFolder);
 
 		// Rename cache
-		DB::query([
+		\DB::query(
 			'UPDATE %cache% SET `headers` = :newUsername WHERE `headers` = :oldUsername',
-			'var' => [
+			var: [
 				':oldUsername' => $oldUsername,
 				':newUsername' => $newUsername,
 			]
-		]);
+		);
 	}
 
 	public static function updatePassword($userId, $password) {
 		$newPassword = sg_encrypt($password,cfg('encrypt_key'));
-		DB::query([
+		\DB::query(
 			'UPDATE %users%
 			SET `password` = :newPassword
 			WHERE `uid` = :userId
 			LIMIT 1',
-			'var' => [
+			var: [
 				':userId' => $userId,
 				':newPassword' => $newPassword
 			]
-		]);
+		);
 
-		$userName = DB::select([
+		$userName = \DB::select(
 			'SELECT `username` FROM %users% WHERE `uid` = :userId LIMIT 1',
-			'var' => [':userId' => $userId]
-		])->username;
+			var: [':userId' => $userId]
+		)->valueOf('username');
 
 		LogModel::save([
 			'module' => 'user',
@@ -300,21 +300,21 @@ class UserModel {
 		} else {
 			unset($result->code);
 			$result->message = 'User deleted.';
-			DB::query([
+			\DB::query(
 				'DELETE FROM %users% WHERE `uid` = :uid LIMIT 1',
-				'var' => [':uid' => $uid]
-			]);
+				var: [':uid' => $uid]
+			);
 
-			DB::query([
+			\DB::query(
 				'DELETE FROM %topic_user% WHERE `uid` = :uid',
-				'var' => [':uid' => $uid]
-			]);
+				var: [':uid' => $uid]
+			);
 
-			if (DB::tableExists('%org_officer%')) {
-				DB::query([
+			if (\DB::tableExists('%org_officer%')) {
+				\DB::query(
 					'DELETE FROM %org_officer% WHERE `uid` = :uid',
-					'var' => [':uid' => $uid]
-				]);
+					var: [':uid' => $uid]
+				);
 			}
 		}
 		return $result;
@@ -371,16 +371,16 @@ class UserModel {
 
 		// Check username is email
 		if (preg_match('/\@/', $username)) {
-			$username = DB::select([
+			$username = \DB::select(
 				'SELECT `username` FROM %users% WHERE `email` = :email LIMIT 1',
-				'var' => [':email' => $username]
-			])->username;
+				var: [':email' => $username]
+			)->valueOf('username');
 		}
 
-		$rs = DB::select([
+		$rs = \DB::select(
 			'SELECT * FROM %users% u WHERE `username` = :username LIMIT 1',
-			'var' => [':username' => $username]
-		]);
+			var: [':username' => $username]
+		);
 
 		//TODO: Bug ตอนลงทะเบียนสมาชิกใหม่ จะไม่สามารถดึงค่าจากฐานข้อมูลผ่าน function ได้
 
@@ -398,13 +398,13 @@ class UserModel {
 		// sign in password error -> log
 		if ( $password != $de_password ) {
 			$ip = GetEnv('REMOTE_ADDR');
-			DB::query([
+			\DB::query(
 				'UPDATE %users% SET tries = tries+1, remote_ip = :ip , date_tries = NOW() WHERE username = :username LIMIT 1',
-				'var' => [
+				var: [
 					':ip' => $ip,
 					':username' => $username
 				]
-			]);
+			);
 			LogModel::save([
 				'module' => 'user',
 				'keyword' => 'Invalid signin',
@@ -457,19 +457,19 @@ class UserModel {
 
 		cache::add('user:'.$sessionId, $user, $rememberTime, $username);
 
-		DB::query([
+		\DB::query(
 			'UPDATE %users% SET
 			`last_login` = `login_time` ,
 			`last_login_ip` = `login_ip` ,
 			`login_time` = :login_time,
 			`login_ip` = :ip
 			WHERE uid = :uid LIMIT 1',
-			'var' => [
+			var: [
 				':login_time' => date('Y-m-d H:i:s'),
 				':ip' => ip2long($user->ip),
 				':uid' => $user->uid,
 			]
-		]);
+		);
 
 		$debug_str .= '<p>query=' . R('query') . '</p>';
 
@@ -547,10 +547,10 @@ class UserModel {
 		// if ($cookielength == -1) $cookielength = 10*365*24*60;
 
 		if ($args['email'] && $sessionId) {
-			$user = DB::select([
+			$user = \DB::select(
 				'SELECT * FROM %users% WHERE `email` = :email LIMIT 1',
-				'var' => [':email' => $args['email']]
-			]);
+				var: [':email' => $args['email']]
+			);
 			$result->query = R('query');
 			// debugMsg($user, '$user');
 			if (!$user->uid) return (object) ['code' => _HTTP_ERROR_BAD_REQUEST, 'text' => 'Invalid email'];
@@ -577,19 +577,19 @@ class UserModel {
 
 			self::setUserCookie($sessionId, $result->username, $rememberTime);
 
-			DB::query([
+			\DB::query(
 				'UPDATE %users% SET
 				`last_login` = `login_time` ,
 				`last_login_ip` = `login_ip` ,
 				`login_time` = :login_time,
 				`login_ip` = :ip
 				WHERE uid = :uid LIMIT 1',
-				'var' => [
+				var: [
 					':login_time' => date('Y-m-d H:i:s'),
 					':ip' => ip2long($result->ip),
 					':uid' => $result->uid,
 				]
-			]);
+			);
 			LogModel::save([
 				'module' => 'user',
 				'keyword' => 'Signin by Google',
@@ -636,10 +636,10 @@ class UserModel {
 
 			// check for email signin
 			if (preg_match('/@/', $username)) {
-				$user_email = DB::select([
+				$user_email = \DB::select(
 					'SELECT `username` FROM %users% WHERE `email` = :email',
-					'var' => [':email' => $username]
-				]);
+					var: [':email' => $username]
+				);
 
 				if ($user_email->count === 1) {
 					$username = $user_email->items[0]->username;
@@ -725,13 +725,13 @@ class UserModel {
 
 				self::setUserCookie($data->session, $data->username, $rememberTime);
 
-				DB::query([
+				\DB::query(
 					'UPDATE %cache% SET `expire` = :expire WHERE `cid` = :cid LIMIT 1',
-					'var' => [
+					var: [
 						':cid' => 'user:'.$data->session,
 						':expire' => $rememberTime
 					]
-				]);
+				);
 			}
 			return $data;
 		} else {
@@ -758,7 +758,7 @@ class UserModel {
 		$result->process[] = R('query');
 
 		if (!empty($user->uid)) {
-			DB::query(
+			\DB::query(
 				'UPDATE %users% SET `status` = "enable", `code` = NULL WHERE `uid` = :userId LIMIT 1',
 				var: [':userId' => $user->uid]
 			);
@@ -779,10 +779,10 @@ class UserModel {
 		if (empty($prefixUsername)) return null;
 
 		$prefixUsername = strtolower($prefixUsername);
-		$lastUsername = DB::select([
+		$lastUsername = \DB::select(
 			'SELECT MAX(`username`) `username` FROM %users% WHERE `username` LIKE :prefixUsername LIMIT 1',
-			'var' => [':prefixUsername' => $prefixUsername.$sep.'%']
-		])->username;
+			var: [':prefixUsername' => $prefixUsername.$sep.'%']
+		)->valueOf('username');
 
 		list($username,$lastid) = explode($sep,$lastUsername);
 		if (empty($username)) $username = $prefixUsername;
@@ -804,48 +804,48 @@ class UserModel {
 	}
 
 	public static function deleteAccount($userId) {
-		DB::query([
+		\DB::query(
 			'UPDATE %users% SET `status` = "disable", `admin_remark` = CONCAT(IFNULL(`admin_remark`, ""), "@'.date('Y-m-d H:i:s').' ลบบัญชีโดยเจ้าของ") WHERE `uid` = :userId LIMIT 1',
-			'var' => [':userId' => $userId]
-		]);
+			var: [':userId' => $userId]
+		);
 	}
 
 	public static function getMemberOfGroup($userId) {
 		try {
-			return DB::select([
+			return \DB::select(
 				'SELECT `officer`.`orgId`, `officer`.`membership`, `org`.`name` `orgName` 
 				FROM %org_officer% `officer`
 					LEFT JOIN %db_org% `org` ON `officer`.`orgId` = `org`.`orgId`
 				WHERE `officer`.`uid` = :userId',
-				'var' => [
+				var: [
 					':userId' => $userId
 				]
-			])->items;
+			)->items;
 		} catch (Exception $exception) {
 			return [];
 		}
 	}
 
 	public static function countGroupByUserId($userId) {
-		if (!DB::tableExists('org_officer')) return 0;
+		if (!\DB::tableExists('org_officer')) return 0;
 
 		try {
-			return DB::select([
+			return \DB::select(
 				'SELECT COUNT(*) `amt` FROM %org_officer% WHERE `uid` = :userId LIMIT 1',
-				'var' => [
+				var: [
 					':userId' => $userId
 				]
-			])->amt;
+			)->valueOf('amt');
 		} catch (Exception $exception) {
 			return 0;
 		}
 	}
 
 	private function getUserInfo() {
-		$result = DB::select([
+		$result = \DB::select(
 			'SELECT * FROM %users% u WHERE `uid` = :userId LIMIT 1',
-			'var' => [':userId' => $this->userId]
-		]);
+			var: [':userId' => $this->userId]
+		);
 
 		if (empty($result->uid)) return null;
 

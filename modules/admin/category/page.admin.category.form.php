@@ -3,8 +3,8 @@
  * admin    :: Category Form
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-12-22
- * Modified :: 2020-12-22
- * Version  :: 2
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @param Object $self
  * @param Int $tagId
@@ -27,10 +27,10 @@ function admin_category_form($self, $tagInfo = null) {
 	$stmt =
 		'SELECT * FROM %tag% WHERE `taggroup` = :taggroup AND `catparent` IS NULL AND `name` != ""';
 	foreach (
-		DB::select([
+		\DB::select(
 			'SELECT * FROM %tag% WHERE `taggroup` = :taggroup AND `catparent` IS NULL AND `name` != ""',
-			'var' => [':taggroup' => $tagInfo->taggroup]
-		])->items
+			var: [':taggroup' => $tagInfo->taggroup]
+		)->items
 		as $v
 	) {
 		$optionsParent[$v->catid] = $v->name;

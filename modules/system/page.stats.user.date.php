@@ -3,16 +3,14 @@
  * Stats    :: List of user hits by date
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-27
- * Modified :: 2026-10-03
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @param String $date
  * @return Widget
  *
  * @uses stats/user/date
  */
-
-use Softganz\DB;
 
 class StatsUserDate extends Page {
 	public $date;
@@ -33,19 +31,18 @@ class StatsUserDate extends Page {
 	 * @return object
 	 */
 	function build(): object {
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT `log`.`user` AS `userId`, `user`.`name`, COUNT(*) AS `hits`
 			FROM %counter_log% AS `log`
 				LEFT JOIN %users% AS `user` ON `log`.`user` = `user`.`uid`
 			WHERE `log`.`user` IS NOT NULL AND `log`.`log_date` between :start AND :end
 			GROUP BY `log`.`user`
 			ORDER BY `hits` DESC, CONVERT(`user`.`name` USING tis620) ASC',
-			'%WHERE%' => [],
-			'var' => [
+			var: [
 				':start' => $this->date . ' 00:00:00',
 				':end' => $this->date . ' 23:59:59'
 			]
-		]);
+		);
 
 		return new Scaffold([
 			'appBar' => new AppBar([

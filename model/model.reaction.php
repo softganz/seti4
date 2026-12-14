@@ -3,8 +3,8 @@
  * Reaction :: Reaction Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-09-29
- * Modified :: 2026-12-11
- * Version  :: 5
+ * Modified :: 2026-12-14
+ * Version  :: 6
  *
  * @uses new ReactionModel([])
  * @uses ReactionModel::function($conditions, $options)
@@ -75,11 +75,11 @@ class ReactionModel {
 
 		$result = (object) ['count' => 0, 'items' => []];
 
-		$result->items = \DB::select([
+		$result->items = \DB::select(
 			'SELECT *, FROM_UNIXTIME(`dateact`, "%Y-%m-%d %H:%i:%s") `dateact`
 			FROM %reaction% r
 			%WHERE%',
-			'%WHERE%' => [
+			where: [
 				$conditions->id
 					? ['r.`refid` = :refId', ':refId' => $conditions->id]
 					: null,
@@ -90,7 +90,7 @@ class ReactionModel {
 					? ['r.`action` LIKE :action', ':action' => $conditions->action]
 					: null
 			]
-		])->items;
+		)->items;
 
 		$result->count = count($result->items);
 

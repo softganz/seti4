@@ -1,9 +1,10 @@
 <?php
 /**
- * paper   :: Show download file
- * Created :: 2021-01-06
- * Modify  :: 2025-06-13
- * Version :: 2
+ * paper    :: Show download file
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2021-01-06
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @param String $nodeInfo
  * @return Widget
@@ -79,12 +80,12 @@ class paperInfoFile extends Page {
 							])
 						];
 					},
-					(array) DB::select([
+					\DB::select(
 						'SELECT `file`.`tpid` `nodeId`, `file`.`title`, `file`.`download`, `file`.`last_download`, `file`.`fid` `fileId`, `file`.`file`
 							FROM %topic_files% `file`
 							WHERE `file`.`tpid` = :nodeId AND `file`.`type` = "doc" AND `file`.`tagname` IS NULL',
-						'var' => [':nodeId' => $this->nodeInfo->nodeId]
-					])->items
+						var: [':nodeId' => $this->nodeInfo->nodeId]
+					)->items
 				)
 			]) // Table
 		]);

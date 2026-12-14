@@ -3,15 +3,13 @@
  * Admin    :: Load Test Count
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2024-10-03
- * Modified :: 2026-06-29
- * Version  :: 2
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @return Widget
  *
  * @uses admin/log/counter/count
  */
-
-use Softganz\DB;
 
 class AdminLogCounterCount extends Page {
 	public $counter = 'normal';
@@ -109,42 +107,40 @@ class AdminLogCounterCount extends Page {
 		$table =
 			$this->counter === 'loadtest' ? '%ztest_counter_log%' : '%counter_log%';
 
-		if (!DB::tableExists($table)) {
+		if (!\DB::tableExists($table)) {
 			return null;
 		}
 
-		return DB::select([
+		return \DB::select(
 			'SELECT DATE_FORMAT(`log_date`,"%Y-%m-%d %H:%i") `label`,COUNT(*) `amt`
 			FROM $TABLE$
 			%WHERE%
 			GROUP BY `label`
 			$MORETHAN$
 			ORDER BY `label` DESC',
-			'where' => [
-				'%WHERE%' => [
-					[
-						'`log_date` BETWEEN :startDate AND :endDate',
-						':startDate' => $this->date . ' 00:00:00',
-						':endDate' => $this->date . ' 23:59:59'
-					]
+			where: [
+				[
+					'`log_date` BETWEEN :startDate AND :endDate',
+					':startDate' => $this->date . ' 00:00:00',
+					':endDate' => $this->date . ' 23:59:59'
 				]
 			],
-			'var' => [
+			var: [
 				'$TABLE$' => $table,
 				'$MORETHAN$' => $this->moreThan ? 'HAVING `amt` > :moreThan' : '',
 				':moreThan' => $this->moreThan
 			]
-		]);
+		);
 	}
 
 	private function dataMinute($time) {
-		return DB::select([
+		return \DB::select(
 			'SELECT `log_date`, COUNT(*) `amt`
 			FROM $TABLE$
 			WHERE `log_date` BETWEEN :startTime AND :endTime
 			GROUP BY `log_date`
 			ORDER BY `log_date` DESC',
-			'var' => [
+			var: [
 				'$TABLE$' =>
 					$this->counter === 'loadtest'
 						? '%ztest_counter_log%'
@@ -152,7 +148,7 @@ class AdminLogCounterCount extends Page {
 				':startTime' => $time . ':00',
 				':endTime' => $time . ':59'
 			]
-		]);
+		);
 	}
 
 	private function script() {

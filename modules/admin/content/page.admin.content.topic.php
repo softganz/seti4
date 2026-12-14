@@ -1,9 +1,10 @@
 <?php
 /**
- * Admin   :: Content by topic
- * Created :: 2016-11-08
- * Modify  :: 2025-03-17
- * Version :: 2
+ * Admin    :: Content by topic
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2016-11-08
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @return Widget
  *
@@ -235,7 +236,7 @@ class AdminContentTopic extends Page {
 			return null;
 		}
 
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 			  DATE_FORMAT(`created`, "%Y-%m") AS `month`
 			, DATE_FORMAT(`created`, "%m") AS `monthno`
@@ -244,12 +245,12 @@ class AdminContentTopic extends Page {
 			WHERE `created` BETWEEN :beginyear AND :endyear
 			GROUP BY `month`
 			ORDER BY `created` ASC',
-			'var' => [
+			var: [
 				':beginyear' => $this->year . '-01-01',
 				':endyear' => $this->year . '-12-31'
 			],
-			'options' => ['sum' => 'topics']
-		]);
+			sum: 'topics'
+		);
 
 		return new Table([
 			'thead' => ['date' => 'เดือน-ปี พศ.', 'total -amt' => 'จำนวนหัวข้อ'],
@@ -276,7 +277,7 @@ class AdminContentTopic extends Page {
 			return null;
 		}
 
-		$topic_summary = DB::select([
+		$topic_summary = \DB::select(
 			'SELECT
 				t.`tpid`, t.`title`, t.`created`, t.`uid`
 			, IF(t.`poster` IS NOT NULL,t.`poster`,u.`name`) AS owner
@@ -285,11 +286,11 @@ class AdminContentTopic extends Page {
 				LEFT JOIN %users% u USING(`uid`)
 			WHERE t.`created` BETWEEN :startmonth AND :endmonth
 			ORDER BY t.`created` ASC',
-			'var' => [
+			var: [
 				':startmonth' => $this->month . '-01',
 				':endmonth' => $this->month . '-31'
 			]
-		]);
+		);
 
 		return new Table([
 			'thead' => [
@@ -320,7 +321,7 @@ class AdminContentTopic extends Page {
 	}
 
 	private function topicData() {
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 				`type` `content`, `tpid` `nodeId`, NULL `cid`, `title`, `created`
 				FROM %topic%
@@ -331,30 +332,28 @@ class AdminContentTopic extends Page {
 				FROM %topic_comments%
 				WHERE timestamp BETWEEN :from_date AND :to_date
 			ORDER BY `created` DESC',
-			'var' => [
+			var: [
 				':from_date' => date(
 					'Y-m-d 00:00:00',
 					strtotime('-' . $this->backDay . ' days')
 				),
 				':to_date' => date('Y-m-d H:i:s')
 			]
-		]);
+		);
 
 		return (array) $dbs->items;
 	}
 
 	private function summaryData() {
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 			DATE_FORMAT(created,"%Y") AS `year`
 			, COUNT(*) AS `topics`
 			FROM %topic%
 			GROUP BY `year`
 			ORDER BY `created` ASC',
-			'options' => [
-				'sum' => 'topics'
-			]
-		]);
+			sum: 'topics'
+		);
 
 		$this->totalTopic = $dbs->sum->topics;
 		return (array) $dbs->items;

@@ -1,16 +1,13 @@
 <?php
 /**
- * API     :: Address API
- * Created :: 2022-11-19
- * Modify  :: 2022-11-19
- * Version :: 2
- *
- * @return Array
+ * API      :: Address API
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2022-11-19
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @usage api/address
  */
-
-use Softganz\DB;
 
 class AddressApi extends PageApi {
 	public $addressText;
@@ -66,7 +63,7 @@ class AddressApi extends PageApi {
 		//			foreach ($address as $k=>$v) $result[]=array('value' => 'out['.$k.']','label'=>$k.'='.$v);
 		*/
 
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT * FROM
 				(
 				SELECT
@@ -132,12 +129,12 @@ class AddressApi extends PageApi {
 					, CONVERT(`ampurName` USING tis620) ASC
 					, CONVERT(`tambonName` USING tis620) ASC
 				$LIMIT$',
-			'var' => [
+			var: [
 				':q' => '%' . $searchText . '%',
 				'$LIMIT$' => 'LIMIT ' . ($this->page - 1) . ',' . $this->items
 			],
-			'options' => ['key' => 'areacode']
-		]);
+			key: 'areacode'
+		);
 
 		// debugMsg('<pre>'.R('query').'</pre>');
 		// debugMsg($address,'$address');

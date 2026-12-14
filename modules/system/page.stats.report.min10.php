@@ -1,17 +1,16 @@
 <?php
 /**
- * Stats   :: Report in 10 Minute
- * Created :: 2017-07-29
- * Modify  :: 2025-03-22
- * Version :: 4
+ * Stats    :: Report in 10 Minute
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2017-07-29
+ * Modified :: 2026-12-14
+ * Version  :: 5
  *
  * @param String $date
  * @return Widget
  *
  * @usage stats/report/min10
  */
-
-use Softganz\DB;
 
 class StatsReportMin10 extends Page {
 	public $date;
@@ -171,7 +170,7 @@ class StatsReportMin10 extends Page {
 	}
 
 	private function getData() {
-		return DB::select([
+		return \DB::select(
 			'SELECT
 				FLOOR(UNIX_TIMESTAMP(`log_date`)/600)*600 AS `logtime`
 				, COUNT(*) AS `total`
@@ -179,11 +178,11 @@ class StatsReportMin10 extends Page {
 			WHERE `log_date` BETWEEN :from AND :to
 			GROUP BY `logtime`
 			ORDER BY `logtime` ASC',
-			'var' => [
+			var: [
 				':from' => $this->date . ' 00:00:00',
 				':to' => $this->date . ' 23:59:59'
 			]
-		]);
+		);
 	}
 }
 ?>

@@ -1,16 +1,15 @@
 <?php
 /**
- * API     :: API Model
- * Created :: 2023-11-13
- * Modify  :: 2026-12-09
- * Version :: 7
+ * API      :: API Model
+ * Created  :: 2023-11-13
+ * Modified :: 2026-12-14
+ * Version  :: 8
  *
  * @usage import('model:module.modelname.php')
  * @usage new ApiModel([])
  * @usage ApiModel::function($conditions)
  */
 
-use Softganz\DB;
 use Softganz\JsonDataModel;
 use Softganz\DBException;
 
@@ -282,19 +281,17 @@ class ApiModel {
 	}
 
 	public static function waitInfo($conditions = []) {
-		$info = DB::select([
+		$info = \DB::select(
 			'SELECT * FROM %api_wait% %WHERE% LIMIT 1',
-			'where' => [
-				'%WHERE%' => [
-					$conditions['id']
-						? ['`apiId` = :apiId', ':apiId' => $conditions['id']]
-						: null,
-					$conditions['key']
-						? ['`apiKey` = :apiKey', ':apiKey' => $conditions['key']]
-						: null
-				]
+			where: [
+				$conditions['id']
+					? ['`apiId` = :apiId', ':apiId' => $conditions['id']]
+					: null,
+				$conditions['key']
+					? ['`apiKey` = :apiKey', ':apiKey' => $conditions['key']]
+					: null
 			] // where
-		]);
+		);
 
 		return $info;
 	}
@@ -311,7 +308,9 @@ class ApiModel {
 		);
 		try {
 			// Same SSRF guard as send(): persisted URL must still be allowed
-			$protocols = self::assertUrlAllowed((string) ($options[CURLOPT_URL] ?? ''));
+			$protocols = self::assertUrlAllowed(
+				(string) ($options[CURLOPT_URL] ?? '')
+			);
 		} catch (\Throwable $exception) {
 			return (object) ['status' => 0, 'message' => $exception->getMessage()];
 		}
@@ -365,13 +364,13 @@ class ApiModel {
 			),
 			':created' => date('U')
 		];
-		DB::query([
+		\DB::query(
 			'INSERT INTO %api_wait%
 			(`userId`, `apiKey`, `apiModel`, `status`, `sendResult`, `curlParam`, `created`)
 			VALUES
 			(:userId, :apiKey, :apiModel, :status, :sendResult, :curlParam, :created)',
-			'var' => $data
-		]);
+			var: $data
+		);
 		// debugMsg(R('query'));
 	}
 
@@ -401,7 +400,7 @@ class ApiModel {
 		];
 
 		try {
-			DB::query([
+			\DB::query(
 				'INSERT INTO %api_wait%
 				(`userId`, `apiKey`, `apiModel`, `status`, `sendResult`, `curlParam`, `created`)
 				VALUES
@@ -414,8 +413,8 @@ class ApiModel {
 					, :curlParam
 					, :created
 				)',
-				'var' => $data
-			]);
+				var: $data
+			);
 		} catch (DBException $exception) {
 		}
 		// debugMsg(R('query'));
@@ -436,16 +435,14 @@ class ApiModel {
 		);
 
 		// debugMsg($conditions, '$conditions');
-		$result = DB::select([
+		$result = \DB::select(
 			'SELECT *, FROM_UNIXTIME(`created`) `created` FROM %api_wait% %WHERE% $ORDER$ $LIMIT$',
-			'where' => [
-				'%WHERE%' => [
-					$conditions->status
-						? ['`status` = :status', ':status' => $conditions->status]
-						: null
-				]
+			where: [
+				$conditions->status
+					? ['`status` = :status', ':status' => $conditions->status]
+					: null
 			],
-			'var' => [
+			var: [
 				'$ORDER$' =>
 					'ORDER BY '
 					. $conditions->options['orderBy']
@@ -457,7 +454,7 @@ class ApiModel {
 					. ','
 					. $conditions->options['items']
 			]
-		]);
+		);
 		// debugMsg(R('query'));
 		return $result;
 	}
@@ -467,11 +464,11 @@ class ApiModel {
 	 *
 	 */
 	public static function getWaiting($options = []) {
-		$result = DB::select(
+		$result = \DB::select(
 			'SELECT * FROM %api_wait% WHERE `status` = "WAITING" LIMIT 10'
 		);
 		if ($options['updateStatus']) {
-			DB::query(
+			\DB::query(
 				'UPDATE %api_wait% SET `status` = "SENDING" WHERE `status` = "WAITING" LIMIT 10'
 			);
 		}

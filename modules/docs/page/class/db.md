@@ -9,6 +9,7 @@ class DB()
 ### DB::select()
 
 #### DB::Select(String $query)
+
 #### # Parameter:
 
 `String $query`
@@ -16,14 +17,15 @@ class DB()
 #### DB::Select(Array $mixed)
 
 ```php
-DB::select([
+DB::select(
 	query,
 	where,
 	var,
 	options,
 	connection,
-]);
+);
 ```
+
 ##### Parameter:
 
 ```php
@@ -44,8 +46,6 @@ Array $items
 ```
 
 ###Parameter
-
-
 
 #### where
 
@@ -109,43 +109,43 @@ options => [
 ```php
 DB::Constructor ( $dburi )
 
-DB::query ([
+DB::query (
 	$stmt ,
-	'%WHERE%' => [
+	where: [
 		[condition, ':key' => $value],
 		[condition, ':key' => $value],
 	],
-	'where' => [
+	where: [
 		'%WHERE%' => [
 			[condition, ':key' => $value],
 			[condition, ':key' => $value],
 		],
 	],
-	'var' => [
+	var: [
 		':key' => $value,
 		':key' => $value,
 		':key' => $value,
 	]
-])
+)
 
-DB::select ([
+DB::select (
 	$stmt ,
-	'%WHERE%' => [
+	where: [
 		[condition, ':key' => $value],
 		[condition, ':key' => $value],
 	],
-	'where' => [
+	where: [
 		'%WHERE%' => [
 			[condition, ':key' => $value],
 			[condition, ':key' => $value],
 		],
 	],
-	'var' => [
+	var: [
 		':key' => $value,
 		':key' => $value,
 		':key' => $value,
 	]
-])
+)
 ```
 
 ### Method description

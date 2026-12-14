@@ -3,8 +3,8 @@
  * Widget   :: InlineEdit
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-12-08
- * Modified :: 2026-12-03
- * Version  :: 51
+ * Modified :: 2026-12-14
+ * Version  :: 52
  *
  * @param array $args
  *
@@ -36,6 +36,7 @@ class InlineEdit extends Widget {
 		?string $style = null,
 		?bool $editMode = false,
 		?bool $useParentEditClass = false,
+		?string $action = null,
 		mixed $child = null,
 		?array $children = []
 	) {
@@ -47,6 +48,7 @@ class InlineEdit extends Widget {
 					'style' => $style,
 					'editMode' => $editMode,
 					'useParentEditClass' => $useParentEditClass,
+					'action' => $action,
 					'child' => $child,
 					'children' => $children
 				],

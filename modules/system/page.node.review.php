@@ -3,16 +3,14 @@
  * Node     :: Review Form
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-09-30
- * Modified :: 2026-08-24
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @param Object $nodeInfo
  * @return Widget
  *
  * @uses node/{nodeId}/review
  */
-
-use Softganz\DB;
 
 class NodeReview extends Page {
 	public $nodeId;
@@ -43,14 +41,14 @@ class NodeReview extends Page {
 	 */
 	#[\Override]
 	function build(): object {
-		$reviewInfo = DB::select([
+		$reviewInfo = \DB::select(
 			'SELECT `cid`, `giverating`, `comment`
 			FROM %topic_comments% WHERE `tpid` = :tpid AND `uid` = :uid AND `subject` = "REVIEW" LIMIT 1',
-			'var' => [
+			var: [
 				':tpid' => $this->nodeId,
 				':uid' => i()->uid
 			]
-		]);
+		);
 
 		return new Scaffold([
 			'appBar' => new AppBar([

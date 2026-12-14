@@ -3,8 +3,8 @@
  * Node     :: Node Info API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-26
- * Modified :: 2026-12-11
- * Version  :: 4
+ * Modified :: 2026-12-14
+ * Version  :: 5
  *
  * @param int $nodeId
  * @param string $action
@@ -12,8 +12,6 @@
  *
  * @uses api/node/info/{nodeId}/{action}[/{tranId}]
  */
-
-use Softganz\DB;
 
 class NodeInfoApi extends PageApi {
 	public $nodeId;
@@ -95,10 +93,10 @@ class NodeInfoApi extends PageApi {
 		}
 
 		if ($this->nodeInfo->info->ratetimes) {
-			$reviewInfo = DB::select([
+			$reviewInfo = \DB::select(
 				'SELECT * FROM %topic_comments% WHERE `tpid` = :tpid AND `uid` = :uid AND `subject` = "REVIEW" LIMIT 1',
-				'var' => [':tpid' => $this->nodeId, ':uid' => i()->uid]
-			]);
+				var: [':tpid' => $this->nodeId, ':uid' => i()->uid]
+			);
 
 			$currentRating =
 				$this->nodeInfo->info->rating * $this->nodeInfo->info->ratetimes;
@@ -114,14 +112,14 @@ class NodeInfoApi extends PageApi {
 			$rateTimes = 1;
 		}
 
-		DB::query([
+		\DB::query(
 			'UPDATE %topic% SET `rating` = :rating, `ratetimes` = :ratetimes WHERE `tpid` = :tpid LIMIT 1',
-			'var' => [
+			var: [
 				':tpid' => $this->nodeId,
 				':rating' => $newRating,
 				':ratetimes' => $rateTimes
 			]
-		]);
+		);
 		// debugMsg(R('query'));
 
 		$data = (object) [
@@ -137,7 +135,7 @@ class NodeInfoApi extends PageApi {
 			'ip' => ip2long(getenv('REMOTE_ADDR'))
 		];
 
-		DB::query([
+		\DB::query(
 			'INSERT INTO %topic_comments%
 			(`cid`, `tpid`, `uid`, `status`, `giverating`, `subject`, `comment`, `thread`, `name`, `ip`)
 			VALUES
@@ -145,8 +143,8 @@ class NodeInfoApi extends PageApi {
 			ON DUPLICATE KEY UPDATE
 			`giverating` = :giverating
 			, `comment` = :comment',
-			'var' => $data
-		]);
+			var: $data
+		);
 		// debugMsg(R('query'));
 		return apiSuccess('บันทึกเรียบร้อย');
 	}

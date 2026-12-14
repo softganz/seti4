@@ -3,21 +3,19 @@
  * Code     :: Ampur Code
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-05-15
- * Modified :: 2026-08-23
- * Version  :: 2
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @param Object $self
  * @param Int $changwatId
  * @return String
  */
 
-use Softganz\DB;
-
 function code_ampur($self, $changwatId = null) {
 	$ret =
 		'<header class="header">' . _HEADER_BACK . '<h3>รหัสอำเภอ</h3></header>';
 
-	$dbs = DB::select([
+	$dbs = \DB::select(
 		'SELECT
 		d.`distid`
 		, d.`distname`
@@ -26,12 +24,12 @@ function code_ampur($self, $changwatId = null) {
 		FROM %co_district% d
 		%WHERE%
 		ORDER BY `distid` ASC',
-		'%WHERE%' => [
+		where: [
 			$changwatId
 				? ['LEFT(`distid`,2) = :changwatId', ':changwatId' => $changwatId]
 				: null
 		]
-	]);
+	);
 
 	$tables = new Table();
 	$tables->thead = [

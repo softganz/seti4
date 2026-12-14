@@ -3,15 +3,13 @@
  * Code     :: Village Code
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-01-29
- * Modified :: 2026-08-23
- * Version  :: 2
+ * Modified :: 2026-12-14
+ * Version  :: 3
  *
  * @param Object $self
  * @param Int $tambonId
  * @return String
  */
-
-use Softganz\DB;
 
 function code_village($self, $tambonId = null) {
 	$ret =
@@ -21,14 +19,14 @@ function code_village($self, $tambonId = null) {
 		return message('error', 'กรุณาระบุรหัสตำบล');
 	}
 
-	$dbs = DB::select([
+	$dbs = \DB::select(
 		'SELECT
 		d.*
 		FROM %co_village% d
 		%WHERE%
 		ORDER BY `villid` ASC',
-		'%WHERE%' => [['LEFT(`villid`,6) = :tambonId', ':tambonId' => $tambonId]]
-	]);
+		where: [['LEFT(`villid`,6) = :tambonId', ':tambonId' => $tambonId]]
+	);
 
 	$tables = new Table();
 	$tables->thead = [

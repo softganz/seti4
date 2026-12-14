@@ -6,8 +6,8 @@
  *
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-11-03
- * Modified :: 2026-12-05
- * Version  :: 7
+ * Modified :: 2026-12-14
+ * Version  :: 8
  */
 
 declare(strict_types=1);
@@ -104,10 +104,10 @@ class MariaDbEngine implements DbEngineInterface {
 			]);
 
 			if (preg_match('/SQL_CALC_FOUND_ROWS/', $this->stmt)) {
-				$result->foundRows = DB::select([
+				$result->foundRows = DB::select(
 					'SELECT FOUND_ROWS() `totals` LIMIT 1',
-					'options' => ['history' => false]
-				])->totals;
+					history: false
+				)->totals;
 			} else {
 				unset($result->foundRows);
 			}

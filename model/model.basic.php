@@ -7,8 +7,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , http://www.softganz.com
  * Created  :: 2007-07-09
- * Modified :: 2026-12-01
- * Version  :: 12
+ * Modified :: 2026-12-14
+ * Version  :: 13
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -192,7 +192,7 @@ class BasicModel extends Model {
 	public static function get_taxonomy($tid, $child = false) {
 		static $taxonomies = [];
 		if (!array_key_exists($tid, $taxonomies)) {
-			$taxonomy = DB::select([
+			$taxonomy = \DB::select(
 				'SELECT
 				t.*
 				, v.`name` as `vocabulary_name`
@@ -203,13 +203,13 @@ class BasicModel extends Model {
 					INNER JOIN %tag_hierarchy% AS h ON h.tid=t.tid
 					LEFT JOIN %tag% AS ht ON h.parent=ht.tid
 				WHERE t.tid=:tid ORDER BY t.weight, t.name LIMIT 1',
-				'var' => [':tid' => $tid]
-			]);
+				var: [':tid' => $tid]
+			);
 			if ($taxonomy->tid) {
-				$taxonomy->synonym = DB::select([
+				$taxonomy->synonym = \DB::select(
 					'SELECT COUNT(*) `total` FROM %tag_synonym% s WHERE s.tid = :tid LIMIT 1',
-					'var' => [':tid' => $tid]
-				])->total;
+					var: [':tid' => $tid]
+				)->total;
 
 				$taxonomy->child = [];
 				$hierachy = [];
@@ -230,10 +230,10 @@ class BasicModel extends Model {
 					} while ($parents->parent);
 				}
 
-				$child = DB::select([
+				$child = \DB::select(
 					'SELECT tid,name FROM %tag% t INNER JOIN %tag_hierarchy% AS h USING(tid) WHERE parent = :parent',
-					'var' => [':parent' => $tid]
-				]);
+					var: [':parent' => $tid]
+				);
 				foreach ($child->items as $crs) {
 					$taxonomy->child[$crs->tid] = $crs->name;
 				}
@@ -245,10 +245,10 @@ class BasicModel extends Model {
 				}
 				if ($taxonomy->synonym > 0) {
 					unset($taxonomy->synonym);
-					$synonyms = DB::select([
+					$synonyms = \DB::select(
 						'SELECT tsid,name FROM %tag_synonym% WHERE tid = :tid ORDER BY tsid ASC',
-						'var' => [':tid' => $tid]
-					]);
+						var: [':tid' => $tid]
+					);
 					foreach ($synonyms->items as $synonym) {
 						$taxonomy->synonym[$synonym->tsid] = $synonym->name;
 					}
@@ -276,10 +276,9 @@ class BasicModel extends Model {
 		// and its children, too.
 		if (!isset($children[$vid])) {
 			$children[$vid] = [];
-			$dbs = mydb::select(
+			$dbs = \DB::select(
 				'SELECT t.`tid`, t.*, `parent` FROM %tag% AS t INNER JOIN  %tag_hierarchy% AS h USING(`tid`) WHERE t.`vid`=:vid ORDER BY `weight`, CONVERT(`name` USING tis620)',
-				':vid',
-				$vid
+				var: [':vid' => $vid]
 			);
 			foreach ($dbs->items as $term) {
 				$children[$vid][$term->parent][] = $term->tid;
@@ -489,7 +488,7 @@ class BasicModel extends Model {
 		$rs = mydb::select($sql_cmd);
 		if ($rs->_num_rows) {
 			$rs->_archive = false;
-		} elseif ($rs->_num_rows == 0 && DB::tableExists('%archive_topic%')) {
+		} elseif ($rs->_num_rows == 0 && \DB::tableExists('%archive_topic%')) {
 			$sql_cmd = preg_replace(
 				['#%topic%#s', '#%topic_revisions%#s'],
 				['%archive_topic%', '%archive_topic_revisions%'],

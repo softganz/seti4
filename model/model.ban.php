@@ -1,10 +1,10 @@
 <?php
 /**
- * Ban     :: Ban Model
- * Author  :: Little Bear<softganz@gmail.com>
- * Created :: 2025-12-26
- * Modify  :: 2026-10-28
- * Version :: 3
+ * Ban      :: Ban Model
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2025-12-26
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @param Array $args
  * @return Object
@@ -14,11 +14,9 @@
  * @usage BanModel::function($conditions)
  */
 
-use Softganz\DB;
-
 class BanModel {
 	public static function createTable() {
-		DB::query([
+		\DB::query(
 			'CREATE TABLE IF NOT EXISTS %ban% (
 				`id` INT(11) NOT NULL AUTO_INCREMENT,
 				`ip` VARCHAR(45) DEFAULT NULL,
@@ -30,7 +28,7 @@ class BanModel {
 				UNIQUE KEY `host` (`host`),
 				INDEX `end` (`end`)
 			)'
-		]);
+		);
 	}
 
 	public static function save($data) {
@@ -45,55 +43,53 @@ class BanModel {
 			(array) $data
 		);
 
-		DB::query([
+		\DB::query(
 			'INSERT INTO %ban% ( `id`, `ip` , `host` , `start` , `end` ) VALUES ( :id, :ip, :host, :start, :end )
 			ON DUPLICATE KEY UPDATE
 				`start` = :start,
 				`end` = :end',
-			'var' => [
+			var: [
 				':id' => $data->id,
 				':ip' => $data->ip,
 				':host' => $data->host,
 				':start' => $data->start,
 				':end' => $data->end
 			]
-		]);
+		);
 	}
 
 	public static function getBanByHost($ip, $host) {
-		$banId = DB::select([
+		$banId = \DB::select(
 			'SELECT `id` FROM %ban%
 			%WHERE%
 			ORDER BY `id` ASC
 			LIMIT 1',
-			'where' => [
-				'%WHERE%' => [
-					[
-						'(`ip` = :ip OR :ip REGEXP `ip` OR :host REGEXP `host`)',
-						':ip' => $ip,
-						':host' => $host
-					]
+			where: [
+				[
+					'(`ip` = :ip OR :ip REGEXP `ip` OR :host REGEXP `host`)',
+					':ip' => $ip,
+					':host' => $host
 				]
 			]
-		])->id;
+		)->valueOf('id');
 
 		return $banId;
 	}
 
 	public static function deleteExpiredBan() {
-		DB::query([
+		\DB::query(
 			'DELETE FROM %ban% WHERE `end` IS NOT NULL AND `end` <= :currentTime',
-			'var' => [':currentTime' => date('Y-m-d H:i:s')]
-		]);
+			var: [':currentTime' => date('Y-m-d H:i:s')]
+		);
 	}
 
 	// Insert ban from configuration
 	public static function copyFromConfig() {
 		foreach ((array) cfg('ban.ip') as $ban) {
 			try {
-				DB::query([
+				\DB::query(
 					'INSERT INTO %ban% ( `ip` , `host` , `start` , `end` ) VALUES ( :ip, :host, :start, :end )',
-					'var' => [
+					var: [
 						':ip' => property_exists($ban, 'ip') ? $ban->ip : null,
 						':host' => property_exists($ban, 'host') ? $ban->host : null,
 						':start' => property_exists($ban, 'start')
@@ -101,7 +97,7 @@ class BanModel {
 							: date('Y-m-d H:i:s'),
 						':end' => property_exists($ban, 'end') ? $ban->end : null
 					]
-				]);
+				);
 			} catch (Exception $e) {
 			}
 		}
@@ -113,7 +109,7 @@ class BanModel {
 	public static function getList($conditions = []) {
 		$conditions = (object) array_merge_recursive([], (array) $conditions);
 
-		$banList = DB::select(['SELECT * FROM %ban% ORDER BY `id` ASC']);
+		$banList = \DB::select('SELECT * FROM %ban% ORDER BY `id` ASC');
 
 		return (object) [
 			'items' => $banList->items,
@@ -126,12 +122,12 @@ class BanModel {
 			return;
 		}
 
-		DB::query([
+		\DB::query(
 			'DELETE FROM %ban% WHERE `id` = :id LIMIT 1',
-			'var' => [
+			var: [
 				':id' => $id
 			]
-		]);
+		);
 	}
 }
 ?>

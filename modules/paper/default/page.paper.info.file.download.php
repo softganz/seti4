@@ -11,8 +11,6 @@
  * @usage paper/{nodeId}/info.file.download/{fileId}
  */
 
-use Softganz\DB;
-
 class paperInfoFileDownload extends Page {
 	public $nodeId;
 	public $fileId;
@@ -87,24 +85,24 @@ class paperInfoFileDownload extends Page {
 	}
 
 	private function getFileInfo($nodeId, $fileId) {
-		return DB::select([
+		return \DB::select(
 			'SELECT f.`fid` `fileId`, f.*
 			FROM %topic_files% f
 			WHERE f.`tpid` = :tpid AND f.`type` = "doc" AND f.`tagname` IS NULL AND f.`fid` = :fid LIMIT 1',
-			'var' => [
+			var: [
 				':tpid' => $this->nodeId,
 				':fid' => $this->fileId
 			]
-		]);
+		);
 	}
 
 	private function increaseDownloadTime() {
-		DB::query([
+		\DB::query(
 			'UPDATE %topic_files% SET `download` = `download` + 1, `last_download` = :now
 			WHERE `fid` = :fid
 			LIMIT 1',
-			'var' => [':fid' => $this->fileId, ':now' => date('U')]
-		]);
+			var: [':fid' => $this->fileId, ':now' => date('U')]
+		);
 	}
 }
 ?>

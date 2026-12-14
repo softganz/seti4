@@ -3,8 +3,8 @@
  * Core     :: Function Library
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-10-24
- * Modified :: 2026-09-19
- * Version  :: 7
+ * Modified :: 2026-12-14
+ * Version  :: 8
  *
  * @uses functionName(parameter)
  */
@@ -14,8 +14,6 @@
  *
  * @return Object
  */
-
-use Softganz\DB;
 
 function today() {
 	if (cfg('server.timezone.offset')) {
@@ -65,65 +63,65 @@ function property($name = NULL, $value = NULL) {
 	//debugMsg('module='.(is_null($module)?'NULL':$module).' name='.(is_null($name)?'NULL':$name).' propid='.(is_null($propid)?'NULL':$propid).' item='.(is_null($item)?'NULL':$item).' value='.$value);
 	if ($module && $name && isset($value)) {
 		$property[$module][$propid][$name] = $ret = $value;
-		DB::query([
+		\DB::query(
 			'INSERT INTO %property%
 			(`module`, `propid`, `name`, `item`, `value`) VALUES (:module, :propid, :name, :item, :value)
 			ON DUPLICATE KEY UPDATE `value` = :value',
-			'var' => [
+			var: [
 				':module' => $module,
 				':propid' => is_null($propid) ? 0 : $propid,
 				':name' => $name,
 				':item' => $item ? $item : '',
 				':value' => $value
 			]
-		]);
+		);
 	} else if ($module && $name && isset($propid) && isset($item)) {
-		$property[$module][$propid][$name] = $ret = DB::select([
+		$property[$module][$propid][$name] = $ret = \DB::select(
 			'SELECT `value` FROM %property% WHERE `module`=:module AND `propid`=:propid AND `name`=:name AND `item`=:item LIMIT 1',
-			'var' => [
+			var: [
 				':module' => $module,
 				':propid' => $propid,
 				':name' => $name,
 				':item' => $item
 			]
-		])->value;
+		)->valueOf('value');
 	} else if ($module && $name && isset($propid)) {
-		$property[$module][$propid][$name] = $ret = DB::select([
+		$property[$module][$propid][$name] = $ret = \DB::select(
 			'SELECT `value` FROM %property% WHERE `module` = :module AND `propid` = :propid AND `name` = :name LIMIT 1',
-			'var' => [
+			var: [
 				':module' => $module,
 				':propid' => $propid,
 				':name' => $name
 			]
-		])->valueOf('value');
+		)->valueOf('value');
 	} else if ($module && isset($propid)) {
-		foreach ($dbs = DB::select([
+		foreach ($dbs = \DB::select(
 			'SELECT `name`, `value` FROM %property% WHERE `module` = :module AND `propid` = :propid',
-			'var' => [
+			var: [
 				':module' => $module,
 				':propid' => $propid
 			]
-		])->items as $rs) {
+		)->items as $rs) {
 			$property[$module][$propid][$rs->name] = $rs->value;
 		}
 		$ret = $property[$module][$propid];
 	} else if ($module && $name && isset($item)) {
-		$ret = DB::select([
+		$ret = \DB::select(
 			'SELECT `name`, `value` FROM %property% WHERE `module` = :module AND `name` = :name AND `propid` = 0 AND `item` = :item LIMIT 1',
-			'var' => [
+			var: [
 				':module' => $module,
 				':name' => $name,
 				':item' => $item
 			]
-		])->value;
+		)->valueOf('value');
 	} else if ($module && $name) {
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT `name`, `item`, `value` FROM %property% WHERE `module` = :module AND `name` = :name AND `propid` = 0',
-			'var' => [
+			var: [
 				':module' => $module,
 				':name' => $name
 			]
-		]);
+		);
 		foreach ($dbs->items as $rs) {
 			if ($rs->item) {
 				$ret[$rs->name][$rs->item] = $rs->value;
@@ -132,11 +130,10 @@ function property($name = NULL, $value = NULL) {
 			 }
 		}
 	} else if ($module) {
-		$dbs = DB::select([
-			'SELECT `name`, `item`, `value` FROM %property% WHERE `module` = :module AND `propid` = 0','var' => [
-				':module' => $module
-			]
-		]);
+		$dbs = \DB::select(
+			'SELECT `name`, `item`, `value` FROM %property% WHERE `module` = :module AND `propid` = 0',
+			var: [':module' => $module]
+		);
 		foreach ($dbs->items as $rs) {
 			if ($rs->item) {
 				$ret[$rs->name][$rs->item]=$rs->value;

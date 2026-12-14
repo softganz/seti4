@@ -3,8 +3,8 @@
  * Stats    :: List Counter Log
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2018-12-15
- * Modified :: 2026-11-21
- * Version  :: 10
+ * Modified :: 2026-12-14
+ * Version  :: 11
  *
  * @uses stats/list
  */
@@ -12,8 +12,6 @@
 declare(strict_types=1);
 
 namespace Stats;
-
-use Softganz\DB;
 
 class StatsList extends \Page {
 	public $id = 0;
@@ -49,7 +47,7 @@ class StatsList extends \Page {
 	}
 
 	function build() {
-		$totalItems = DB::select(['SHOW TABLE STATUS LIKE "%counter_log%"'])
+		$totalItems = \DB::select('SHOW TABLE STATUS LIKE "%counter_log%"')
 			->items[0]->Rows;
 
 		$counters = $this->getCounterData();

@@ -1,17 +1,16 @@
 <?php
 /**
- * User    :: Reset Password
- * Created :: 20xx-xx-xx
- * Modify  :: 2025-08-05
- * Version :: 4
+ * User     :: Reset Password
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 20xx-xx-xx
+ * Modified :: 2026-12-14
+ * Version  :: 5
  *
  * @param String $args
  * @return Widget
  *
  * @usage user/resetpassword
  */
-
-use Softganz\DB;
 
 class UserResetpassword extends Page {
 	public $token;
@@ -35,10 +34,10 @@ class UserResetpassword extends Page {
 	function build() {
 		$tokenexpire = date('U') - 60 * 60; // expire in 60 min
 
-		$user = DB::select([
+		$user = \DB::select(
 			'SELECT `uid`, `username`, `name`, `code`, `pwresettime` FROM %users% WHERE `code` = :token LIMIT 1',
-			'var' => [':token' => $this->token]
-		]);
+			var: [':token' => $this->token]
+		);
 
 		if (empty($user->uid)) {
 			return error(_HTTP_ERROR_NOT_ACCEPTABLE, 'ไม่มีข้อมูลตามที่ระบุ');
@@ -173,13 +172,13 @@ class UserResetpassword extends Page {
 
 		$password = sg_encrypt($post->password, cfg('encrypt_key'));
 
-		DB::query([
+		\DB::query(
 			'UPDATE %users% SET `password` = :password, `code` = NULL, `pwresettime` = NULL WHERE `uid` = :uid LIMIT 1',
-			'var' => [
+			var: [
 				':uid' => $user->uid,
 				':password' => $password
 			]
-		]);
+		);
 
 		LogModel::save([
 			'module' => 'user',

@@ -3,14 +3,12 @@
  * Model    :: Category
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-08-10
- * Modified :: 2026-09-25
- * Version  :: 5
+ * Modified :: 2026-12-14
+ * Version  :: 6
  *
  * @uses new CategoryModel([])
  * @uses CategoryModel::function($conditions, $options)
  */
-
-use Softganz\DB;
 
 class CategoryModel {
 	public static function get($conditions, $options = '{}'): array {
@@ -39,7 +37,7 @@ class CategoryModel {
 
 		$fullValue = $conditions->fullValue ?? $options->fullValue;
 
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 			  tg.`$KEY$` `catkey`
 			, `tg`.`catId`
@@ -50,13 +48,13 @@ class CategoryModel {
 			$JOIN$
 			%WHERE%
 			ORDER BY $ORDER$',
-			'%WHERE%' => [
+			where: [
 				$conditions->vid ? ['tg.`vid` = :vid', ':vid' => $conditions->vid] : null,
 				$conditions->group ? ['tg.`tagGroup` = :tagGroup', ':tagGroup' => $conditions->group] : null,
 				$conditions->process ? ['tg.`process` = :process', ':process' => $conditions->process] : null,
 				$options->condition ? ['$CONDITION$'] : null,
 			],
-			'var' => [
+			var: [
 				'$CONDITION$' => $options->condition,
 				'$JOIN$' => implode(_NL, [
 					$conditions->vid ? 'LEFT JOIN %tag_hierarchy% tp ON tp.`tid` = tg.`tid` LEFT JOIN %tag% p ON p.`tid` = tp.`parent`' : null,
@@ -65,7 +63,7 @@ class CategoryModel {
 				'$ORDER$' => $options->order,
 				'$KEY$' => SG\getFirst($conditions->key, 'catId'),
 			],
-		]);
+		);
 
 		if ($options->debug) debugMsg(R('query')) . debugMsg($dbs, '$dbs');
 

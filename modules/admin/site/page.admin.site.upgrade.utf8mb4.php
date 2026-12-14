@@ -3,13 +3,11 @@
  * Admin    :: Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-08-21
- * Modified :: 2026-11-17
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @uses admin/site/upgrade/utf8mb4
  */
-
-use Softganz\DB;
 
 class AdminSiteUpgradeUtf8mb4 extends Page {
 	function __construct() {
@@ -138,14 +136,12 @@ class AdminSiteUpgradeUtf8mb4 extends Page {
 			return apiError(_HTTP_ERROR_BAD_REQUEST, 'ไม่ยืนยัน');
 		}
 
-		DB::query([
+		\DB::query(
 			'ALTER TABLE :`tableName` 
 			CONVERT TO CHARACTER SET utf8mb4 
 			COLLATE utf8mb4_unicode_ci',
-			'var' => [
-				':`tableName`' => $tableName
-			]
-		]);
+			var: [':`tableName`' => $tableName]
+		);
 
 		return apiSuccess('Convert to utf8mb4_unicode_ci completed.');
 	}
@@ -174,32 +170,32 @@ class AdminSiteUpgradeUtf8mb4 extends Page {
 		}
 
 		// ดึง COLUMN_TYPE เดิม เช่น varchar(255), text, mediumtext ฯลฯ เพื่อคงชนิดข้อมูลเดิมไว้
-		$column = DB::select([
+		$column = \DB::select(
 			'SELECT COLUMN_TYPE
 			 FROM INFORMATION_SCHEMA.COLUMNS
 			 WHERE TABLE_SCHEMA = DATABASE()
 			   AND TABLE_NAME = :tableName
 			   AND COLUMN_NAME = :fieldName
 			 LIMIT 1',
-			'var' => [
+			var: [
 				':tableName' => $tableName,
 				':fieldName' => $fieldName
 			]
-		]);
+		);
 
 		$columnType = $column->COLUMN_TYPE ?? 'TEXT';
 		// debugMsg($columnType, '$columnType');
 
-		DB::query([
+		\DB::query(
 			'ALTER TABLE :`tableName`
 			MODIFY :`fieldName` $columnType$ CHARACTER SET utf8mb4 COLLATE $type$',
-			'var' => [
+			var: [
 				':`tableName`' => $tableName,
 				':`fieldName`' => $fieldName,
 				'$columnType$' => $columnType,
 				'$type$' => $typeName
 			]
-		]);
+		);
 		// debugMsg(R('query'));
 
 		return apiSuccess('Convert to ' . $typeName . ' completed.');
@@ -211,7 +207,7 @@ class AdminSiteUpgradeUtf8mb4 extends Page {
 	 * @return object
 	 */
 	private function getAllTable(): object {
-		return DB::select([
+		return \DB::select(
 			'SELECT 
 			COLUMNS.TABLE_NAME
 			, COLUMNS.COLUMN_NAME
@@ -221,16 +217,16 @@ class AdminSiteUpgradeUtf8mb4 extends Page {
 			, COLUMNS.COLLATION_NAME
 			, COLUMNS.COLUMN_TYPE
 			, IF(CHECK_CONSTRAINTS.CHECK_CLAUSE REGEXP CONCAT("\\\\b", COLUMNS.COLUMN_NAME, "\\\\b"), CHECK_CONSTRAINTS.CHECK_CLAUSE, NULL) AS CHECK_CLAUSE
-		FROM INFORMATION_SCHEMA.COLUMNS 
-			LEFT JOIN INFORMATION_SCHEMA.CHECK_CONSTRAINTS 
-				ON CHECK_CONSTRAINTS.CONSTRAINT_SCHEMA = COLUMNS.TABLE_SCHEMA
-				AND CHECK_CONSTRAINTS.TABLE_NAME = COLUMNS.TABLE_NAME
-		WHERE
-			COLUMNS.TABLE_SCHEMA = DATABASE()
-			AND COLUMNS.DATA_TYPE IN ("char", "varchar", "enum", "tinytext", "text", "mediumtext", "longtext")
-		ORDER BY  COLUMNS.TABLE_NAME ASC',
-			'options' => ['group' => 'TABLE_NAME']
-		]);
+			FROM INFORMATION_SCHEMA.COLUMNS 
+				LEFT JOIN INFORMATION_SCHEMA.CHECK_CONSTRAINTS 
+					ON CHECK_CONSTRAINTS.CONSTRAINT_SCHEMA = COLUMNS.TABLE_SCHEMA
+					AND CHECK_CONSTRAINTS.TABLE_NAME = COLUMNS.TABLE_NAME
+			WHERE
+				COLUMNS.TABLE_SCHEMA = DATABASE()
+				AND COLUMNS.DATA_TYPE IN ("char", "varchar", "enum", "tinytext", "text", "mediumtext", "longtext")
+			ORDER BY  COLUMNS.TABLE_NAME ASC',
+			group: 'TABLE_NAME'
+		);
 	}
 }
 ?>

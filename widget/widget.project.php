@@ -3,8 +3,8 @@
  * Widget   :: Inline Project Action Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2013-06-17
- * Modified :: 2026-08-24
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @param Argument list in many format
  *
@@ -24,14 +24,26 @@ use Softganz\DB;
 use Softganz\SetDataModel;
 
 function widget_project() {
-	$para = para(func_get_args(),'data-limit=5','data-show-style=ul','data-show-photo-width=100','data-show-photo-height=80');
-	$dateformat = \SG\getFirst($para->{'data-show-dateformat'},cfg('dateformat'));
+	$para = para(
+		func_get_args(),
+		'data-limit=5',
+		'data-show-style=ul',
+		'data-show-photo-width=100',
+		'data-show-photo-height=80'
+	);
+	$dateformat = \SG\getFirst(
+		$para->{'data-show-dateformat'},
+		cfg('dateformat')
+	);
 
-	$projectId = \SG\getFirst($para->{'data-projectId'}, $para->{'data-projectid'});
+	$projectId = \SG\getFirst(
+		$para->{'data-projectId'},
+		$para->{'data-projectid'}
+	);
 	$projectSet = \SG\getFirst($para->{'data-set'});
 
 	try {
-		$dbs = DB::select([
+		$dbs = \DB::select(
 			'SELECT
 			action.`trid`, action.`calid`, action.`tpid`
 			, p.`projectset`, t.`title`
@@ -57,58 +69,117 @@ function widget_project() {
 					AND (f.`tagname` IS NULL OR f.`tagname` LIKE "project,action")
 			GROUP BY `trid`
 			ORDER BY `trid` DESC',
-			'%WHERE%' => [
+			where: [
 				['tr.`formid` = "activity" AND tr.`part` IN ("owner","trainer")'],
-				['t.`status` IN ( :status )', ':status' => new SetDataModel([_PUBLISH, _LOCK])],
-				$projectId ? ['tr.`tpid` IN ( :projectId )', ':projectId' => new SetDataModel($projectId)] : null,
-				$projectSet ? ['t.`parent` IN ( :projectset )', ':projectset' => new SetDataModel($projectSet)] : null,
+				[
+					't.`status` IN ( :status )',
+					':status' => new SetDataModel([_PUBLISH, _LOCK])
+				],
+				$projectId
+					? [
+						'tr.`tpid` IN ( :projectId )',
+						':projectId' => new SetDataModel($projectId)
+					]
+					: null,
+				$projectSet
+					? [
+						't.`parent` IN ( :projectset )',
+						':projectset' => new SetDataModel($projectSet)
+					]
+					: null
 			],
-			'var' => [
-				'::LIMIT::' => 'LIMIT '.$para->{"data-limit"}
+			var: [
+				'::LIMIT::' => 'LIMIT ' . $para->{"data-limit"}
 			]
-		]);
+		);
 	} catch (\Exception $exception) {
 		return ['', $para];
 	}
 
-	if (empty($dbs->count)) return ['', $para];
+	if (empty($dbs->count)) {
+		return ['', $para];
+	}
 
 	$tagName = $para->{'data-show-style'};
 
 	$cardUi = new Ui([
 		'tagName' => $tagName,
-		'class' => 'ui-card topic-list'.($para->{'data-class'} ? ' '.$para->{'data-class'} : ''),
-		'children' => array_map(
-			function ($rs) {
-				list($photo) = explode(',', $rs->photos);
-				$linkUrl = url('project/'.$rs->tpid.'/info.action.view/'.$rs->trid);
-				$linkTitle = htmlspecialchars($rs->title);
+		'class' =>
+			'ui-card topic-list'
+			. ($para->{'data-class'} ? ' ' . $para->{'data-class'} : ''),
+		'children' => array_map(function ($rs) {
+			[$photo] = explode(',', $rs->photos);
+			$linkUrl = url('project/' . $rs->tpid . '/info.action.view/' . $rs->trid);
+			$linkTitle = htmlspecialchars($rs->title);
 
-				return [
-					'text' => ($photo ? '<a href="'.$linkUrl.'" title="'.$linkTitle.'"><img class="photo" src="'.cfg('paper.upload.photo.url').$photo.'" width="'.$para->{"data-show-photo-width"}.'" height="'.$para->{"data-show-photo-height"}.'" alt="'.$linkTitle.'" /></a>' : '')
-						. '<h3><a href="'.$linkUrl.'" title="'.$linkTitle.'">'.$rs->title.'</a></h3>'
-						. '<span class="summary">'
-						. ($rs->actionTitle ? '<span class="-subtitle">'.$rs->actionTitle.' : </span>' : '')
-						. '<span class="-output">'.trim(strip_tags(sg_text2html($rs->outputOutcome ? $rs->outputOutcome : $rs->actionDetail)))
-						. '</span>'
-						. '<span class="timestamp">@'.sg_date($rs->created,'d ดด ปป H:i').'</span>'._NL,
-					'options' => [
-						'class' => 'sg-action'
-							. ($para->{'data-item-class'} ? ' '.$para->{'data-item-class'} : ''),
-						'href' => $linkUrl,
-					]
-				];
-			}, $dbs->items
-		), // children
+			return [
+				'text' =>
+					($photo
+						? '<a href="'
+							. $linkUrl
+							. '" title="'
+							. $linkTitle
+							. '"><img class="photo" src="'
+							. cfg('paper.upload.photo.url')
+							. $photo
+							. '" width="'
+							. $para->{"data-show-photo-width"}
+							. '" height="'
+							. $para->{"data-show-photo-height"}
+							. '" alt="'
+							. $linkTitle
+							. '" /></a>'
+						: '')
+					. '<h3><a href="'
+					. $linkUrl
+					. '" title="'
+					. $linkTitle
+					. '">'
+					. $rs->title
+					. '</a></h3>'
+					. '<span class="summary">'
+					. ($rs->actionTitle
+						? '<span class="-subtitle">' . $rs->actionTitle . ' : </span>'
+						: '')
+					. '<span class="-output">'
+					. trim(
+						strip_tags(
+							sg_text2html(
+								$rs->outputOutcome ? $rs->outputOutcome : $rs->actionDetail
+							)
+						)
+					)
+					. '</span>'
+					. '<span class="timestamp">@'
+					. sg_date($rs->created, 'd ดด ปป H:i')
+					. '</span>'
+					. _NL,
+				'options' => [
+					'class' =>
+						'sg-action'
+						. ($para->{'data-item-class'}
+							? ' ' . $para->{'data-item-class'}
+							: ''),
+					'href' => $linkUrl
+				]
+			];
+		}, $dbs->items) // children
 	]);
 
-	$ret .= $cardUi->build()._NL;
+	$ret .= $cardUi->build() . _NL;
 
 	if ($para->{'show-readall'}) {
-		list($readalltext, $readallurl) = explode(':',$para->{'show-readall'});
-		$ret .= '<p class="readall"><a href="'.url($readallurl).'">'.$readalltext.'</a></p>';
+		[$readalltext, $readallurl] = explode(':', $para->{'show-readall'});
+		$ret .=
+			'<p class="readall"><a href="'
+			. url($readallurl)
+			. '">'
+			. $readalltext
+			. '</a></p>';
 	}
-	if ($para->{'data-footer'}) $ret .= $para->{'data-footer'}._NL;
+	if ($para->{'data-footer'}) {
+		$ret .= $para->{'data-footer'} . _NL;
+	}
 	return [$ret, $para];
 }
 ?>

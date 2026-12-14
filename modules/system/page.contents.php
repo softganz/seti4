@@ -3,18 +3,16 @@
  * Contents :: List Of Content
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2008-07-19
- * Modify   :: 2026-08-25
- * Version  :: 3
+ * Modified :: 2026-12-14
+ * Version  :: 4
  *
  * @param String $contentTypes
- * @return Widget
  *
  * @uses contents/{type}
  */
 
 use Paper\Model\PaperModel;
 use Paper\Widget\PaperListWidget;
-use Softganz\DB;
 
 class Contents extends Page {
 	public $contentTypes;
@@ -91,10 +89,10 @@ class Contents extends Page {
 		event_tricker('paper.listing.complete', $self, $topics, $para);
 
 		if ($this->singleType) {
-			$title = DB::select([
+			$title = \DB::select(
 				'SELECT `name` FROM %topic_types% WHERE `type` = :type LIMIT 1',
-				'var' => [':type' => $this->contentTypes]
-			])->name;
+				var: [':type' => $this->contentTypes]
+			)->valueOf('name');
 		} else {
 			$title = 'Contents';
 		}

@@ -3,14 +3,12 @@
  * Calendar :: Calendar Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-01-15
- * Modified :: 2026-10-19
- * Version  :: 7
+ * Modified :: 2026-12-14
+ * Version  :: 8
  *
  * @uses new CalendarModel([])
  * @uses CalendarModel::function($conditions, $options)
  */
-
-use Softganz\DB;
 
 class CalendarModel {
 	function __construct($args = []) {}
@@ -20,7 +18,7 @@ class CalendarModel {
 		$options = sg_json_decode($options, $defaults);
 		$debug = $options->debug;
 
-		$result = DB::select([
+		$result = \DB::select(
 			'SELECT
 			`calendar`.`id` `calId`
 			, `calendar`.`id` `calid`
@@ -33,8 +31,8 @@ class CalendarModel {
 				LEFT JOIN %topic% `topic` ON `calendar`.`tpid` = `topic`.`tpid`
 				LEFT JOIN %users% AS `user` ON `calendar`.`owner` = `user`.`uid`
 			WHERE `calendar`.`id` = :calendarId LIMIT 1',
-			'var' => [':calendarId' => $calendarId]
-		]);
+			var: [':calendarId' => $calendarId]
+		);
 
 		if (empty($result->calId)) {
 			return;
@@ -61,7 +59,7 @@ class CalendarModel {
 
 	public static function getEvents($args = []) {
 		$args = (object) $args;
-		$is_category = DB::tableExists('%calendar_category%');
+		$is_category = \DB::tableExists('%calendar_category%');
 		$joins = $fields = [];
 
 		if (!empty($args->get) && $args->get === '*') {
