@@ -3,8 +3,8 @@
  * Counter  :: Counter Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-11-26
- * Modified :: 2026-12-10
- * Version  :: 23
+ * Modified :: 2026-12-15
+ * Version  :: 24
  *
  * @uses new CounterModel()
  * @uses CounterModel::function($conditions, $options)
@@ -159,7 +159,11 @@ class CounterModel {
 		return $counter;
 	}
 
-	private static function getBrowserName(string $userAgent) {
+	private static function getBrowserName(?string $userAgent = null): ?string {
+		if (empty($userAgent)) {
+			return null;
+		}
+
 		$browser = 'Unknown';
 		$platform = 'Unknown';
 		$version = '';
