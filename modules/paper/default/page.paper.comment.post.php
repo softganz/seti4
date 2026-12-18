@@ -3,28 +3,26 @@
  * Paper    :: save post comment
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-06-05
- * Modified :: 2026-12-14
- * Version  :: 6
+ * Modified :: 2026-12-18
+ * Version  :: 7
  *
  * @param object $self
- * @param int $tpid
- * @param array $_POST
+ * @param object $topicInfo
  * @return string
  */
 
 function paper_comment_post($self, $topicInfo = null) {
-	if (!$topicInfo) {
-		return message('error', 'TOPIC NOT FOUND.');
+	$tpid = $topicInfo->tpid ?? null;
+	if (empty($tpid)) {
+		return apiError(_HTTP_ERROR_NOT_FOUND, 'TOPIC NOT FOUND.');
 	}
 
 	$ret = '';
-	$tpid = $topicInfo->tpid;
 
 	// if set to true , simulate sql (not insert ) and show sql command
 	$simulate = debug('simulate');
 
 	$comment = (object) post('comment', _TRIM + _STRIPTAG);
-	// debugMsg($comment, '$comment');
 
 	$field_missing = [];
 	if ($topicInfo->info->property->allow_comment) {
@@ -166,11 +164,8 @@ function paper_comment_post($self, $topicInfo = null) {
 				'postId'
 			) + 1;
 	} else {
-		\DB::query($stmt, var: $comment);
+		$post_id = \DB::query($stmt, var: $comment)->insertId();
 
-		//debugMsg(R('query'));
-
-		$post_id = mydb()->insert_id;
 		LogModel::save([
 			'module' => 'paper',
 			'keyword' => 'Paper comment post',
@@ -201,7 +196,6 @@ function paper_comment_post($self, $topicInfo = null) {
 				':now' => date('Y-m-d H:i:s')
 			]
 		);
-		//debugMsg(R('query'));
 	}
 
 	if (isset($photo_upload) && is_object($upload)) {
