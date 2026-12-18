@@ -2,8 +2,8 @@
  * sgui     :: Javascript Library For SoftGanz
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-12-24
- * Modified :: 2026-12-05
- * Version  :: 87
+ * Modified :: 2026-12-17
+ * Version  :: 88
  */
 'use strict';
 
@@ -1636,7 +1636,13 @@ $(document).on('submit', 'form[data-confirm]', function (ele) {
 			// 	console.log($inlineField.data('onblur') ? $inlineField.data('onblur') : 'submit')
 			// 	return $inlineField.data('onblur') ? $inlineField.data('onblur') : 'submit'; // submit,nothing
 			// },
-			onedit: function (settings, self, event) {},
+			// Block re-opening while a save of this field is still in flight
+			onedit: function (settings, self, event) {
+				if ($inlineField.hasClass('-saving')) {
+					notify('กำลังบันทึกข้อมูลก่อนหน้า กรุณารอสักครู่', 2000);
+					return false;
+				}
+			},
 			// called on error
 			onerror: function (settings, original, xhr) {},
 			// called before reset
@@ -1924,6 +1930,7 @@ $(document).on('submit', 'form[data-confirm]', function (ele) {
 			if (disableInputOnSave)
 				$inlineWidget.find('.inlineedit-field').addClass('-disabled');
 
+			$inlineField.addClass('-saving');
 			$.post(
 				postUrl,
 				para,
@@ -1947,6 +1954,7 @@ $(document).on('submit', 'form[data-confirm]', function (ele) {
 				settings.result,
 			)
 				.fail(function (response) {
+					$inlineField.removeClass('-saving');
 					if (response.responseJSON?.debug)
 						console.log('SG INLINE EDIT ERROR', response);
 					showError(response, debug ? 300000 : 5000);
@@ -1955,14 +1963,25 @@ $(document).on('submit', 'form[data-confirm]', function (ele) {
 					}
 				})
 				.done(function (data) {
-					if (data?.debug) console.log('RETURN DATA', data);
+					$inlineField.removeClass('-saving');
+					if (debug && data?.debug) console.log('RETURN DATA', data);
 
 					let replaceTrMsg = '';
-					if (para.tr != data.tr) {
+					const currentTr = para.tranId || para.tr;
+					const savedTr = data.tranId || data.tr;
+					if (currentTr != savedTr) {
 						if (data.tr == 0) data.tr = '';
-						$('[data-group="' + para.group + '"]').data('tr', data.tr);
+						const newTr = savedTr == 0 ? '' : savedTr;
+						// Prefer data-table, fall back to data-group
+						const recordSelector = para.table
+							? '[data-table="' + para.table + '"]'
+							: '[data-group="' + para.group + '"]';
+						$(recordSelector).data('tr', newTr).data('tranId', newTr);
 						replaceTrMsg =
-							'Replace tr of group ' + para.group + ' with ' + data.tr;
+							'Replace tr of ' +
+							(para.table ? 'table ' + para.table : 'group ' + para.group) +
+							' with ' +
+							newTr;
 					}
 
 					let message = '';
@@ -2041,7 +2060,9 @@ $(document).on('submit', 'form[data-confirm]', function (ele) {
 		// case Blur => click outside
 		self.saveEditable = () => {
 			if (debug) console.log('ENTER EDITABLE MODE');
+			// Drop handlers bound by earlier calls so only the latest settings are used
 			$this
+				.off('.editable')
 				.editable(function (value, settings) {
 					if (debug)
 						console.log(
