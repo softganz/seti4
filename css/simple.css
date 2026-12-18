@@ -1832,6 +1832,9 @@ $SCREENS
 		line-height: 1;
 		text-align: center;
 		color: #d0d0d0;
+		-webkit-transition: none;
+		transition: none;
+		box-shadow: none;
 
 		&:focus-visible {
 			outline: 2px solid green;
