@@ -3,8 +3,8 @@
  * Widget   :: Inline content Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2011-11-04
- * Modified :: 2026-11-19
- * Version  :: 6
+ * Modified :: 2026-12-18
+ * Version  :: 7
  *
  * @param Array $args
  * @param Argument list in many format
@@ -181,6 +181,7 @@ function widget_content() {
 	if ($para->{'data-model'}) {
 		import('model:paper.php');
 		$model = $para->{'data-model'};
+
 		$conditions = [
 			'tags' => SG\getFirst($para->{'data-tags'}, $para->{'data-tag'}),
 			'type' => SG\getFirst($para->{'data-type'}, '*'),
@@ -287,6 +288,7 @@ function widget_content() {
 	$count = SG\getFirst($para->{'show-count'}, $topics->count);
 	$no = 0;
 	$debug = SG\getFirst($para->{'option-debug'} == 'eval', debug('eval'));
+
 	if (
 		preg_match('/photo/', $para->{'data-field'} ?? '') &&
 		empty($para->{'show-photo'})
@@ -331,7 +333,7 @@ function widget_content() {
 				$is_new_topic = true;
 			}
 		}
-		// $ret .= print_o($topic, '$topic');
+
 		if ($para->{'show-photo'}) {
 			if (!empty($topic->photo)) {
 				switch ($para->{'show-photo'}) {

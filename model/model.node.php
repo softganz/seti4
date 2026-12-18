@@ -3,8 +3,8 @@
  * Model    :: Node Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-09-30
- * Modified :: 2026-12-15
- * Version  :: 37
+ * Modified :: 2026-12-18
+ * Version  :: 38
  *
  * @uses new NodeModel([])
  * @uses NodeModel::function($conditions, $options)
@@ -341,7 +341,7 @@ class NodeModel {
 				WHERE `tpid` IN ( :nodeList ) AND (`cid` = 0 OR `cid` IS NULL) AND `type` = "photo" AND `tagName` IS NULL
 				GROUP BY `tpid`
 				ORDER BY `tpid` ASC',
-				var: [':nodeList' => 'SET:' . implode(',', $nodeList)]
+				var: [':nodeList' => new SetDataModel($nodeList)]
 			)->items;
 
 			$result->debug['PHOTOS'] = R('query');
