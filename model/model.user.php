@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-12-14
- * Version  :: 35
+ * Modified :: 2026-12-18
+ * Version  :: 36
  *
  * @param int $userId
  *
@@ -12,12 +12,10 @@
  * @uses UserModel::function($conditions, $options)
  */
 
-use Softganz\DB;
-
 class UserModel {
-	public $userId;
-	public $fullName;
-	public $roles;
+	public ?int $userId = null;
+	public ?string $fullName = null;
+	public ?array $roles = [];
 
 	function __construct($userId = null) {
 		$this->userId = empty($userId) ? i()->uid : $userId;
@@ -50,7 +48,7 @@ class UserModel {
 		return $result;
 	}
 
-	public static function create($user, $options = '{}') {
+	public static function create(mixed $user, mixed $options = '{}') {
 		$defaults = '{debug: false}';
 		$options = \SG\json_decode($options, $defaults);
 		$debug = $options->debug;
@@ -218,7 +216,7 @@ class UserModel {
 	}
 
 	//TODO: Change value in table cache/session
-	public static function changeUserName($oldUsername, $newUsername) {
+	public static function changeUserName(string $oldUsername, string $newUsername) {
 		if (empty($oldUsername) || empty($newUsername)) return false;
 		if ($oldUsername === $newUsername) return false;
 		if (file_exists('file/'.$newUsername)) return false;
@@ -253,7 +251,7 @@ class UserModel {
 		);
 	}
 
-	public static function updatePassword($userId, $password) {
+	public static function updatePassword(int $userId, string $password) {
 		$newPassword = sg_encrypt($password,cfg('encrypt_key'));
 		\DB::query(
 			'UPDATE %users%
@@ -279,7 +277,7 @@ class UserModel {
 	}
 
 	// delete user information
-	public static function delete($uid) {
+	public static function delete(int $uid) {
 		$rs = \UserModel::get($uid);
 		$result = (object) [
 			'code' => null,
@@ -363,7 +361,7 @@ class UserModel {
 	 * @param int $cookielength
 	 * @return object|boolean
 	 */
-	public static function signInProcess($username = null, $password = null, $cookielength = null): object|bool {
+	public static function signInProcess(?string $username = null, ?string $password = null, ?int $cookielength = null): object|bool {
 		$debug = false; //$username=='softganz';
 		$debug_str = '';
 
@@ -504,7 +502,7 @@ class UserModel {
 
 		do {
 			$username = $user->prefix.\SG\uniqid(20);
-		} while (\UserModel::get(['username' => $username]));
+		} while (\UserModel::get(username: $username));
 
 		$createUserResult = UserModel::create([
 			'username' => $username,
@@ -539,7 +537,7 @@ class UserModel {
 		return $result;
 	}
 
-	public static function externalSignIn($args) {
+	public static function externalSignIn(?array $args = []) {
 		$result = (object) [];
 		$sessionId = $args['token'];
 		$cookielength = 10*365*24*60;
@@ -619,14 +617,17 @@ class UserModel {
 			$authHeader = isset($headers['Authorization']) ? $headers['Authorization'] : '';
 		}
 
-		$username = Request::post('username');
-		$password = Request::post('password');
+		$username = \Request::post('username');
+		$password = \Request::post('password');
+		$credential = \Request::all('credential');
+		$signMethod = \Request::all('signMethod');
+		$token = \Request::all('token');
 
 		// User sign in from any page using POST method only
 		if ($username && is_string($username) && $password) {
 			cache::clear_expire();
-			$remember = Request::post('remember');
-			$cookielength = SG\getFirstInt(Request::post('cookielength'));
+			$remember = \Request::post('remember');
+			$cookielength = SG\getFirstInt(\Request::post('cookielength'));
 			// echo '$username = '.$username.' $password = '.$password;
 			// print_r($_POST);
 			// if ($username=='softganz') die($username);
@@ -667,7 +668,7 @@ class UserModel {
 			$user->signInResult = tr('Sign in complete');
 
 			return $user;
-		} else if (($credential = post('credential')) && post('signMethod') === 'google') {
+		} else if ($credential && $signMethod === 'google') {
 			// Google Sign In
 			$jwt = Jwt::isValid($credential);
 
@@ -706,7 +707,7 @@ class UserModel {
 			list($authType, $authToken) = explode(' ', $authHeader);
 			$user = Cache::get('user:'.$authToken)->data;
 			return $user;
-		} else if ($token = post('token')) {
+		} else if ($token) {
 			$user = Cache::get('user:'.$token)->data;
 			return $user;
 		} else if (isset($_COOKIE[cfg('cookie.id')]) && isset($_COOKIE[cfg('cookie.u')])) {
@@ -775,7 +776,7 @@ class UserModel {
 		return $result;
 	}
 
-	public static function getNextUsername($prefixUsername, $sep = '-', $length = 4) {
+	public static function getNextUsername(string $prefixUsername, string $sep = '-', int $length = 4) {
 		if (empty($prefixUsername)) return null;
 
 		$prefixUsername = strtolower($prefixUsername);
@@ -803,14 +804,14 @@ class UserModel {
 		return $photo;
 	}
 
-	public static function deleteAccount($userId) {
+	public static function deleteAccount(int $userId) {
 		\DB::query(
 			'UPDATE %users% SET `status` = "disable", `admin_remark` = CONCAT(IFNULL(`admin_remark`, ""), "@'.date('Y-m-d H:i:s').' ลบบัญชีโดยเจ้าของ") WHERE `uid` = :userId LIMIT 1',
 			var: [':userId' => $userId]
 		);
 	}
 
-	public static function getMemberOfGroup($userId) {
+	public static function getMemberOfGroup(int $userId) {
 		try {
 			return \DB::select(
 				'SELECT `officer`.`orgId`, `officer`.`membership`, `org`.`name` `orgName` 
@@ -826,7 +827,7 @@ class UserModel {
 		}
 	}
 
-	public static function countGroupByUserId($userId) {
+	public static function countGroupByUserId(int $userId) {
 		if (!\DB::tableExists('org_officer')) return 0;
 
 		try {
@@ -869,7 +870,7 @@ class UserModel {
 		// debugMsg($this, '$this');
 	}
 
-	private static function setUserCookie($sessionId, $username, $rememberTime) {
+	private static function setUserCookie(string $sessionId, string $username, int $rememberTime) {
 		// Set session id
 		setcookie(
 			cfg('cookie.id'),
