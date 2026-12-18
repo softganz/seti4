@@ -491,13 +491,21 @@ div.photo-tall {
 div.photo-multiple {
 	margin: 20px auto;
 	text-align: center;
-}
-div.photo-multiple img.photo-wide {
-	width: 230px;
-	height: 160px;
-}
-div.photo-multiple img.photo-tall {
-	height: 160px;
+	img.photo-wide {
+		width: 230px;
+		height: 160px;
+	}
+	img.photo-tall {
+		height: 160px;
+	}
+	> ul {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		p {
+			display: none;
+		}
+	}
 }
 
 .page.-footer {
