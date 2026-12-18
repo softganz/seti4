@@ -1,17 +1,15 @@
 <?php
 /**
- * View Paper Comment Form
- * Created :: 2019-06-05
- * Modify  :: 2025-06-23
- * Version :: 3
+ * Paper    :: View Paper Comment Form
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2019-06-05
+ * Modified :: 2026-12-18
+ * Version  :: 4
  *
- * @param Object $topicInfo
- * @return String
+ * @param object $topicInfo
  */
 
-use Paper\Model\PaperModel;
-
-function view_paper_comment_form($topicInfo) {
+function view_paper_comment_form(object $topicInfo) {
 	$tpid = $topicInfo->tpid;
 
 	if (cfg('web.readonly')) {
@@ -20,10 +18,16 @@ function view_paper_comment_form($topicInfo) {
 
 	load_lib('class.editor.php', 'lib');
 
+	$para = (object) [];
+	$terms_of_service = '';
+	$isPreview = \Request::all('preview');
+	$ret = '';
+
 	// clear comment post value on comment post was save complete
-	$comment = $para->comment_post_complete
-		? (object) null
-		: (object) post('comment', _TRIM + _STRIPTAG);
+	$comment =
+		$para->comment_post_complete ?? false
+			? (object) null
+			: (object) \Request::all('comment');
 
 	if (
 		$terms_of_service &&
@@ -33,10 +37,10 @@ function view_paper_comment_form($topicInfo) {
 	}
 
 	$ret .= '<a name="form"></a>' . _NL;
-	if ($_POST['preview']) {
+	if ($isPreview) {
 		$ret .= '<div id="comment-preview" class="preview">' . _NL;
 		$ret .= '<h3>Post preview</h3>';
-		$ret .= R::view('paper.comment.render', (object) $_POST['comment']);
+		$ret .= \R::view('paper.comment.render', (object) $_POST['comment']);
 		$ret .= '</div><!--comment-preview-->' . _NL;
 	}
 
@@ -48,11 +52,12 @@ function view_paper_comment_form($topicInfo) {
 		$ret .= $para->_comment_post;
 	}
 
-	if ($_GET['quote']) {
-		$quote = NodeModel::getCommentById($_GET['quote']);
+	$quote = \Request::all('quote');
+	if ($quote) {
+		$quote = \NodeModel::getCommentById($quote);
 		$comment->comment =
 			'[quote author='
-			. \SG\getFirst($quote->name, $quote->owner)
+			. \SG\getFirst($quote->name ?? null, $quote->owner ?? null)
 			. ' link=paper/'
 			. $quote->tpid
 			. '#comment-10831 date='
@@ -71,9 +76,9 @@ function view_paper_comment_form($topicInfo) {
 
 	$ret .= '<!--Comment form -->' . _NL . _NL;
 
-	$form = new Form([
+	$form = new \Form([
 		'variable' => 'comment',
-		'action' => url('paper/' . $tpid . '/comment.post'),
+		'action' => \Url::link('paper/' . $tpid . '/comment.post'),
 		'id' => 'edit-comment',
 		'class' => 'sg-form -upload',
 		'enctype' => 'multipart/form-data',
@@ -82,9 +87,10 @@ function view_paper_comment_form($topicInfo) {
 		'checkValid' => true,
 		'title' => '<h3>{tr:Post new comment}</h3>',
 		'children' => [
-			'pid' => $para->comment
-				? ['type' => 'hidden', 'value' => $para->comment]
-				: null,
+			'pid' =>
+				$para->comment ?? false
+					? ['type' => 'hidden', 'value' => $para->comment]
+					: null,
 
 			'daykey' => !i()->ok
 				? [
@@ -98,7 +104,7 @@ function view_paper_comment_form($topicInfo) {
 							'<span class="daykey-0" style="display:none;">'
 							. rand(1, 9)
 							. '</span>';
-						$dkeys = Poison::getDayKey(5, true);
+						$dkeys = \Poison::getDayKey(5, true);
 						for ($i = 0; $i < strlen($dkeys); $i++) {
 							$daykey_text .=
 								'<span class="daykey-'
@@ -122,9 +128,9 @@ function view_paper_comment_form($topicInfo) {
 				'require' => true,
 				'readonly' => i()->ok && !cfg('member.name_alias'),
 				'value' => \SG\getFirst(
-					$comment->name,
-					i()->name,
-					$_COOKIE['sg']['name']
+					$comment->name ?? null,
+					i()->name ?? null,
+					$_COOKIE['sg']['name'] ?? null
 				)
 			],
 
@@ -134,7 +140,10 @@ function view_paper_comment_form($topicInfo) {
 					'label' => tr('E-mail'),
 					'class' => '-fill',
 					'require' => cfg('comment.require.mail'),
-					'value' => \SG\getFirst($comment->mail, $_COOKIE['sg']['mail']),
+					'value' => \SG\getFirst(
+						$comment->mail ?? null,
+						$_COOKIE['sg']['mail'] ?? null
+					),
 					'description' =>
 						'The content of this field is kept private and will not be shown publicly. This mail use for contact via email when someone want to contact you.'
 				]
@@ -146,8 +155,8 @@ function view_paper_comment_form($topicInfo) {
 					'class' => '-fill',
 					'require' => cfg('comment.require.homepage'),
 					'value' => \SG\getFirst(
-						$comment->homepage,
-						$_COOKIE['sg']['homepage']
+						$comment->homepage ?? null,
+						$_COOKIE['sg']['homepage'] ?? null
 					)
 				]
 				: null,
@@ -157,8 +166,8 @@ function view_paper_comment_form($topicInfo) {
 				'class' => '-fill',
 				'rows' => 6,
 				'require' => true,
-				'value' => $comment->comment,
-				'pretext' => editor::softganz_editor('edit-comment-comment'),
+				'value' => $comment->comment ?? null,
+				'pretext' => \Editor::softganz_editor('edit-comment-comment'),
 				'description' =>
 					'คำแนะนำ เว็บไซท์นี้สามารถเขียนข้อความในรูปแบบ <a href="http://daringfireball.net/projects/markdown/syntax" target="_blank" title="ดูรายละเอียดรูปแบบการเขียนแบบมาร์คดาวน์ - Markdown">มาร์คดาวน์ - Markdown Syntax</a>: <ul><li>วิธีการขึ้นบรรทัดใหม่โดยไม่เว้นช่องว่างระหว่างบรรทัด ให้เคาะเว้นวรรค (Space bar) ที่ท้ายบรรทัดจำนวนหนึ่งครั้ง</li>	<li>วิธีการขึ้นย่อหน้าใหม่ซึ่งจะมีการเว้นช่องว่างห่างจากบรรทัดด้านบนเล็กน้อย ให้เคาะ Enter จำนวน 2 ครั้ง</li></ul>'
 			],

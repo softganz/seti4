@@ -3,8 +3,8 @@
  * Paper    :: Render Paper Content
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-24
- * Modified :: 2026-12-01
- * Version  :: 7
+ * Modified :: 2026-12-18
+ * Version  :: 8
  *
  * @param object $topicInfo
  * @param object $options
@@ -27,7 +27,6 @@ function view_paper_content_prepare($topicInfo, $options = '{}') {
 		'timestamp' => null,
 		'video' => null,
 		'message' => null,
-		'video' => null,
 		'redirect' => null,
 		'photo' => null,
 		'detail' => null,
@@ -227,6 +226,7 @@ function view_paper_content_prepare($topicInfo, $options = '{}') {
 					$topicInfo->property->show_photo
 				);
 			}
+			$firstPhoto = array_first((array) $topicInfo->photos);
 
 			$no = 1;
 			$body->photo .= _NL . '<!-- show photo -->' . _NL;
@@ -235,9 +235,7 @@ function view_paper_content_prepare($topicInfo, $options = '{}') {
 				. ($is_single_photo ? 'single' : 'multiple')
 				. ($is_single_photo
 					? ' photo-'
-						. ($topicInfo->photos[0]->width > $topicInfo->photos[0]->height
-							? 'wide'
-							: 'tall')
+						. ($firstPhoto->width > $firstPhoto->height ? 'wide' : 'tall')
 					: '')
 				. '">'
 				. _NL;
@@ -248,7 +246,7 @@ function view_paper_content_prepare($topicInfo, $options = '{}') {
 
 			foreach ($topicInfo->photos as $photo) {
 				$photo_alt =
-					$photo->pic_photo_file
+					htmlspecialchars($photo->title ?? '')
 					. ' , '
 					. $photo->width
 					. 'x'
@@ -284,13 +282,13 @@ function view_paper_content_prepare($topicInfo, $options = '{}') {
 				}
 				$body->photo .= ' />';
 				$body->photo .= '</a>' . _NL;
-				if ($photo->pic_name || $photo->pic_desc) {
+				if ($photo->title || $photo->description) {
 					$body->photo .= '<p>';
-					if ($photo->pic_name) {
-						$body->photo .= $photo->pic_name;
+					if ($photo->title) {
+						$body->photo .= $photo->title;
 					}
-					if ($photo->pic_description) {
-						$body->photo .= ($photo->pic_name ? ' : ' : '') . $photo->pic_desc;
+					if ($photo->description) {
+						$body->photo .= ($photo->title ? ' : ' : '') . $photo->description;
 					}
 					$body->photo .= '</p>';
 				}
@@ -527,8 +525,8 @@ function view_paper_content_prepare($topicInfo, $options = '{}') {
 		}
 		$body->comment .= '</div>';
 	}
+	// debugMsg($topicInfo, '$topicInfo');
 
-	//debugMsg($topicInfo,'$topicInfo');
 	return $body;
 }
 ?>
