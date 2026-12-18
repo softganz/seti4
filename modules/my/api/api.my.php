@@ -3,8 +3,8 @@
  * My       :: My Information API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-07-11
- * Modified :: 2026-11-17
- * Version  :: 9
+ * Modified :: 2026-11-18
+ * Version  :: 10
  *
  * @param string $action
  *
@@ -52,9 +52,7 @@ class MyApi extends PageApi {
 			return error(_HTTP_ERROR_BAD_REQUEST, 'กรุณาระบุรหัสผ่านปัจจุบัน');
 		}
 
-		if (
-			!($post->current === sg_decrypt($userInfo->password, cfg('encrypt_key')))
-		) {
+		if (!\UserModel::verifyPassword($post->current, $userInfo->password)) {
 			return error(_HTTP_ERROR_NOT_ACCEPTABLE, 'รหัสผ่านปัจจุบันไม่ถูกต้อง');
 		}
 
@@ -74,7 +72,11 @@ class MyApi extends PageApi {
 			);
 		}
 
-		UserModel::updatePassword(i()->uid, $post->password);
+		try {
+			UserModel::updatePassword(i()->uid, $post->password);
+		} catch (\RuntimeException $exception) {
+			return error(_HTTP_ERROR_SERVER_ERROR, $exception->getMessage());
+		}
 
 		return apiSuccess('New password was change : บันทึกรหัสผ่านใหม่เรียบร้อย');
 	}

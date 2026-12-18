@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-18
- * Version  :: 36
+ * Version  :: 37
  *
  * @param int $userId
  *
@@ -46,6 +46,36 @@ class UserModel {
 		$result->roles = empty($result->roles) ? ['member'] : explode(',', 'member,' . $result->roles);
 
 		return $result;
+	}
+
+	/**
+	 * Check stored password is a one-way hash from password_hash()
+	 */
+	public static function isPasswordHash(?string $stored): bool {
+		return (bool) $stored && (str_starts_with($stored, '$2y$') || str_starts_with($stored, '$argon2id$'));
+	}
+
+	/**
+	 * Get password algorithm from config, throw when not supported by server
+	 *
+	 * @return string|int PASSWORD_BCRYPT or PASSWORD_ARGON2ID
+	 */
+	public static function passwordAlgorithm(): string|int {
+		$name = strtolower((string) (cfg('system')->passwordEncrypt ?? 'Argon2id'));
+		if ($name === 'bcrypt') return PASSWORD_BCRYPT;
+		if ($name === 'argon2id' && in_array('argon2id', password_algos(), true)) return PASSWORD_ARGON2ID;
+		throw new \RuntimeException('Password algorithm '.$name.' is not supported on this server.');
+	}
+
+	public static function hashPassword(string $password): string {
+		return password_hash($password, self::passwordAlgorithm());
+	}
+
+	public static function verifyPassword(string $password, ?string $stored): bool {
+		if (empty($stored)) return false;
+		if (self::isPasswordHash($stored)) return password_verify($password, $stored);
+		// Legacy value from sg_encrypt(), accepted until rehashed on sign in
+		return $password === sg_decrypt($stored, cfg('encrypt_key'));
 	}
 
 	public static function create(mixed $user, mixed $options = '{}') {
@@ -102,7 +132,16 @@ class UserModel {
 			$result->process[] = 'create user and ready to used';
 		}
 
-		$user->encryptPassword = $user->password ? sg_encrypt($user->password,cfg('encrypt_key')) : null;
+		try {
+			$user->encryptPassword = $user->password ? self::hashPassword($user->password) : null;
+		} catch (\RuntimeException $exception) {
+			return (object) [
+				'uid' => null,
+				'complete' => false,
+				'error' => true,
+				'text' => $exception->getMessage()
+			];
+		}
 		$user->datein = 'func.NOW()';
 		if (empty($user->about)) $user->about = '';
 		if (empty($user->phone)) $user->phone = '';
@@ -252,7 +291,7 @@ class UserModel {
 	}
 
 	public static function updatePassword(int $userId, string $password) {
-		$newPassword = sg_encrypt($password,cfg('encrypt_key'));
+		$newPassword = self::hashPassword($password);
 		\DB::query(
 			'UPDATE %users%
 			SET `password` = :newPassword
@@ -391,10 +430,8 @@ class UserModel {
 			return apiError(_HTTP_ERROR_FORBIDDEN, 'User not exists or disabled.');
 		}
 
-		$de_password = sg_decrypt($rs->password,cfg('encrypt_key'));
-
 		// sign in password error -> log
-		if ( $password != $de_password ) {
+		if (!self::verifyPassword($password, $rs->password)) {
 			$ip = GetEnv('REMOTE_ADDR');
 			\DB::query(
 				'UPDATE %users% SET tries = tries+1, remote_ip = :ip , date_tries = NOW() WHERE username = :username LIMIT 1',
@@ -409,6 +446,21 @@ class UserModel {
 				'message' => $username.' incorrect password'
 			]);
 			return false;
+		}
+
+		// Migrate legacy password or hash of a previous algorithm
+		try {
+			if (!self::isPasswordHash($rs->password) || password_needs_rehash($rs->password, self::passwordAlgorithm())) {
+				\DB::query(
+					'UPDATE %users% SET `password` = :password WHERE `uid` = :uid LIMIT 1',
+					var: [
+						':password' => self::hashPassword($password),
+						':uid' => $rs->uid,
+					]
+				);
+			}
+		} catch (\RuntimeException $exception) {
+			// Configured algorithm is unavailable, keep current value so sign in still works
 		}
 
 		// Sign in ok :: Set session id to cookie

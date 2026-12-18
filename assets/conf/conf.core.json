@@ -1,8 +1,8 @@
 {
 	"dev": {
 		"created": "2024-05-15",
-		"lastModify": "2026-11-03",
-		"version": 16
+		"lastModify": "2026-12-18",
+		"version": 17
 	},
 	"autoLoader": {
 		"items": {
@@ -24,6 +24,7 @@
 		}
 	},
 	"system": {
+		"passwordEncrypt": "Argon2id", // bcrypt, Argon2id
 		"logResizePhoto": false,
 		"maximumScale": 2.5,
 		"initialScale": 1.0,
