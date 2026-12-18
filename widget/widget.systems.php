@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-11
- * Version  :: 142
+ * Modified :: 2026-12-18
+ * Version  :: 143
  *
  * @uses new Widget([key => value,...])
  */
@@ -984,14 +984,18 @@ class ListTile extends Widget {
 
 	function __construct(
 		$args = [],
+		?string $id = null,
+		?string $class = null,
 		?string $title = null,
-		?string $subTitle = null,
+		mixed $subTitle = null,
 		mixed $leading = null,
 		mixed $trailing = null
 	) {
 		parent::__construct(
 			array_replace(
 				[
+					'id' => $id,
+					'class' => $class,
 					'title' => $title,
 					'subTitle' => $subTitle,
 					'leading' => $leading,
