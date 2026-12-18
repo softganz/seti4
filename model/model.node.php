@@ -3,8 +3,8 @@
  * Model    :: Node Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-09-30
- * Modified :: 2026-12-14
- * Version  :: 36
+ * Modified :: 2026-12-15
+ * Version  :: 37
  *
  * @uses new NodeModel([])
  * @uses NodeModel::function($conditions, $options)
@@ -347,9 +347,13 @@ class NodeModel {
 			$result->debug['PHOTOS'] = R('query');
 
 			foreach ($photoList as $photo) {
+				if (empty($photo->nodeId)) {
+					continue;
+				}
+
 				$result->items[$photo->nodeId]->photo = FileModel::photoProperty(
-					$photo->file,
-					$photo->folder
+					file: $photo->file,
+					folder: $photo->folder
 				);
 			}
 		}
