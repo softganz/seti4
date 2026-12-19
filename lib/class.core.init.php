@@ -443,8 +443,11 @@ try {
 } catch (Exception $exception) {
 }
 
-// Check request rate limit and die if over limit
-rateLimit(cfg('system')->rateLimit->limit, cfg('system')->rateLimit->seconds); // 60 requests per 60 seconds
+// Check request rate limit and die if over limit 60 requests per 60 seconds
+rateLimit(
+	cfg('system')->rateAccessLimit->maxAccessTimes,
+	cfg('system')->rateAccessLimit->waitSeconds
+);
 
 // Set JS Min file, ?jsMin=no/yes/clear
 
