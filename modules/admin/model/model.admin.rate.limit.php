@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-19
  * Modified :: 2026-12-19
- * Version  :: 1
+ * Version  :: 2
  *
  * @uses import('model:admin.rate.limit.php')
  * @uses new AdminRateLimitModel([])
@@ -44,7 +44,7 @@ class AdminRateLimitModel {
 	 */
 	public static function deleteSignin(string $ip, int $userId): bool {
 		try {
-			\DB::query(0
+			\DB::query(
 				'DELETE FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :userId LIMIT 1',
 				var: [':ip' => $ip, ':userId' => $userId]
 			);
