@@ -3,8 +3,8 @@
  * Core     :: Init Web
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-12-05
- * Version  :: 47
+ * Modified :: 2026-12-19
+ * Version  :: 48
  */
 
 global $R;
@@ -435,6 +435,9 @@ SgCore::setLang();
 // // ลองตั้งค่าให้ session หมดอายุเร็วขึ้น เช่น 10 วินาที เพื่อทดสอบลบข้อมูลเก่า
 // ini_set('session.gc_maxlifetime', '10');
 
+// Access rate limit for anonymous requests, before session and login work
+rateLimit();
+
 // Start session handler register using database
 // Session use database
 try {
@@ -442,12 +445,6 @@ try {
 	session_start();
 } catch (Exception $exception) {
 }
-
-// Check request rate limit and die if over limit 60 requests per 60 seconds
-rateLimit(
-	cfg('system')->rateAccessLimit->maxAccessTimes,
-	cfg('system')->rateAccessLimit->waitSeconds
-);
 
 // Set JS Min file, ?jsMin=no/yes/clear
 

@@ -3,8 +3,8 @@
  * Admin    :: Install Basic Database Table
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2016-11-08
- * Modified :: 2026-11-23
- * Version  :: 12
+ * Modified :: 2026-12-19
+ * Version  :: 13
  *
  * @uses admin/install
  */
@@ -800,6 +800,16 @@ class AdminInstall extends Page {
 			`firstAt` int(10) unsigned NOT NULL DEFAULT 0,
 			`blockedUntil` int(10) unsigned NOT NULL DEFAULT 0,
 			PRIMARY KEY (`ip`, `uid`)
+		);';
+
+		$query->system_ratelimit = 'CREATE TABLE IF NOT EXISTS %system_ratelimit% (
+			`ip` varchar(45) NOT NULL,
+			`windowStart` int(10) unsigned NOT NULL DEFAULT 0,
+			`currCount` int(10) unsigned NOT NULL DEFAULT 0,
+			`prevCount` int(10) unsigned NOT NULL DEFAULT 0,
+			`blockedUntil` int(10) unsigned NOT NULL DEFAULT 0,
+			PRIMARY KEY (`ip`),
+			KEY `windowStart` (`windowStart`)
 		);';
 
 		// create table with prefix

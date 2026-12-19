@@ -6,8 +6,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
- * @modify  :: 2026-12-12
- * @version :: 73
+ * @modify  :: 2026-12-19
+ * @version :: 74
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -544,7 +544,7 @@ function showError($message = []) {
 		(function_exists('user_access') && user_access('access debugging program'));
 	$debugMsg = $isDebug ? debugMsg() : '';
 
-	$allowedTemplates = ['404', 'error', 'fatal', 'access_denied'];
+	$allowedTemplates = ['404', 'error', 'fatal', 'access_denied', 'rate_limit'];
 	$templateFile = isset($message['template'])
 		? $message['template']
 		: (_AJAX

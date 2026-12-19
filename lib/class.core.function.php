@@ -3,8 +3,8 @@
  * Core     :: Core Function
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-12-14
- * Version  :: 57
+ * Modified :: 2026-12-19
+ * Version  :: 58
  */
 
 /* Core Function */
@@ -14,8 +14,10 @@
  */
 function R($resourceKey = null, $value = null) {
 	global $R;
-	if (isset($resourceKey) && isset($value)) $R->{$resourceKey} = $value;
-	return $resourceKey ? ($R->{$resourceKey} ?? null) : $R;
+	if (isset($resourceKey) && isset($value)) {
+		$R->{$resourceKey} = $value;
+	}
+	return $resourceKey ? $R->{$resourceKey} ?? null : $R;
 }
 
 /**
@@ -27,7 +29,7 @@ function import($packageName) {
 	$found = false;
 	$loadResult = SgCore::loadResourceFile($packageName);
 	if (is_array($loadResult)) {
-		list($funcName, $found, $fileName, $resourceType) = $loadResult;
+		[$funcName, $found, $fileName, $resourceType] = $loadResult;
 	}
 	return $found;
 }
@@ -48,10 +50,10 @@ function controller($loadTemplate = true, $pageTemplate = null) {
  */
 function load_lib($file, $folder = null) {
 	$error = error_reporting(E_ALL);
-	$libFile = _CORE_FOLDER.'/core/'.($folder ? $folder.'/' : '').$file;
+	$libFile = _CORE_FOLDER . '/core/' . ($folder ? $folder . '/' : '') . $file;
 	// echo 'LOAD LIB '.$libFile.(is_file($libFile) ? ' COMPLETE' : ' <font color="red">NOT FOUND</font>').' [error_reporting = '.$error.']<br />'."\r\n";
 	if (is_file($libFile)) {
-		require_once($libFile);
+		require_once $libFile;
 		error_reporting($error);
 		return $libFile;
 	}
@@ -75,14 +77,17 @@ function load_resource($packageName) {
 	$funcName = $found = $fileName = $resourceType = null;
 	$loadResult = SgCore::loadResourceFile($packageName);
 	if (is_array($loadResult)) {
-		list($funcName, $found, $fileName, $resourceType) = $loadResult;
+		[$funcName, $found, $fileName, $resourceType] = $loadResult;
 	}
 	// debugMsg('<b>'.($found ? 'FOUND' : 'NOT FOUND').' : '.$resourceType.'</b> FILE NAME = '.$fileName. ' FUNCTION NAME = '.$funcName);
 
 	array_shift($args);
 	if ($found) {
 		if (class_exists($funcName)) {
-			$debugStr .= '<span style="color:green;">Execute class <b>'.$funcName.'()</b> complete.</span>';
+			$debugStr .=
+				'<span style="color:green;">Execute class <b>'
+				. $funcName
+				. '()</b> complete.</span>';
 
 			// debugMsg($args, '$args_resource');
 			// if ($resourceType == 'page') array_shift($args);
@@ -96,21 +101,32 @@ function load_resource($packageName) {
 			if (method_exists($instance, 'build')) {
 				$ret = $instance->build();
 			} else {
-				$ret = 'No Build Method on '.get_class($instance);
+				$ret = 'No Build Method on ' . get_class($instance);
 			}
 			//debugMsg('Result is '.(is_string($ret) ? $ret : 'object'));
 			// $ret = (new $funcName())->build();
-		} else if (function_exists($funcName)) {
-			$debugStr .= '<span style="color:green;">Execute function <b>'.$funcName.'()</b> complete.</span>';
+		} elseif (function_exists($funcName)) {
+			$debugStr .=
+				'<span style="color:green;">Execute function <b>'
+				. $funcName
+				. '()</b> complete.</span>';
 			$ret = call_user_func_array($funcName, $args);
 		} else {
-			$debugStr .= '<span style="color:red;">Execute function <b>'.$funcName.'()</b> is not exist.</span>';
+			$debugStr .=
+				'<span style="color:red;">Execute function <b>'
+				. $funcName
+				. '()</b> is not exist.</span>';
 		}
 	} else {
-		$debugStr .= '<span style="color:red;">Resource <b>'.$packageName.'</b> is not exist.</span>';
+		$debugStr .=
+			'<span style="color:red;">Resource <b>'
+			. $packageName
+			. '</b> is not exist.</span>';
 	}
 
-	if ($debugLoadfile) debugMsg($debugStr);
+	if ($debugLoadfile) {
+		debugMsg($debugStr);
+	}
 	//debugMsg('Load resource '.$funcName.' '.(function_exists($funcName) ? 'FUNCTION EXISTS':'FUNCTION NOT EXISTS'));
 	//debugMsg($loadResult,'$loadResult');
 	return $ret;
@@ -122,7 +138,9 @@ function load_resource($packageName) {
  * @return string
  */
 function process_widget($html) {
-	if (!is_string($html)) return $html;
+	if (!is_string($html)) {
+		return $html;
+	}
 
 	// Replace {$var} with vars and {url:} with url()
 	$html = SgCore::processVariable($html);
@@ -131,7 +149,6 @@ function process_widget($html) {
 	$result = '';
 	$widget_ldq = '<div class="widget ';
 	$widget_rdq = '</div>';
-
 
 	/*
 	 * $matches[0] = ข้อความก่อนหน้า+widget
@@ -146,23 +163,39 @@ function process_widget($html) {
 	preg_match_all('#\<textarea.*\>.*\<\/textarea\>#Uis', $html, $foundTextarea);
 	preg_match_all('#\<pre.*\>.*\<\/pre\>#Uis', $html, $foundPre);
 
-
 	// replacing both with <textarea>$index</textarea> / <pre>$index</pre>
 	if ($foundTextarea[0]) {
-		$html = str_replace($foundTextarea[0], array_map(function($el) { return '<textarea>'.$el.'</textarea>'; }, array_keys($foundTextarea[0])), $html);
+		$html = str_replace(
+			$foundTextarea[0],
+			array_map(function ($el) {
+				return '<textarea>' . $el . '</textarea>';
+			}, array_keys($foundTextarea[0])),
+			$html
+		);
 		//debugMsg($foundTextarea, '$foundTextarea');
 	}
 	if ($foundPre[0]) {
-		$html = str_replace($foundPre[0], array_map(function($el) { return '<pre>'.$el.'</pre>'; }, array_keys($foundPre[0])), $html);
+		$html = str_replace(
+			$foundPre[0],
+			array_map(function ($el) {
+				return '<pre>' . $el . '</pre>';
+			}, array_keys($foundPre[0])),
+			$html
+		);
 		//debugMsg($foundPre, '$foundPre');
 	}
 
-	preg_match_all('/(.*)('.$widget_ldq.'(.*)\"[\s](.*)>(.*)'.preg_quote($widget_rdq,'/').')(.*)/msU', $html, $matches);
+	preg_match_all(
+		'/(.*)('
+			. $widget_ldq
+			. '(.*)\"[\s](.*)>(.*)'
+			. preg_quote($widget_rdq, '/')
+			. ')(.*)/msU',
+		$html,
+		$matches
+	);
 
 	// debugMsg($matches, '$matches');
-
-
-
 
 	// $pattern_short = '{<div\s+class="widget\s*>((?:(?:(?!<div[^>]*>|</div>).)++|<div[^>]*>(?1)</div>)*)</div>}misU';
 	// $matchcount = preg_match_all($pattern_short, $html, $matches);
@@ -172,13 +205,16 @@ function process_widget($html) {
 		foreach ($matches[1] as $idx => $htmltag) {
 			$widget_tag = $matches[2][$idx];
 			$widget_attr = trim($matches[4][$idx]);
-			list($widget_name) = explode(' ',trim(strtolower($matches[3][$idx])));
+			[$widget_name] = explode(' ', trim(strtolower($matches[3][$idx])));
 
 			$pattern = '/([\\w\-]+)\s*=\\s*("[^"]*"|\'[^\']*\'|[^"\'\\s>]*)/';
 			preg_match_all($pattern, $widget_attr, $attr_matches, PREG_SET_ORDER);
 			$attrs = [];
 			foreach ($attr_matches as $attr) {
-				if (($attr[2][0] == '"' || $attr[2][0] == "'") && $attr[2][0] == $attr[2][strlen($attr[2])-1]) {
+				if (
+					($attr[2][0] == '"' || $attr[2][0] == "'") &&
+					$attr[2][0] == $attr[2][strlen($attr[2]) - 1]
+				) {
 					$attr[2] = substr($attr[2], 1, -1);
 				}
 				$name = trim(strtolower($attr[1]));
@@ -186,31 +222,54 @@ function process_widget($html) {
 				$attrs[$name] = $value;
 			}
 
-			$widget_request = SgCore::loadWidget($widget_name,(object)$attrs);
+			$widget_request = SgCore::loadWidget($widget_name, (object) $attrs);
 			// $widget_request.='Loading widget <strong>'.$widget_name.'</strong> with '.$widget_attr;
 			// $widget_request.=print_o($attrs,'$attrs');
 			$regWidgetContentTag = '/<div class=\"widget\-content\">(.*?)<\/div>/i';
-			if (!empty($attrs["data-option-replace"]) && $attrs["data-option-replace"] === 'yes') {
+			if (
+				!empty($attrs['data-option-replace']) &&
+				$attrs['data-option-replace'] === 'yes'
+			) {
 				$widet_result = $widget_request;
-			} else if (preg_match($regWidgetContentTag,$widget_tag)) {
-				$widet_result = preg_replace($regWidgetContentTag,$widget_request,$widget_tag);
+			} elseif (preg_match($regWidgetContentTag, $widget_tag)) {
+				$widet_result = preg_replace(
+					$regWidgetContentTag,
+					$widget_request,
+					$widget_tag
+				);
 			} else {
-				$widet_result = preg_replace('/<\/div>$/i',$widget_request.'</div>',$widget_tag);
+				$widet_result = preg_replace(
+					'/<\/div>$/i',
+					$widget_request . '</div>',
+					$widget_tag
+				);
 			}
-			$result .= $matches[1][$idx].$widet_result;
+			$result .= $matches[1][$idx] . $widet_result;
 			$html_recent = substr($html_recent, strlen($matches[0][$idx]));
 		}
-		$result.=$html_recent;
+		$result .= $html_recent;
 	} else {
-		$result=$html;
+		$result = $html;
 	}
 
 	// Replacing back with content
 	if ($foundTextarea[0]) {
-		$result = str_replace(array_map(function($el){ return '<textarea>'.$el.'</textarea>'; }, array_keys($foundTextarea[0])), $foundTextarea[0], $result);
+		$result = str_replace(
+			array_map(function ($el) {
+				return '<textarea>' . $el . '</textarea>';
+			}, array_keys($foundTextarea[0])),
+			$foundTextarea[0],
+			$result
+		);
 	}
 	if ($foundPre[0]) {
-		$result = str_replace(array_map(function($el){ return '<pre>'.$el.'</pre>'; }, array_keys($foundPre[0])), $foundPre[0], $result);
+		$result = str_replace(
+			array_map(function ($el) {
+				return '<pre>' . $el . '</pre>';
+			}, array_keys($foundPre[0])),
+			$foundPre[0],
+			$result
+		);
 	}
 
 	//	$result.=htmlview($html);
@@ -225,18 +284,24 @@ function process_widget($html) {
  * @return string
  */
 function process_install_module($module) {
-	if (empty($module)) return;
+	if (empty($module)) {
+		return;
+	}
 
-	list($className, $found, $filename) = R::manifest($module);
+	[$className, $found, $filename] = R::manifest($module);
 
-	if (!$found) R::manifest('system');
-	
-	$permission = cfg($module.'.permission');
+	if (!$found) {
+		R::manifest('system');
+	}
+
+	$permission = cfg($module . '.permission');
 
 	// debugMsg($module);
 	// debugMsg(cfg('perm'), 'perm');
 	// debugMsg($permission);
-	if (empty($permission)) return false;
+	if (empty($permission)) {
+		return false;
+	}
 
 	// return false;
 
@@ -252,13 +317,17 @@ function process_install_module($module) {
 	cfg_db('perm', $perm);
 
 	// Process installation
-	$ret = '<h3>Permission of module '.$module.'</h3>'.$perm->{$module}.'<br /><br />';
-	$ret .= '<h3>Installation of module '.$module.'</h3>';
-	$ret .= R::module($module.'.install').'<br /><br />';
+	$ret =
+		'<h3>Permission of module '
+		. $module
+		. '</h3>'
+		. $perm->{$module}
+		. '<br /><br />';
+	$ret .= '<h3>Installation of module ' . $module . '</h3>';
+	$ret .= R::module($module . '.install') . '<br /><br />';
 
 	return $ret;
 }
-
 
 /* Core Utility Function */
 
@@ -272,7 +341,9 @@ function process_install_module($module) {
 function i($key = null, $value = null) {
 	// static $i;
 	global $R;
-	if (!isset($R->user)) return;
+	if (!isset($R->user)) {
+		return;
+	}
 	// echo 'call i()<br />';
 	// if (!isset($i)) {
 	if ($key === 'R') {
@@ -291,7 +362,9 @@ function i($key = null, $value = null) {
 	// 	$i->ip = GetEnv('REMOTE_ADDR');
 	// 	$i->server = &$_SERVER;
 	// }
-	if (isset($key) && isset($value)) R('i')->{$key} = $value;
+	if (isset($key) && isset($value)) {
+		R('i')->{$key} = $value;
+	}
 	return $R->user;
 }
 
@@ -304,9 +377,13 @@ function i($key = null, $value = null) {
 function cfg_db($name = null, $value = null) {
 	if (isset($name) && isset($value)) {
 		// Update $value to db config by key $name
-		if (is_object($value) || is_array($value)) $write_value =  sg_json_encode($value);
+		if (is_object($value) || is_array($value)) {
+			$write_value = sg_json_encode($value);
+		}
 		// else if (is_bool($value) || is_numeric($value)) $write_value = serialize($value);
-		else $write_value = $value;
+		else {
+			$write_value = $value;
+		}
 
 		\DB::query(
 			'INSERT INTO %variable% ( `name` , `value` ) VALUES ( :name, :value)
@@ -316,19 +393,25 @@ function cfg_db($name = null, $value = null) {
 
 		$result = $value;
 		cfg($name, $value);
-	} else if (isset($name)) {
+	} elseif (isset($name)) {
 		$rs = \DB::select(
 			'SELECT `name`, `value` FROM %variable% WHERE name = :name LIMIT 1;',
 			var: [':name' => $name]
 		);
-		$result = $rs->name ? (__is_serialized($rs->value) ? unserialize($rs->value) : $rs->value) : null;
+		$result = $rs->name
+			? (__is_serialized($rs->value)
+				? unserialize($rs->value)
+				: $rs->value)
+			: null;
 	} else {
 		$dbs = \DB::select('SELECT `name`, `value` FROM %variable%');
 
 		$conf = [];
 		if (isset($dbs->items) && $dbs->items) {
 			foreach ($dbs->items as $item) {
-				$conf[$item->name] = __is_serialized($item->value) ? unserialize(trim($item->value)) : $item->value;
+				$conf[$item->name] = __is_serialized($item->value)
+					? unserialize(trim($item->value))
+					: $item->value;
 			}
 		}
 		$result = $conf;
@@ -361,36 +444,42 @@ function cfg_db_delete($name) {
 function db($key = null, $new_value = null, $prefix = null, $db = null) {
 	static $items = [];
 	static $src = [];
-	$ret=null;
+	$ret = null;
 	if (isset($key) && isset($new_value)) {
-		$src[$key]=$new_value;
-		$tablename=(isset($db)?'`'.$db.'`.':''); // Set database name
-		if (preg_match('/\`([a-zA-Z0-9_].*)\`/',$new_value,$out)) {
-			$tablename.=$new_value; // Use new_value on `table` or `db`.`table` format
+		$src[$key] = $new_value;
+		$tablename = isset($db) ? '`' . $db . '`.' : ''; // Set database name
+		if (preg_match('/\`([a-zA-Z0-9_].*)\`/', $new_value, $out)) {
+			$tablename .= $new_value; // Use new_value on `table` or `db`.`table` format
 		} else {
-			$tablename.='`'.cfg('db.prefix').$new_value.'`'; // Add prefix on table format
+			$tablename .= '`' . cfg('db.prefix') . $new_value . '`'; // Add prefix on table format
 		}
-		$items[$key]=$tablename;
-		$ret=$items;
-	} else if (!isset($key) && isset($prefix)) {
+		$items[$key] = $tablename;
+		$ret = $items;
+	} elseif (!isset($key) && isset($prefix)) {
 		// Change all table items to new prefix value
-		foreach ($src as $srcKey=>$value) $items[$srcKey]=$prefix.$value;
-		$ret=$items;
-	} else if (isset($key)) {
+		foreach ($src as $srcKey => $value) {
+			$items[$srcKey] = $prefix . $value;
+		}
+		$ret = $items;
+	} elseif (isset($key)) {
 		// if key return value in condition
 		// key format `table_name` return `table_name`
 		// key format %table_name% return value in `$items[table_name]`
 		// key format table_name and key in array items return items[table_name]
 		// key format table_name and key not in items return db.prefix+table_name
-		if (preg_match('/\`([a-zA-Z0-9_].*)\`/',$key,$out)) {
-			$ret=$key;
-		} else if (preg_match('/\%([a-zA-Z0-9_].*)\%/',$key,$out)) {
-			$ret=array_key_exists($out[1],$items)?$items[$out[1]]:'`'.cfg('db.prefix').$out[1].'`';
+		if (preg_match('/\`([a-zA-Z0-9_].*)\`/', $key, $out)) {
+			$ret = $key;
+		} elseif (preg_match('/\%([a-zA-Z0-9_].*)\%/', $key, $out)) {
+			$ret = array_key_exists($out[1], $items)
+				? $items[$out[1]]
+				: '`' . cfg('db.prefix') . $out[1] . '`';
 		} else {
-			$ret=array_key_exists($key,$items)?$items[$key]:'`'.cfg('db.prefix').$key.'`';
+			$ret = array_key_exists($key, $items)
+				? $items[$key]
+				: '`' . cfg('db.prefix') . $key . '`';
 		}
 	} else {
-		$ret=$items;
+		$ret = $items;
 	}
 	return $ret;
 }
@@ -412,15 +501,29 @@ function q($from = null, $to = null, $return_type = 'array') {
 	if (is_string($from)) {
 		$rq = $from;
 		$q = explode('/', $from);
-		foreach ($q as $k => $v) if (trim($v) == '') unset($q[$k]); else $q[$k] = trim($v);
+		foreach ($q as $k => $v) {
+			if (trim($v) == '') {
+				unset($q[$k]);
+			} else {
+				$q[$k] = trim($v);
+			}
+		}
 		return;
 	}
-	if ($to === 'all') $to = count($q);
-	if (isset($from) && !isset($to)) $ret = array_key_exists($from, $q) ? $q[$from] : null;
-	else if (isset($from) && isset($to)) $ret = array_slice($q, $from, $to);
-	else $ret = $rq;
+	if ($to === 'all') {
+		$to = count($q);
+	}
+	if (isset($from) && !isset($to)) {
+		$ret = array_key_exists($from, $q) ? $q[$from] : null;
+	} elseif (isset($from) && isset($to)) {
+		$ret = array_slice($q, $from, $to);
+	} else {
+		$ret = $rq;
+	}
 
-	if ($return_type === 'string' && is_array($ret)) $ret = implode('/', $ret);
+	if ($return_type === 'string' && is_array($ret)) {
+		$ret = implode('/', $ret);
+	}
 
 	return $ret;
 }
@@ -432,7 +535,7 @@ function q($from = null, $to = null, $return_type = 'array') {
  */
 function setDevMode() {
 	if (isset($_GET['devMode'])) {
-		if (in_array($_GET['devMode'], ['','clear'])) {
+		if (in_array($_GET['devMode'], ['', 'clear'])) {
 			unset($_SESSION['devMode']);
 			// unset($_COOKIE['devMode']);
 			// setcookie('devMode', 'yes', time() - 1000, '/');
@@ -443,7 +546,10 @@ function setDevMode() {
 		}
 	}
 
-	define('_DEV_MODE', isset($_SESSION['devMode']) && $_SESSION['devMode'] === 'yes');
+	define(
+		'_DEV_MODE',
+		isset($_SESSION['devMode']) && $_SESSION['devMode'] === 'yes'
+	);
 }
 
 /**
@@ -467,65 +573,129 @@ function set_theme($themeName = null, $style = 'style.css') {
 	$getTemporaryTheme = isset($_GET['theme']) ? $_GET['theme'] : '';
 
 	$themes = [];
-	if (isset($themeName)) $themes[] = $themeName;
-	if ($getTemporaryTheme == ':clear') {
-		setcookie('theme', '', time()-3600, cfg('cookie.path'), cfg('cookie.domain'));
-		unset($_COOKIE['theme']);
-	} else if ($getTemporaryTheme && is_string($getTemporaryTheme)) {
-		$themes[] = $getTemporaryTheme;
-		setcookie('theme', $getTemporaryTheme, time()+10*365*24*60*60, cfg('cookie.path'), cfg('cookie.domain'));
+	if (isset($themeName)) {
+		$themes[] = $themeName;
 	}
-	if (isset($_COOKIE['theme'])) $themes[] = $_COOKIE['theme'];
+	if ($getTemporaryTheme == ':clear') {
+		setcookie(
+			'theme',
+			'',
+			time() - 3600,
+			cfg('cookie.path'),
+			cfg('cookie.domain')
+		);
+		unset($_COOKIE['theme']);
+	} elseif ($getTemporaryTheme && is_string($getTemporaryTheme)) {
+		$themes[] = $getTemporaryTheme;
+		setcookie(
+			'theme',
+			$getTemporaryTheme,
+			time() + 10 * 365 * 24 * 60 * 60,
+			cfg('cookie.path'),
+			cfg('cookie.domain')
+		);
+	}
+	if (isset($_COOKIE['theme'])) {
+		$themes[] = $_COOKIE['theme'];
+	}
 	$themes[] = cfg('theme.name');
 	$themes[] = 'default';
 
 	foreach ($themes as $name) {
-		$theme_folder=cfg('folder.abs').cfg('theme.folder').'/'.$name.'/';
-		$css_file=$theme_folder.$style;
-		if (is_dir($theme_folder)) break;
+		$theme_folder = cfg('folder.abs') . cfg('theme.folder') . '/' . $name . '/';
+		$css_file = $theme_folder . $style;
+		if (is_dir($theme_folder)) {
+			break;
+		}
 	}
 
-	cfg('theme.name',$name);
-	cfg('theme.absfolder',cfg('folder.abs').cfg('theme.folder').'/'.cfg('theme.name'));
-	cfg('theme',(substr(cfg('theme.folder'),0,1)=='/' ? cfg('theme.folder') : cfg('url').cfg('theme.folder')).'/'.$name.'/');
+	cfg('theme.name', $name);
+	cfg(
+		'theme.absfolder',
+		cfg('folder.abs') . cfg('theme.folder') . '/' . cfg('theme.name')
+	);
+	cfg(
+		'theme',
+		(substr(cfg('theme.folder'), 0, 1) == '/'
+			? cfg('theme.folder')
+			: cfg('url') . cfg('theme.folder'))
+			. '/'
+			. $name
+			. '/'
+	);
 
 	if (isset($_GET['pageclass'])) {
 		$_COOKIE['pageclass'] = $pageClass = $_GET['pageclass'];
 		if ($pageClass) {
-			setcookie('pageclass',$pageClass,time()+365*24*60*60,cfg('cookie.path'),cfg('cookie.domain'));
+			setcookie(
+				'pageclass',
+				$pageClass,
+				time() + 365 * 24 * 60 * 60,
+				cfg('cookie.path'),
+				cfg('cookie.domain')
+			);
 		} else {
-			setcookie('pageclass','',time()-3600,cfg('cookie.path'),cfg('cookie.domain'));
+			setcookie(
+				'pageclass',
+				'',
+				time() - 3600,
+				cfg('cookie.path'),
+				cfg('cookie.domain')
+			);
 		}
 	}
 
-	if (isset($_COOKIE['pageclass'])) page_class('-'.$_COOKIE['pageclass']);
+	if (isset($_COOKIE['pageclass'])) {
+		page_class('-' . $_COOKIE['pageclass']);
+	}
 
 	//set style sheet
-	if (isset($_GET['style']) && $_GET['style']=='') {
-		cfg('theme.stylesheet',cfg('theme').$style);
-		setcookie('style','',time()-3600,cfg('cookie.path'),cfg('cookie.domain'));
-	} else if (isset($_GET['style']) && $_GET['style']!='') {
-		cfg('theme.stylesheet',$_GET['style']);
-		setcookie('style',$_GET['style'],time()+365*24*60*60,cfg('cookie.path'),cfg('cookie.domain'));
-	} else if (isset($_COOKIE['style'])) {
-		cfg('theme.stylesheet',cfg('theme.name',$_COOKIE['style']));
+	if (isset($_GET['style']) && $_GET['style'] == '') {
+		cfg('theme.stylesheet', cfg('theme') . $style);
+		setcookie(
+			'style',
+			'',
+			time() - 3600,
+			cfg('cookie.path'),
+			cfg('cookie.domain')
+		);
+	} elseif (isset($_GET['style']) && $_GET['style'] != '') {
+		cfg('theme.stylesheet', $_GET['style']);
+		setcookie(
+			'style',
+			$_GET['style'],
+			time() + 365 * 24 * 60 * 60,
+			cfg('cookie.path'),
+			cfg('cookie.domain')
+		);
+	} elseif (isset($_COOKIE['style'])) {
+		cfg('theme.stylesheet', cfg('theme.name', $_COOKIE['style']));
 	} else {
-		cfg('theme.stylesheet',is_file($css_file)?cfg('theme').$style:'/themes/'.$name.'/'.$style);
+		cfg(
+			'theme.stylesheet',
+			is_file($css_file)
+				? cfg('theme') . $style
+				: '/themes/' . $name . '/' . $style
+		);
 	}
 
 	// create theme folder list
 
 	// add current theme folder
-	$template_folder[] = cfg('theme.absfolder').'/';
+	$template_folder[] = cfg('theme.absfolder') . '/';
 	// add default theme folder
-	$template_folder[] = cfg('folder.abs').cfg('theme.folder').'/default/';
+	$template_folder[] = cfg('folder.abs') . cfg('theme.folder') . '/default/';
 	// add root theme folder
-	$template_folder[] = cfg('folder.abs').cfg('theme.folder').'/';
-	$template_folder[] = _CORE_FOLDER.'/core/assets/template/';
-	$template_folder=array_unique($template_folder);
+	$template_folder[] = cfg('folder.abs') . cfg('theme.folder') . '/';
+	$template_folder[] = _CORE_FOLDER . '/core/assets/template/';
+	$template_folder = array_unique($template_folder);
 
-	foreach ($template_folder as $key=>$_folder) if (!is_dir($_folder)) unset($template_folder[$key]);
-	cfg('theme.template',$template_folder);
+	foreach ($template_folder as $key => $_folder) {
+		if (!is_dir($_folder)) {
+			unset($template_folder[$key]);
+		}
+	}
+	cfg('theme.template', $template_folder);
 
 	return $template_folder;
 }
@@ -542,7 +712,9 @@ function user_access($role, $urole = null, $uid = null, $debug = false) {
 	static $roles;
 	static $member_roles = [];
 
-	if ($role === 'reset') $roles = null;
+	if ($role === 'reset') {
+		$roles = null;
+	}
 
 	if (!isset($roles)) {
 		$roles = [];
@@ -552,51 +724,84 @@ function user_access($role, $urole = null, $uid = null, $debug = false) {
 		array_walk_recursive($roles, '__trim');
 	}
 
-	if ($role === 'reset') return false;
+	if ($role === 'reset') {
+		return false;
+	}
 
-	if ($uid) $uid = intval($uid);
+	if ($uid) {
+		$uid = intval($uid);
+	}
 
 	if ($debug) {
-		echo '<br><br><br><br>user access debug role <b>'.$role;//.($urole ? ','.$urole : '').($uid ? ','.$uid : '').'</b> of <b>'.(i()->ok ? i()->name.'('.i()->uid.(i()->roles?',' : '').implode(',', i()->roles).')' : 'anonymous').'</b><br />';
+		echo '<br><br><br><br>user access debug role <b>' . $role; //.($urole ? ','.$urole : '').($uid ? ','.$uid : '').'</b> of <b>'.(i()->ok ? i()->name.'('.i()->uid.(i()->roles?',' : '').implode(',', i()->roles).')' : 'anonymous').'</b><br />';
 		echo '<hr>';
 	}
 	// menu for everyone
-	if ($role === true) return true;
+	if ($role === true) {
+		return true;
+	}
 
 	// root have all privileges
-	if (function_exists('i') && isset(i()->uid) && i()->uid == 1) return true;
+	if (function_exists('i') && isset(i()->uid) && i()->uid == 1) {
+		return true;
+	}
 
 	// admin have all privileges
-	if (function_exists('i') && i() && i()->ok && in_array('admin',i()->roles)) return true;
+	if (function_exists('i') && i() && i()->ok && in_array('admin', i()->roles)) {
+		return true;
+	}
 
 	$role = explode(',', $role);
 
 	// need method check privileges
-	if (in_array('method permission', $role)) return true;
+	if (in_array('method permission', $role)) {
+		return true;
+	}
 
 	// check for member
 	if (function_exists('i') && i() && i()->ok) {
 		// collage all member roles
 		if (!array_key_exists(i()->uid, $member_roles)) {
-			$member_roles[i()->uid] = array_merge($roles['anonymous'], $roles['member']);
+			$member_roles[i()->uid] = array_merge(
+				$roles['anonymous'],
+				$roles['member']
+			);
 			foreach (i()->roles as $name) {
 				if (is_array($roles[$name])) {
-					$member_roles[i()->uid] = array_merge($member_roles[i()->uid], $roles[$name]);
+					$member_roles[i()->uid] = array_merge(
+						$member_roles[i()->uid],
+						$roles[$name]
+					);
 				}
 			}
 			$roles_user = cfg('roles_user');
-			if (is_object($roles_user) && array_key_exists(i()->username, (array) $roles_user)) {
-				$member_roles[i()->uid] = array_merge($member_roles[i()->uid], explode(',', $roles_user->{i()->username}));
+			if (
+				is_object($roles_user) &&
+				array_key_exists(i()->username, (array) $roles_user)
+			) {
+				$member_roles[i()->uid] = array_merge(
+					$member_roles[i()->uid],
+					explode(',', $roles_user->{i()->username})
+				);
 			}
 			$member_roles[i()->uid] = array_unique($member_roles[i()->uid]);
 			asort($member_roles[i()->uid]);
 		}
 
-		if ($debug) echo '$member_roles['.i()->uid.']='.implode(',',$member_roles[i()->uid]).'<br />';
+		if ($debug) {
+			echo '$member_roles['
+				. i()->uid
+				. ']='
+				. implode(',', $member_roles[i()->uid])
+				. '<br />';
+		}
 
 		/* user have permission in roles */
-		if ($debug && $str = implode(',', array_intersect($role, $member_roles[i()->uid]))) {
-			echo 'roles permission is <b>'.$str.'</b><br />';
+		if (
+			$debug &&
+			($str = implode(',', array_intersect($role, $member_roles[i()->uid])))
+		) {
+			echo 'roles permission is <b>' . $str . '</b><br />';
 		}
 		if (array_intersect($role, $member_roles[i()->uid])) {
 			return true;
@@ -605,27 +810,49 @@ function user_access($role, $urole = null, $uid = null, $debug = false) {
 		/* check permission of owner content */
 		if ($urole) {
 			if ($debug) {
-				echo in_array($urole, $member_roles[i()->uid]) ? 'user role is <b>'.$urole.'</b>'.($uid === i()->uid ? ' and is owner permission':' but not owner').'<br />' : '';
+				echo in_array($urole, $member_roles[i()->uid])
+					? 'user role is <b>'
+						. $urole
+						. '</b>'
+						. ($uid === i()->uid
+							? ' and is owner permission'
+							: ' but not owner')
+						. '<br />'
+					: '';
 			}
 			if ($uid === i()->uid && in_array($urole, $member_roles[i()->uid])) {
 				return true;
 			}
 		}
 
-		if ($debug) echo 'no role permission<br />';
+		if ($debug) {
+			echo 'no role permission<br />';
+		}
 		return false;
 	}
 
 	// anonymous user role
 	// echo '<pre>'.print_r($roles, 1).'</pre>';
 	if ($debug && isset($roles['anonymous'])) {
-		echo '$roles[anonymous] = '.implode(',', (array) $roles['anonymous']).'<br />';
-		if ($str = implode(',', array_intersect($role, $roles['anonymous']))) echo 'roles intersection=<b>'.$str.'</b><br />';
+		echo '$roles[anonymous] = '
+			. implode(',', (array) $roles['anonymous'])
+			. '<br />';
+		if ($str = implode(',', array_intersect($role, $roles['anonymous']))) {
+			echo 'roles intersection=<b>' . $str . '</b><br />';
+		}
 	}
 
-	if (isset($roles['anonymous']) && is_array($roles['anonymous']) && array_intersect($role, $roles['anonymous'])) return true;
+	if (
+		isset($roles['anonymous']) &&
+		is_array($roles['anonymous']) &&
+		array_intersect($role, $roles['anonymous'])
+	) {
+		return true;
+	}
 
-	if ($debug) echo 'no role permission<br />';
+	if ($debug) {
+		echo 'no role permission<br />';
+	}
 	return false;
 }
 
@@ -635,8 +862,10 @@ function user_access($role, $urole = null, $uid = null, $debug = false) {
  * @return bool
  */
 function module_install($module) {
-	if (empty($module) && !is_string($module)) return false;
-	$perms=cfg('perm');
+	if (empty($module) && !is_string($module)) {
+		return false;
+	}
+	$perms = cfg('perm');
 	return isset($perms->$module);
 }
 
@@ -646,7 +875,10 @@ function module_install($module) {
  */
 function is_home() {
 	$request = R('request');
-	return !isset($request) || empty($request) || ($request == 'home') || ($request === cfg('web.homepage'));
+	return !isset($request) ||
+		empty($request) ||
+		$request == 'home' ||
+		$request === cfg('web.homepage');
 }
 
 /**
@@ -658,7 +890,10 @@ function is_admin($module = null) {
 	$is_right = false;
 	if (is_null($module)) {
 		$is_right = user_access('access administrator pages');
-	} else if ($module && user_access('administrator '.$module.'s,administer '.$module.'s')) {
+	} elseif (
+		$module &&
+		user_access('administrator ' . $module . 's,administer ' . $module . 's')
+	) {
 		$is_right = true;
 	}
 	return $is_right;
@@ -677,26 +912,43 @@ function url($q = null, $get = null, $frement = null, $subdomain = null) {
 	$get_a = '';
 
 	if (isset($get) && is_array($get)) {
-		foreach ($get as $k=>$v) if (!is_null($v)) $get_a .= $k . '=' . $v . '&';
-		$get=rtrim($get_a,'&');
-		if (empty($get)) unset($get);
+		foreach ($get as $k => $v) {
+			if (!is_null($v)) {
+				$get_a .= $k . '=' . $v . '&';
+			}
+		}
+		$get = rtrim($get_a, '&');
+		if (empty($get)) {
+			unset($get);
+		}
 	}
-	if (substr($q,0,2) === '//') ; // do nothing
-	else if (substr($q,0,1) === '/') $q=substr($q,1);
+	if (substr($q, 0, 2) !== '//' && substr($q, 0, 1) === '/') {
+		$q = substr($q, 1);
+	}
 
-	$url = preg_match('/^(\/\/|http\:\/\/|https\:\/\/)/', $q, $out) ? '' : cfg('url');
+	$url = preg_match('/^(\/\/|http\:\/\/|https\:\/\/)/', $q, $out)
+		? ''
+		: cfg('url');
 
 	if (cfg('clean_url')) {
-		$ret .= isset($q)?$q:cfg('clean_url_home');
-		if ( isset($get) ) $ret .= '?'.$get;
+		$ret .= isset($q) ? $q : cfg('clean_url_home');
+		if (isset($get)) {
+			$ret .= '?' . $get;
+		}
 	} else {
-		$ret .= $q ? '?'.$q:'';
-		if ( isset($get) ) $ret .= ($q?'&':'?').$get;
+		$ret .= $q ? '?' . $q : '';
+		if (isset($get)) {
+			$ret .= ($q ? '&' : '?') . $get;
+		}
 	}
-	if ($frement) $ret .= '#'.$frement;
+	if ($frement) {
+		$ret .= '#' . $frement;
+	}
 	//	echo 'url alias of '.$ret.' = '.url_alias($ret)->system.'<br >';
-	if ($url_alias = url_alias_of_system($ret)) $ret = $url_alias->system;
-	$ret = cfg('url.domain').(cfg('url.domain') ? '' : $url) . $ret;
+	if ($url_alias = url_alias_of_system($ret)) {
+		$ret = $url_alias->system;
+	}
+	$ret = cfg('url.domain') . (cfg('url.domain') ? '' : $url) . $ret;
 	return $ret;
 }
 
@@ -709,21 +961,25 @@ function url_alias($request = null): object|bool {
 	static $alias = null;
 
 	try {
-		if (!isset($alias)) $alias = \DB::select('SELECT * FROM %url_alias% ORDER BY `alias` ASC');
+		if (!isset($alias)) {
+			$alias = \DB::select('SELECT * FROM %url_alias% ORDER BY `alias` ASC');
+		}
 	} catch (Exception $exception) {
 		// Do not throw becuase it run before install database
 	}
 
-	if (!isset($request)) return $alias;
+	if (!isset($request)) {
+		return $alias;
+	}
 
 	$result = (object) [];
 	foreach ($alias->items as $item) {
-		$reg_url_alias = str_replace('/','\/',preg_quote($item->alias));
-		$reg = '/^('.$reg_url_alias.'\z|'.$reg_url_alias.'\/)(.*)/';
-		$system = preg_replace($reg,$item->system.'/\\2',$request);
+		$reg_url_alias = str_replace('/', '\/', preg_quote($item->alias));
+		$reg = '/^(' . $reg_url_alias . '\z|' . $reg_url_alias . '\/)(.*)/';
+		$system = preg_replace($reg, $item->system . '/\\2', $request);
 
 		if ($system != $request) {
-			$system = trim($system,'/');
+			$system = trim($system, '/');
 			$result->alias = $request;
 			$result->system = $system;
 
@@ -741,13 +997,15 @@ function url_alias($request = null): object|bool {
 function url_alias_of_system($request): object|bool {
 	$alias = url_alias();
 
-	if (!$alias) return false;
+	if (!$alias) {
+		return false;
+	}
 	$result = new stdClass();
 	foreach ($alias->items as $item) {
-		$reg_url_system = str_replace('/','\/',preg_quote($item->system));
-		$reg = '/^('.$reg_url_system.'\z|'.$reg_url_system.'\/)(.*)/';
-		$reg_result = preg_replace($reg,$item->alias.'/\\2',$request);
-		$reg_result = trim($reg_result,'/');
+		$reg_url_system = str_replace('/', '\/', preg_quote($item->system));
+		$reg = '/^(' . $reg_url_system . '\z|' . $reg_url_system . '\/)(.*)/';
+		$reg_result = preg_replace($reg, $item->alias . '/\\2', $request);
+		$reg_result = trim($reg_result, '/');
 		if ($reg_result != $request) {
 			$result->system = $reg_result;
 			$result->alias = $item->alias;
@@ -788,11 +1046,13 @@ function get_caller($function = null, $use_stack = null, $key = null) {
 	$cacheKey = '';
 	$cacheable = is_string($function) && $function != '' && !is_array($use_stack);
 	if ($cacheable) {
-		$cacheKey = $function.'|'.($key ?? '');
-		if (array_key_exists($cacheKey, $cache)) return $cache[$cacheKey];
+		$cacheKey = $function . '|' . ($key ?? '');
+		if (array_key_exists($cacheKey, $cache)) {
+			return $cache[$cacheKey];
+		}
 	}
 
-	if ( is_array($use_stack) ) {
+	if (is_array($use_stack)) {
 		// If a function stack has been provided, used that.
 		$stack = $use_stack;
 	} else {
@@ -812,9 +1072,8 @@ function get_caller($function = null, $use_stack = null, $key = null) {
 		$function = get_caller(__FUNCTION__, $stack, $key);
 	}
 
-
 	//echo $function.' level='.$level.'<br />';print_o($stack,'$stack',1);
-	if ( is_string($function) && $function != "" ) {
+	if (is_string($function) && $function != '') {
 		// If we are given a function name as a string, go through the function stack and find
 		// it's caller.
 		$stackList = '';
@@ -823,32 +1082,56 @@ function get_caller($function = null, $use_stack = null, $key = null) {
 			// Make sure that a caller exists, a function being called within the main script
 			// won't have a caller.
 			if ($key === 'stack') {
-				if ($i === 0) continue;
-				$stackList .= ($curr_function['function'] ?? '?').'() line '.($curr_function['line'] ?? '?').' of file '.($curr_function['file'] ?? '?').'<br />';
+				if ($i === 0) {
+					continue;
+				}
+				$stackList .=
+					($curr_function['function'] ?? '?')
+					. '() line '
+					. ($curr_function['line'] ?? '?')
+					. ' of file '
+					. ($curr_function['file'] ?? '?')
+					. '<br />';
 				//echo '$stackList='.$stackList.'<br />'._NL;
 			} else {
-				if ( ($curr_function["function"] ?? null) == $function && ($i + 1) < count($stack) ) {
-					$stack[$i + 1]['from']=(!empty($stack[$i + 1]['class'])?$stack[$i + 1]['class'].($stack[$i + 1]['type']?$stack[$i + 1]['type']:'.'):'').($stack[$i + 1]['function'] ?? '?').'() line '.($stack[$i]['line'] ?? '?').' of file '.($stack[$i]['file'] ?? '?');
+				if (
+					($curr_function['function'] ?? null) == $function &&
+					$i + 1 < count($stack)
+				) {
+					$stack[$i + 1]['from'] =
+						(!empty($stack[$i + 1]['class'])
+							? $stack[$i + 1]['class']
+								. ($stack[$i + 1]['type'] ? $stack[$i + 1]['type'] : '.')
+							: '')
+						. ($stack[$i + 1]['function'] ?? '?')
+						. '() line '
+						. ($stack[$i]['line'] ?? '?')
+						. ' of file '
+						. ($stack[$i]['file'] ?? '?');
 					//print_o($stack[$i + $level],'$return['.($i + $level).']',1);
 					unset($stack[$i + 1]['args']);
-					$result = $key ? $stack[$i + 1][$key]: $stack[$i + 1];
-					if ($cacheable) $cache[$cacheKey] = $result;
+					$result = $key ? $stack[$i + 1][$key] : $stack[$i + 1];
+					if ($cacheable) {
+						$cache[$cacheKey] = $result;
+					}
 					return $result;
 				}
 			}
 		}
-		if ($key=='stack') return $stackList;
+		if ($key == 'stack') {
+			return $stackList;
+		}
 	}
 
 	// At this stage, no caller has been found, bummer.
-	return "";
+	return '';
 }
 
 function pageInfo() {
-	$ret = '<h3>Page information @'.date('H:i:s').'</h3>';
-	$ret .= 'Page class = '.page_class().'<br />';
-	$ret .= 'HTTP_USER_AGENT = '.$_SERVER['HTTP_USER_AGENT'].'<br />';
-	$ret .= 'isMobileDevice = '.isMobileDevice().'<br />';
+	$ret = '<h3>Page information @' . date('H:i:s') . '</h3>';
+	$ret .= 'Page class = ' . page_class() . '<br />';
+	$ret .= 'HTTP_USER_AGENT = ' . $_SERVER['HTTP_USER_AGENT'] . '<br />';
+	$ret .= 'isMobileDevice = ' . isMobileDevice() . '<br />';
 	$ret .= print_o(R('appAgent'), 'appAgent');
 	return $ret;
 }
@@ -857,59 +1140,94 @@ function callFromApp() {
 	return R('appAgent')->dev == 'Softganz' ? R('appAgent') : false;
 }
 
-
 /**
  * Check Core version and upgrade
  * @return string
  */
 function core_version_check() {
-	if (!is_admin()) return;
-	if (!\DB::tableExists('%variable%')) return;
+	if (!is_admin()) {
+		return;
+	}
+	if (!\DB::tableExists('%variable%')) {
+		return;
+	}
 
 	$version_current = cfg('core.version.install');
 	$version_install = cfg('version.install');
 	$version_force = '';
 
-	if (post('force')) $version_force = post('force');
-	if ($version_install === $version_current && $version_force === '') return;
-	if (post('upgrade') === 'yes' || $version_force) cfg('version.autoupgrade',true);
-	if (!cfg('version.autoupgrade')) return 'ระบบมีความต้องการปรับปรุงจากรุ่น <strong>'.$version_install.'</strong> เป็นรุ่น <strong>'.$version_current.'</strong> แต่การปรับปรุงอัตโนมัติถูกปิด. <a href="'.url(q(),'upgrade=yes').'">เริ่มปรับปรุงรุ่น?</a>';
+	if (post('force')) {
+		$version_force = post('force');
+	}
+	if ($version_install === $version_current && $version_force === '') {
+		return;
+	}
+	if (post('upgrade') === 'yes' || $version_force) {
+		cfg('version.autoupgrade', true);
+	}
+	if (!cfg('version.autoupgrade')) {
+		return 'ระบบมีความต้องการปรับปรุงจากรุ่น <strong>'
+			. $version_install
+			. '</strong> เป็นรุ่น <strong>'
+			. $version_current
+			. '</strong> แต่การปรับปรุงอัตโนมัติถูกปิด. <a href="'
+			. url(q(), 'upgrade=yes')
+			. '">เริ่มปรับปรุงรุ่น?</a>';
+	}
 
-	$upgrade_folder = _CORE_FOLDER.'/core/upgrade/';
-	if (!is_dir($upgrade_folder)) return 'Upgrade folder not extsts.';
+	$upgrade_folder = _CORE_FOLDER . '/core/upgrade/';
+	if (!is_dir($upgrade_folder)) {
+		return 'Upgrade folder not extsts.';
+	}
 
 	// set_time_limit(0); // run very long time
 
 	$d = dir($upgrade_folder);
 	$upgrade_file = [];
 	while (false !== ($entry = $d->read())) {
-		if ( $entry=='.' || $entry=='..' ) continue;
-		$upver=substr($entry,0,strrpos($entry,'.'));
+		if ($entry == '.' || $entry == '..') {
+			continue;
+		}
+		$upver = substr($entry, 0, strrpos($entry, '.'));
 		$upgrade_file[$upver] = $entry;
 	}
 	asort($upgrade_file);
 	$d->close();
 
-	$ret = '<h3>Start upgrading from '.$version_install.' to '.$version_current.'</h3>';
-	if ($version_force) $ret.='<p>Force upgrade version of '.$version_force.'</p>';
-	foreach ($upgrade_file as $upver=>$file) {
-		if ($version_force && $upver==$version_force) {
+	$ret =
+		'<h3>Start upgrading from '
+		. $version_install
+		. ' to '
+		. $version_current
+		. '</h3>';
+	if ($version_force) {
+		$ret .= '<p>Force upgrade version of ' . $version_force . '</p>';
+	}
+	foreach ($upgrade_file as $upver => $file) {
+		if ($version_force && $upver == $version_force) {
 			// Do nothing
-		} else if ($upver<=$version_install) {
-			$ret.='<p>Upgrade version '.$upver.' from file '.$file.' is unnecessary.</p>';
+		} elseif ($upver <= $version_install) {
+			$ret .=
+				'<p>Upgrade version '
+				. $upver
+				. ' from file '
+				. $file
+				. ' is unnecessary.</p>';
 			continue;
 		}
-		$ret.='<h4>Upgrade to version '.$upver.'</h4>';
-		include_once($upgrade_folder.$file);
-		$ret.='<dl>';
+		$ret .= '<h4>Upgrade to version ' . $upver . '</h4>';
+		include_once $upgrade_folder . $file;
+		$ret .= '<dl>';
 		foreach ($result[$upver] as $upgrade_result) {
-			$ret.='<dt>'.$upgrade_result[0].'</dt>';
-			$ret.='<dd>'.$upgrade_result[1].'</dd>';
+			$ret .= '<dt>' . $upgrade_result[0] . '</dt>';
+			$ret .= '<dd>' . $upgrade_result[1] . '</dd>';
 		}
-		$ret.='</dl>'._NL;
+		$ret .= '</dl>' . _NL;
 	}
-	cfg('web.message',$ret);
-	if (!$version_force) cfg_db('version.install',cfg('core.version.install'));
+	cfg('web.message', $ret);
+	if (!$version_force) {
+		cfg_db('version.install', cfg('core.version.install'));
+	}
 	return;
 }
 
@@ -938,8 +1256,8 @@ function banRequest($ip = null, $host = null) {
 		LogModel::save([
 			'module' => 'ban',
 			'keyword' => 'Ban request',
-			'message' => $ip.' '.$host,
-			'fieldName' => $banId ? 'BAN '.$banId : 'PASS',
+			'message' => $ip . ' ' . $host,
+			'fieldName' => $banId ? 'BAN ' . $banId : 'PASS'
 		]);
 	}
 
@@ -959,13 +1277,17 @@ function tr($text, $translateText = null) {
 	$lang = strtolower(cfg('lang'));
 	if (empty($load)) {
 		$load[] = 'core.en.po';
-		include(_CORE_FOLDER.'/core/po/core.en.po');
+		include _CORE_FOLDER . '/core/po/core.en.po';
 	}
-	$current_lang_po = strtolower('core.'.$lang.'-'.cfg('client.characterset').'.po');
-	if (!in_array($current_lang_po,$load)) {
+	$current_lang_po = strtolower(
+		'core.' . $lang . '-' . cfg('client.characterset') . '.po'
+	);
+	if (!in_array($current_lang_po, $load)) {
 		$load[] = $current_lang_po;
-		$poFile = _CORE_FOLDER.'/core/po/'.$current_lang_po;
-		if (is_file($poFile)) include(_CORE_FOLDER.'/core/po/'.$current_lang_po);
+		$poFile = _CORE_FOLDER . '/core/po/' . $current_lang_po;
+		if (is_file($poFile)) {
+			include _CORE_FOLDER . '/core/po/' . $current_lang_po;
+		}
 		//print_o($dict,'$dict',1);
 		if ($dict && is_array($dict)) {
 			foreach ($dict[$lang] as $key => $value) {
@@ -976,32 +1298,41 @@ function tr($text, $translateText = null) {
 
 	// Load new dictionary
 	if ($text == 'load' && $translateText) {
-		$load_lang_po = strtolower($translateText.'.'.$lang.'-'.cfg('client.characterset').'.po');
-		$load_lang_file = _CORE_FOLDER.'/core/po/'.$load_lang_po;
-		if (!in_array($load_lang_po,$load) && is_file($load_lang_file)) {
+		$load_lang_po = strtolower(
+			$translateText . '.' . $lang . '-' . cfg('client.characterset') . '.po'
+		);
+		$load_lang_file = _CORE_FOLDER . '/core/po/' . $load_lang_po;
+		if (!in_array($load_lang_po, $load) && is_file($load_lang_file)) {
 			$load[] = $load_lang_po;
 			unset($dict);
-			include($load_lang_file);
+			include $load_lang_file;
 			if ($dict && is_array($dict)) {
 				foreach ($dict[$lang] as $key => $value) {
 					$dictionary[$lang][strtolower($key)] = $value;
 				}
 			}
-
 		}
 	}
 
 	// Add array of text into dictionary
 	if (is_array($text)) {
 		foreach ($text as $lang => $v) {
-			foreach ($v as $k => $vv) $dictionary[$lang][strtolower($k)] = $vv;
+			foreach ($v as $k => $vv) {
+				$dictionary[$lang][strtolower($k)] = $vv;
+			}
 		}
 		return;
 	}
 
 	// Start translate text
 	$searchKey = strtolower(strip_tags($text));
-	$result = $lang != 'en' && $translateText ? $translateText : (is_array($dictionary[$lang]) && array_key_exists($searchKey,$dictionary[$lang]) ? $dictionary[$lang][$searchKey] : $text);
+	$result =
+		$lang != 'en' && $translateText
+			? $translateText
+			: (is_array($dictionary[$lang]) &&
+			array_key_exists($searchKey, $dictionary[$lang])
+				? $dictionary[$lang][$searchKey]
+				: $text);
 	return $result;
 }
 
@@ -1019,16 +1350,26 @@ function tr($text, $translateText = null) {
  */
 function head($key = null, $value = null, $pos = null) {
 	static $items = [];
-	if ($value === null) $value = $key;
-	if ($key && preg_match('/[\n]/', $key)) $key = null;
+	if ($value === null) {
+		$value = $key;
+	}
+	if ($key && preg_match('/[\n]/', $key)) {
+		$key = null;
+	}
 	if (!in_array($value, $items)) {
 		if ($pos == -1) {
 			$items = [$key => $value] + $items;
-		} else if (isset($key) && $key) $items[$key] = $value;
-		else $items[] = $value;
+		} elseif (isset($key) && $key) {
+			$items[$key] = $value;
+		} else {
+			$items[] = $value;
+		}
 	}
-	if ((!isset($key) || $key === null) && $value === null) return $items;
-	else if (isset($key) && $key && isset($items[$key])) return $items[$key];
+	if ((!isset($key) || $key === null) && $value === null) {
+		return $items;
+	} elseif (isset($key) && $key && isset($items[$key])) {
+		return $items[$key];
+	}
 }
 
 /**
@@ -1040,13 +1381,21 @@ function debug($key = null) {
 	static $items = [];
 	if (empty($items)) {
 		$debug = '';
-		if (isset($_REQUEST['debug'])) $debug = $_REQUEST['debug'];
-		if (preg_match('/debug\/([a-z,0-9_]*)/',q() ?? '',$out)) $debug.=($debug?',':'').$out[1] ;
-		$items['debug'] = $debug?$debug:'none';
-		foreach (explode(',',$items['debug']) as $ok) $items[$ok] = true;
+		if (isset($_REQUEST['debug'])) {
+			$debug = $_REQUEST['debug'];
+		}
+		if (preg_match('/debug\/([a-z,0-9_]*)/', q() ?? '', $out)) {
+			$debug .= ($debug ? ',' : '') . $out[1];
+		}
+		$items['debug'] = $debug ? $debug : 'none';
+		foreach (explode(',', $items['debug']) as $ok) {
+			$items[$ok] = true;
+		}
 	}
 	$is_debug = cfg('debug') || user_access('access debugging program');
-	return ($is_debug && $key == 'debug') ? $items : ($is_debug && array_key_exists($key,$items));
+	return $is_debug && $key == 'debug'
+		? $items
+		: $is_debug && array_key_exists($key, $items);
 }
 
 /**
@@ -1060,46 +1409,65 @@ function debug($key = null) {
  * @param string $options
  * @return mixed True/False/array
  */
-function menu($path = null, $title = null, $module = null, $method = null, $arg = [], $access = null, $type = null, $options = null) {
+function menu(
+	$path = null,
+	$title = null,
+	$module = null,
+	$method = null,
+	$arg = [],
+	$access = null,
+	$type = null,
+	$options = null
+) {
 	/**
-	* Items store format
-	* [
-	*		path' => 'paper/list', // eg. *=any , *0=all numeric
-	*	 	'title' => 'Paper topic listing',
-	* 	'call' => [
-  *			'module' => 'topic',
-	* 		'class' => 'topic',
-	* 		'method' => 'listing',
-	*			'arg' => []
-	*		],
-	*		'access' => 'access papers',
-	*		'type' => 'static'
-	* ]
-	*/
+	 * Items store format
+	 * [
+	 *		path' => 'paper/list', // eg. *=any , *0=all numeric
+	 *	 	'title' => 'Paper topic listing',
+	 * 	'call' => [
+	 *			'module' => 'topic',
+	 * 		'class' => 'topic',
+	 * 		'method' => 'listing',
+	 *			'arg' => []
+	 *		],
+	 *		'access' => 'access papers',
+	 *		'type' => 'static'
+	 * ]
+	 */
 	static $menuItems = [];
 	static $is_sort = false;
 
 	// Set path menu item
-	if ( $path && isset($title) && isset($module) ) {
-		$q = q(0,'all');
+	if ($path && isset($title) && isset($module)) {
+		$q = q(0, 'all');
 		//		if ($path=='ibuy/*0') echo $path.print_o($q,'$q');
-		if (!(strpos($path,'*') === false)) {
-			$paths=explode('/',$path);
+		if (!(strpos($path, '*') === false)) {
+			$paths = explode('/', $path);
 			foreach ($paths as $i => $v) {
-				if ($v === '*' && isset($q[$i])) $paths[$i] = $q[$i];
-				else if ($v == '*0' && isset($q[$i]) && is_numeric($q[$i])) $paths[$i] = $q[$i];
+				if ($v === '*' && isset($q[$i])) {
+					$paths[$i] = $q[$i];
+				} elseif ($v == '*0' && isset($q[$i]) && is_numeric($q[$i])) {
+					$paths[$i] = $q[$i];
+				}
 			}
-			$path = implode('/',$paths);
+			$path = implode('/', $paths);
 
 			// not set menu if path not equal to left of request string
-			if (!preg_match('/^'.preg_quote($path,'/').'/',q())) return false;
+			if (!preg_match('/^' . preg_quote($path, '/') . '/', q())) {
+				return false;
+			}
 
 			// not set menu if this path was ready set
-			if (array_key_exists($path, $menuItems)) return false;
+			if (array_key_exists($path, $menuItems)) {
+				return false;
+			}
 		}
 
-		if (is_string($arg)) $arg = explode('/',$arg);
-		else if (is_null($arg)) $arg = [];
+		if (is_string($arg)) {
+			$arg = explode('/', $arg);
+		} elseif (is_null($arg)) {
+			$arg = [];
+		}
 
 		$menuItems[$path] = [
 			'path' => $path,
@@ -1107,7 +1475,7 @@ function menu($path = null, $title = null, $module = null, $method = null, $arg 
 			'call' => ['module' => $module, 'method' => $method, 'arg' => $arg],
 			'access' => $access,
 			'type' => $type,
-			'options' => $options,
+			'options' => $options
 		];
 
 		$is_sort = false;
@@ -1118,14 +1486,18 @@ function menu($path = null, $title = null, $module = null, $method = null, $arg 
 		krsort($menuItems);
 		$is_sort = true;
 	}
-	if (!isset($path)) return $menuItems;
+	if (!isset($path)) {
+		return $menuItems;
+	}
 
 	// Return request menu item
 	if (isset($path)) {
 		foreach ($menuItems as $mnu) {
 			$pattern = preg_quote($mnu['path'], '/');
-			if (preg_match('/^('.$pattern.')/', $path)) {
-				$mnu['call']['arg'] = is_numeric($mnu['call']['arg']) ? q($mnu['call']['arg'],'all') : $mnu['call']['arg'];
+			if (preg_match('/^(' . $pattern . ')/', $path)) {
+				$mnu['call']['arg'] = is_numeric($mnu['call']['arg'])
+					? q($mnu['call']['arg'], 'all')
+					: $mnu['call']['arg'];
 				return $mnu;
 			}
 		}
@@ -1143,13 +1515,13 @@ function menu($path = null, $title = null, $module = null, $method = null, $arg 
 function location($url = null, $get = null, $frement = null, $str = null) {
 	//	if (_AJAX) return $str;
 	// echo '$url = '.$url.'</br />';
-	if (!preg_match('/^(http:\/\/|https:\/\/|ftp:\/\/)/i',$url)) {
+	if (!preg_match('/^(http:\/\/|https:\/\/|ftp:\/\/)/i', $url)) {
 		// $url=cfg('domain').url($url,$get,$frement); // Not use cfg('domain') if bug , uncomment this line
 		$url = url($url, $get, $frement);
 	}
 	// echo $url;
-	header('Location: '.$url);
-	die;
+	header('Location: ' . $url);
+	die();
 }
 
 /**
@@ -1162,7 +1534,7 @@ function location($url = null, $get = null, $frement = null, $str = null) {
 function post($key = null, $flag = _TRIM) {
 	static $count = 0;
 	$post = $_REQUEST;
-	if ( is_long($key) ) {
+	if (is_long($key)) {
 		$flag = $key;
 		unset($key);
 	}
@@ -1173,11 +1545,15 @@ function post($key = null, $flag = _TRIM) {
 
 	// echo (++$count).'. '.date('H:i:s').' key = '.$key.' flag = '.$flag.' access = '.user_access('input format type script').'<br>';
 
-	if (!user_access('input format type script')) $flag = $flag + _STRIPTAG;
+	if (!user_access('input format type script')) {
+		$flag = $flag + _STRIPTAG;
+	}
 
-	if ($flag) $post = Arrays::convert($post, $flag);
+	if ($flag) {
+		$post = Arrays::convert($post, $flag);
+	}
 
-	if ( isset($key) ) {
+	if (isset($key)) {
 		return isset($post[$key]) ? $post[$key] : null;
 	} else {
 		return $post;
@@ -1196,10 +1572,15 @@ function htmlview($html, $title = null, $line_no = true) {
 	$code = explode("\n", trim($html));
 	$i = 1;
 	$ret = '<div style="background:#fff;color:#000;">';
-	if ($title) $ret .= '<h2>'.stripslashes($title).'</h2>';
+	if ($title) {
+		$ret .= '<h2>' . stripslashes($title) . '</h2>';
+	}
 	foreach ($code as $line => $syntax) {
-		if ($line_no) $ret .= '<font color="gray"><em>'.$i.' : </em></font> ';
-		$ret .= str_replace('&nbsp;',' ',highlight_string($syntax,true)).'<br />';
+		if ($line_no) {
+			$ret .= '<font color="gray"><em>' . $i . ' : </em></font> ';
+		}
+		$ret .=
+			str_replace('&nbsp;', ' ', highlight_string($syntax, true)) . '<br />';
 		$i++;
 	}
 	$ret .= '</div>';
@@ -1218,7 +1599,7 @@ function error($code, string $message, $detail = null) {
 	$message = showError([
 		'template' => 'error',
 		'Title' => $message,
-		'Message' => isset($detail) ? $detail : '',
+		'Message' => isset($detail) ? $detail : ''
 	]);
 	debugMsg('clear');
 
@@ -1229,7 +1610,10 @@ function error($code, string $message, $detail = null) {
 		]);
 	}
 
-	return new ErrorMessage(['responseCode' => $code, 'errorMessage' => $message]);
+	return new ErrorMessage([
+		'responseCode' => $code,
+		'errorMessage' => $message
+	]);
 }
 
 /**
@@ -1240,12 +1624,14 @@ function error($code, string $message, $detail = null) {
 function success($message) {
 	if (is_object($message) || is_array($message)) {
 		$message = (array) $message;
-		if (!$message['responseCode']) $message['responseCode'] = _HTTP_OK;
+		if (!$message['responseCode']) {
+			$message['responseCode'] = _HTTP_OK;
+		}
 		$result = new Message($message);
 	} else {
 		$result = new Message([
 			'responseCode' => _HTTP_OK,
-			'text' => $message,
+			'text' => $message
 		]);
 	}
 	return $result;
@@ -1269,13 +1655,19 @@ function isApiRequest() {
 function apiError($code, string $message, $debugMsg = null): object {
 	// Generate debug message
 	if (isset($debugMsg) && user_access('access debugging program')) {
-		$callFrom = debug_backtrace()[0]['file'].' @line '.debug_backtrace()[0]['line'];
+		$callFrom =
+			debug_backtrace()[0]['file'] . ' @line ' . debug_backtrace()[0]['line'];
 		if (is_array($debugMsg)) {
-			foreach ($debugMsg as $key => $value) $message .= (new DebugMsg($value, null, $callFrom))->build();
-		} else if (is_object($debugMsg)) $message .= (new DebugMsg($debugMsg, null, $callFrom))->build();
-		else $message .= (new DebugMsg($debugMsg, null, $callFrom))->build();
+			foreach ($debugMsg as $key => $value) {
+				$message .= new DebugMsg($value, null, $callFrom)->build();
+			}
+		} elseif (is_object($debugMsg)) {
+			$message .= new DebugMsg($debugMsg, null, $callFrom)->build();
+		} else {
+			$message .= new DebugMsg($debugMsg, null, $callFrom)->build();
+		}
 	}
-	
+
 	if (strtolower($message) === 'access denied') {
 		LogModel::save([
 			'module' => 'system',
@@ -1283,7 +1675,9 @@ function apiError($code, string $message, $debugMsg = null): object {
 		]);
 	}
 
-	if ($code) http_response_code($code);
+	if ($code) {
+		http_response_code($code);
+	}
 
 	return (object) [
 		'responseCode' => $code,
@@ -1292,7 +1686,7 @@ function apiError($code, string $message, $debugMsg = null): object {
 		'code' => $code,
 		'message' => $message,
 		'errors' => (object) []
-		];
+	];
 }
 
 /**
@@ -1318,55 +1712,90 @@ function apiSuccess($message): object {
  * @param string $module
  * @return ?string
  */
-function message($type = null, $text = [], $module = null, $options = '{class: "signform -accessdenied"}'): object|string|null {
+function message(
+	$type = null,
+	$text = [],
+	$module = null,
+	$options = '{class: "signform -accessdenied"}'
+): object|string|null {
 	if (is_array($type)) {
 		$args = $type;
 		unset($type);
 	} else {
-		$args = ['type' => $type, 'text' => $text, 'module' => $module, 'options' => $options];
+		$args = [
+			'type' => $type,
+			'text' => $text,
+			'module' => $module,
+			'options' => $options
+		];
 	}
 
-	if (!empty($args['text']) && is_string($args['text'])) $args['text'] = [$args['text']];
-	if (!empty($args['msg']) && is_string($args['msg'])) $args['text'] = [$args['msg']];
+	if (!empty($args['text']) && is_string($args['text'])) {
+		$args['text'] = [$args['text']];
+	}
+	if (!empty($args['msg']) && is_string($args['msg'])) {
+		$args['text'] = [$args['msg']];
+	}
 
-	if (empty($args['text'])) return null;
-
+	if (empty($args['text'])) {
+		return null;
+	}
 
 	$is_accessdenied = false;
 
 	$ret = '';
 	$errmsg = '';
 	if ($args['type']) {
-		$ret .= '<div class="messages -'.($args['type'] ? $args['type'] : 'status').'">'._NL;
-		$ret .= '<dl>'._NL;
+		$ret .=
+			'<div class="messages -'
+			. ($args['type'] ? $args['type'] : 'status')
+			. '">'
+			. _NL;
+		$ret .= '<dl>' . _NL;
 	}
 	foreach ($args['text'] as $item) {
-		list($key) = explode(':',$item);
-		$description = trim(substr($item,strlen($key)+1));
+		[$key] = explode(':', $item);
+		$description = trim(substr($item, strlen($key) + 1));
 		if (strtolower($key) == 'access denied') {
 			$is_accessdenied = true;
 			break;
 		}
 		$key = tr(trim($key));
-		if (empty($description)) $description = R::view('error', $key);
+		if (empty($description)) {
+			$description = R::view('error', $key);
+		}
 
-		$errmsg .= '<dt>'.$key.'</dt>'._NL;
-		if ($description) $errmsg .= '<dd>'.$description .'</dd>'._NL;
+		$errmsg .= '<dt>' . $key . '</dt>' . _NL;
+		if ($description) {
+			$errmsg .= '<dd>' . $description . '</dd>' . _NL;
+		}
 	}
 	if ($args['type']) {
-		$ret .= '</dl>'._NL;
+		$ret .= '</dl>' . _NL;
 	}
 	$ret .= $errmsg;
 	if ($args['type']) {
-		$ret .= '</div><!--message-->'._NL._NL;
+		$ret .= '</div><!--message-->' . _NL . _NL;
 	}
 
 	// Show signform for access denied
 	if ($is_accessdenied) {
 		if (i()->ok) {
 			$ret = '<div id="login" class="login -accessdenied -sg-text-center">';
-			$ret .= '<div class=""><h3 style="margin: 0;">'.tr('Hello').' '.i()->name.'</h3></div><p class="notify class="-sg-clearfix" style="margin: 0;">'.tr('Sorry!!! Access denied. Please contact web administrator.','ขออภัย!!! สิทธิ์ในการเข้าใช้งานถูกปฏิเสธ กรุณาติดต่อผู้ดูแลเว็บ').'</p>';
-			if ($description) $ret .= '<p class="notify">'.$description.'</p>';
+			$ret .=
+				'<div class=""><h3 style="margin: 0;">'
+				. tr('Hello')
+				. ' '
+				. i()->name
+				. '</h3></div><p class="notify class="-sg-clearfix" style="margin: 0;">'
+				. tr(
+					'Sorry!!! Access denied. Please contact web administrator.',
+					'ขออภัย!!! สิทธิ์ในการเข้าใช้งานถูกปฏิเสธ กรุณาติดต่อผู้ดูแลเว็บ'
+				)
+				. '</p>';
+			if ($description) {
+				$ret .= '<p class="notify">' . $description . '</p>';
+			}
 			$ret .= '</div>';
 		} else {
 			return R::view('signform', $options);
@@ -1383,43 +1812,131 @@ function message($type = null, $text = [], $module = null, $options = '{class: "
 	return $ret;
 }
 
-function rateLimit($limit = 60, $seconds = 60, $key = '') {
+/**
+ * Access rate limit for anonymous page and API requests, counted per IP in %system_ratelimit%
+ */
+function rateLimit(): void {
+	$config = cfg('system')->rateAccessLimit;
 	$ip = $_SERVER['REMOTE_ADDR'];
-	$identifier = 'rateLimit:'.$ip.($key ? ':'.$key : '');
-	$now = time();
 
-	if (!isset($_SESSION[$identifier])) {
-		$_SESSION[$identifier] = [
-			'count' => 1,
-			'start' => $now
-		];
-		return true;
+	if (
+		in_array($ip, (array) $config->ipWhitelist, true) ||
+		UserModel::isSignedIn()
+	) {
+		return;
 	}
 
-	$data = $_SESSION[$identifier];
+	try {
+		$now = time();
+		$window = max(1, (int) $config->waitSeconds);
+		$blockSeconds = (int) $config->blockSeconds;
 
-	if ($now - $data['start'] > $seconds) {
-		// Reset window
-		$_SESSION[$identifier] = [
-			'count' => 1,
-			'start' => $now
-		];
-		return true;
+		$row = \DB::select(
+			'SELECT `windowStart`, `currCount`, `prevCount`, `blockedUntil` FROM %system_ratelimit% WHERE `ip` = :ip LIMIT 1',
+			var: [':ip' => $ip]
+		);
+		$windowStart = intval($row->windowStart ?? $now);
+		$currCount = intval($row->currCount ?? 0);
+		$prevCount = intval($row->prevCount ?? 0);
+		$blockedUntil = intval($row->blockedUntil ?? 0);
+
+		if ($blockedUntil > $now) {
+			if ($config->extendBlockOnRequest) {
+				$blockedUntil = $now + $blockSeconds;
+				\DB::query(
+					'UPDATE %system_ratelimit% SET `blockedUntil` = :blockedUntil WHERE `ip` = :ip LIMIT 1',
+					var: [':blockedUntil' => $blockedUntil, ':ip' => $ip]
+				);
+			}
+			rateLimitExceeded($blockedUntil - $now);
+		}
+
+		$periods = intdiv(max(0, $now - $windowStart), $window);
+		if ($periods >= 2) {
+			$windowStart += $periods * $window;
+			$prevCount = 0;
+			$currCount = 0;
+		} elseif ($periods === 1) {
+			$windowStart += $window;
+			$prevCount = $currCount;
+			$currCount = 0;
+		}
+
+		// Sliding window counter: previous window weighted by the part that still overlaps
+		$estimated =
+			($prevCount * ($window - ($now - $windowStart))) / $window + $currCount;
+		$exceeded = $estimated >= (int) $config->maxAccessTimes;
+		if ($exceeded) {
+			$blockedUntil = $now + $blockSeconds;
+			LogModel::save([
+				'module' => 'system',
+				'keyword' => 'Rate limit exceeded',
+				'message' =>
+					'IP : '
+					. $ip
+					. ' has exceeded '
+					. $config->maxAccessTimes
+					. ' requests per '
+					. $window
+					. ' seconds. Blocked for '
+					. $blockSeconds
+					. ' seconds.'
+			]);
+		} else {
+			$currCount++;
+		}
+
+		\DB::query(
+			'REPLACE INTO %system_ratelimit% (`ip`, `windowStart`, `currCount`, `prevCount`, `blockedUntil`) VALUES (:ip, :windowStart, :currCount, :prevCount, :blockedUntil)',
+			var: [
+				':ip' => $ip,
+				':windowStart' => $windowStart,
+				':currCount' => $currCount,
+				':prevCount' => $prevCount,
+				':blockedUntil' => $exceeded ? $blockedUntil : 0
+			]
+		);
+
+		if (random_int(1, max(1, (int) $config->cleanupDivisor)) === 1) {
+			\DB::query(
+				'DELETE FROM %system_ratelimit% WHERE `windowStart` < :old AND `blockedUntil` < :now',
+				var: [':old' => $now - 2 * $window, ':now' => $now]
+			);
+		}
+
+		if ($exceeded) {
+			rateLimitExceeded($blockSeconds);
+		}
+	} catch (Exception $exception) {
+		// Table may not exist yet while installing
+	}
+}
+
+/**
+ * Stop the request with HTTP 429: JSON for AJAX/API, rate_limit template for page load
+ */
+function rateLimitExceeded(int $retrySeconds): never {
+	$minutes = (int) ceil($retrySeconds / 60);
+	http_response_code(_HTTP_ERROR_TOO_MANY_REQUESTS);
+
+	if (_AJAX || _API) {
+		sendHeader('application/json');
+		die(
+			\SG\json_encode(
+				apiError(
+					_HTTP_ERROR_TOO_MANY_REQUESTS,
+					'Too many requests. Try again in ' . $minutes . ' minute(s).'
+				)
+			)
+		);
 	}
 
-	if ($data['count'] >= $limit) {
-		// Limit reached
-		header('HTTP/1.1 429 Too Many Requests');
-		LogModel::save([
-			'module' => 'system',
-			'keyword' => 'Rate limit exceeded',
-			'message' => 'IP : '.$ip.' has exceeded the rate limit of '.$limit.' requests per '.$seconds.' seconds. Wait for '.($seconds - ($now - $data['start'])).' seconds.'
-		]);
-		die('Rate limit exceeded. Try again later in '.($seconds - ($now - $data['start'])).' seconds.');
-	}
-
-	$_SESSION[$identifier]['count']++;
-	return true;
+	die(
+		showError([
+			'template' => 'rate_limit',
+			'Message' => 'กรุณาลองใหม่ในอีก ' . $minutes . ' นาที'
+		])
+	);
 }
 
 /**
@@ -1427,25 +1944,52 @@ function rateLimit($limit = 60, $seconds = 60, $key = '') {
  * @param string $event
  * @param mixed $arg1 ... $arg9
  */
-function event_tricker($event = null, &$arg1 = null, &$arg2 = null, &$arg3 = null, &$arg4 = null, &$arg5 = null, &$arg6 = null, &$arg7 = null, &$arg8 = null, &$arg9 = null) {
+function event_tricker(
+	$event = null,
+	&$arg1 = null,
+	&$arg2 = null,
+	&$arg3 = null,
+	&$arg4 = null,
+	&$arg5 = null,
+	&$arg6 = null,
+	&$arg7 = null,
+	&$arg8 = null,
+	&$arg9 = null
+) {
 	//debugMsg($event);
 	static $extensions = null;
 	$ret = '';
 
-	if (!isset($extensions)) $extensions = cfg('extensions') ? cfg('extensions') : [];
+	if (!isset($extensions)) {
+		$extensions = cfg('extensions') ? cfg('extensions') : [];
+	}
 	/* do extension_event_tricker */
-	if ($event && preg_match('/(.*)\.(.*)$/',$event,$out)) {
-		$event_name=$out[1];
-		$event_id=$out[2];
-		if (array_key_exists($event_name,$extensions)) {
-			$events=$extensions[$event_name];
+	if ($event && preg_match('/(.*)\.(.*)$/', $event, $out)) {
+		$event_name = $out[1];
+		$event_id = $out[2];
+		if (array_key_exists($event_name, $extensions)) {
+			$events = $extensions[$event_name];
 			// set for pass by reference
-			$args = [$event_id,&$arg1,&$arg2,&$arg3,&$arg4,&$arg5,&$arg6,&$arg7,&$arg8,&$arg9];
+			$args = [
+				$event_id,
+				&$arg1,
+				&$arg2,
+				&$arg3,
+				&$arg4,
+				&$arg5,
+				&$arg6,
+				&$arg7,
+				&$arg8,
+				&$arg9
+			];
 			foreach ($events as $e) {
-				$event_func=str_replace('.','_',$e);
+				$event_func = str_replace('.', '_', $e);
 				SgCore::loadExtension($event_func);
-				if (function_exists($event_func)) $ret=call_user_func_array($event_func,$args);
-				else cfg('extension_error',$event_func.' not exists');
+				if (function_exists($event_func)) {
+					$ret = call_user_func_array($event_func, $args);
+				} else {
+					cfg('extension_error', $event_func . ' not exists');
+				}
 			}
 		}
 	}
@@ -1457,14 +2001,24 @@ function event_tricker($event = null, &$arg1 = null, &$arg2 = null, &$arg3 = nul
  * @param mixed $value
  * @return mixed
  */
-function __trim(&$value) {$value = is_string($value) ? trim($value):$value;}
+function __trim(&$value) {
+	$value = is_string($value) ? trim($value) : $value;
+}
 
-function __htmlspecialchars(mixed &$value) {$value = is_string($value) ? htmlspecialchars($value):$value;}
+function __htmlspecialchars(mixed &$value) {
+	$value = is_string($value) ? htmlspecialchars($value) : $value;
+}
 
 function __is_serialized(mixed $val) {
-	if (!is_string($val)){ return false; }
-	if (trim($val) == '') { return false; }
-	if (preg_match('/^(i|s|a|o|d|b):(.*);/si',$val)) { return true; }
+	if (!is_string($val)) {
+		return false;
+	}
+	if (trim($val) == '') {
+		return false;
+	}
+	if (preg_match('/^(i|s|a|o|d|b):(.*);/si', $val)) {
+		return true;
+	}
 	return false;
 }
 ?>

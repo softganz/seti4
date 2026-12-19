@@ -2,7 +2,7 @@
 	"dev": {
 		"created": "2024-05-15",
 		"lastModify": "2026-12-19",
-		"version": 18
+		"version": 19
 	},
 	"autoLoader": {
 		"items": {
@@ -47,7 +47,11 @@
 		},
 		"rateAccessLimit": {
 			"maxAccessTimes": 60,
-			"waitSeconds": 60
+			"waitSeconds": 60,
+			"blockSeconds": 300,
+			"extendBlockOnRequest": false,
+			"cleanupDivisor": 100,
+			"ipWhitelist": []
 		},
 		"createDistance": [],
 		"loginToken": {

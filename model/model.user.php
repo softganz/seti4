@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-19
- * Version  :: 40
+ * Version  :: 41
  *
  * @param int $userId
  *
@@ -461,6 +461,35 @@ class UserModel {
 		// session_destroy();
 
 	return $result;
+	}
+
+	/**
+	 * Signed-in state from Authorization header, token or cookie without side effects
+	 */
+	public static function isSignedIn(): bool {
+		$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+		$token = \Request::all('token');
+		$cookieId = $_COOKIE[cfg('cookie.id')] ?? null;
+		$cookieUser = $_COOKIE[cfg('cookie.u')] ?? null;
+
+		$isCookie = false;
+		if ($authHeader) {
+			$cacheId = 'user:'.(explode(' ', $authHeader, 2)[1] ?? '');
+		} else if ($token && is_string($token)) {
+			$cacheId = 'user:'.$token;
+		} else if ($cookieId && $cookieUser) {
+			$cacheId = 'user:'.$cookieId;
+			$isCookie = true;
+		} else {
+			return false;
+		}
+
+		$cache = Cache::get($cacheId);
+		if (!$cache || $cache->remain <= 0) return false;
+		if (!$isCookie) return true;
+
+		return $cache->data->username == $cookieUser
+			&& (!cfg('member.signin.checkip') || $cache->data->ip == $_SERVER['REMOTE_ADDR']);
 	}
 
 	/**

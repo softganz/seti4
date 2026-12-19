@@ -1,0 +1,21 @@
+<section
+	class="error-rate-limit"
+	role="alert"
+	aria-labelledby="rate-limit-title"
+>
+	<header>
+		<i
+			class="material-symbols-outlined icon -material -error"
+			aria-hidden="true"
+			>block</i
+		>
+		<h1 class="-title" id="rate-limit-title">
+			ขออภัย คุณเข้าใช้งานเกินลิมิตที่กำหนดไว้
+		</h1>
+	</header>
+	<p>
+		คุณเข้าถึงเว็บเกินจำนวนลิมิตที่กำหนดไว้ กรุณากลับเข้ามาใหม่เมื่อพ้นกำหนดเวลา
+		หากคิดว่านี่เป็นข้อผิดพลาด กรุณาติดต่อผู้ดูแลระบบ
+	</p>
+	<p>{{ .Message }}</p>
+</section>
