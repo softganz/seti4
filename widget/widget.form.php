@@ -3,8 +3,8 @@
  * Widget   :: Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-11
- * Version  :: 70
+ * Modified :: 2026-12-19
+ * Version  :: 71
  *
  * @uses new Form([key => value,...])
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -14,30 +14,30 @@
  *		- (Object) [tagName => String, children = Array]
  */
 
-class Form extends Widget {
+class Form extends \Widget {
 	protected string $widgetName = 'Form';
 	protected string $version = '0.0.41';
 	protected ?string $tagName = 'form';
-	public $method = 'POST';
+	public string $method = 'POST';
 	public ?string $enctype = null;
 	public ?string $action = null;
 	public ?string $variable = null;
 	public bool $readonly = false;
 	public bool $checkValid = false;
-	public mixed $leading = null; // @deprecated
-	public mixed $trailing = null; // @deprecated
+	public bool $disableOnSubmit = false;
 	public mixed $title = null;
 	public mixed $description = null;
 	public mixed $footer = null;
-	public bool $disableOnSubmit = false;
 	public bool $debug = false;
 	public mixed $onSubmit = null;
 	public mixed $onFormSubmit = null;
+	public mixed $leading = null; // @deprecated
+	public mixed $trailing = null; // @deprecated
 	public ?object $config = null; // @deprecated
 	public array $formArray = []; // @deprecated
 
 	function __construct(
-		$args = [],
+		?array $args = [],
 		?string $id = null,
 		?string $class = null,
 		?string $style = null,
@@ -46,6 +46,7 @@ class Form extends Widget {
 		?string $variable = null,
 		?string $enctype = null,
 		?bool $checkValid = false,
+		?bool $disableOnSubmit = false,
 		?string $rel = null,
 		?string $done = null,
 		?bool $debug = false,
@@ -55,7 +56,6 @@ class Form extends Widget {
 	) {
 		$this->initConfig();
 		if (is_object($args) || is_array($args)) {
-			$args = is_array($args) ? (object) $args : $args;
 			parent::__construct(
 				array_replace(
 					[
@@ -67,6 +67,7 @@ class Form extends Widget {
 						'variable' => $variable,
 						'enctype' => $enctype,
 						'checkValid' => $checkValid,
+						'disableOnSubmit' => $disableOnSubmit,
 						'rel' => $rel,
 						'done' => $done,
 						'footer' => $footer,
@@ -492,6 +493,8 @@ class Form extends Widget {
 						'action',
 						'variable',
 						'readonly',
+						'checkValid',
+						'disableOnSubmit',
 						'config',
 						'widgetName',
 						'tagName',
@@ -517,26 +520,26 @@ class Form extends Widget {
 		$this->config = is_array($this->config)
 			? (object) $this->config
 			: $this->config;
-		$this->readonly = SG\getFirst(
+		$this->readonly = \SG\getFirst(
 			$this->readonly,
 			$this->config->readonly ?? null
 		);
-		$this->variable = SG\getFirst(
+		$this->variable = \SG\getFirst(
 			$this->variable,
 			$this->config->variable ?? null
 		);
-		$this->enctype = SG\getFirst(
+		$this->enctype = \SG\getFirst(
 			$this->enctype,
 			$this->config->enctype ?? null
 		);
-		$this->method = SG\getFirst($this->method, $this->config->method ?? null);
-		$this->action = SG\getFirst($this->action, $this->config->action ?? null);
-		$this->checkValid = SG\getFirst(
+		$this->method = \SG\getFirst($this->method, $this->config->method ?? null);
+		$this->action = \SG\getFirst($this->action, $this->config->action ?? null);
+		$this->checkValid = \SG\getFirst(
 			$this->checkValid,
-			$this->data['data-checkValid'] ?? null,
-			$this->data['data-checkvalid'] ?? null
+			$this->data['data-checkValid'] ?? false,
+			$this->data['data-checkvalid'] ?? false
 		);
-		$this->title = SG\getFirst($this->title, $this->config->title ?? null);
+		$this->title = \SG\getFirst($this->title, $this->config->title ?? null);
 
 		unset($this->config->data['rel']);
 
@@ -763,20 +766,20 @@ class Form extends Widget {
 		);
 
 		// Fallback attribute
-		$formElement->preText = SG\getFirst(
+		$formElement->preText = \SG\getFirst(
 			$formElement->preText,
 			$formElement->pretext ?? null
 		);
-		$formElement->attribute = SG\getFirst(
+		$formElement->attribute = \SG\getFirst(
 			$formElement->attribute,
 			$formElement->attr ?? null,
 			[]
 		);
-		$formElement->postText = SG\getFirst(
+		$formElement->postText = \SG\getFirst(
 			$formElement->postText,
 			$formElement->posttext ?? null
 		);
-		$formElement->maxLength = SG\getFirst(
+		$formElement->maxLength = \SG\getFirst(
 			$formElement->maxLength,
 			$formElement->maxlength ?? null
 		);
@@ -794,7 +797,7 @@ class Form extends Widget {
 		$containerClass = '';
 
 		if ($formElement->config) {
-			$formElement->config = SG\json_decode($formElement->config);
+			$formElement->config = \SG\json_decode($formElement->config);
 		}
 
 		if ($formElement->id) {
@@ -824,7 +827,9 @@ class Form extends Widget {
 			is_string($formElement->container) &&
 			substr($formElement->container, 0, 1) == '{'
 		) {
-			$formElement->container = (array) SG\json_decode($formElement->container);
+			$formElement->container = (array) \SG\json_decode(
+				$formElement->container
+			);
 		}
 
 		$isFormGroup = preg_match(
@@ -1612,13 +1617,13 @@ class Form extends Widget {
 						'<button'
 						. (isset($button['type']) ? ' type="' . $button['type'] . '"' : '')
 						. ' name="'
-						. SG\getFirst($button['name'], is_string($key) ? $key : $name)
+						. \SG\getFirst($button['name'], is_string($key) ? $key : $name)
 						. '"'
 						. ' class="btn'
 						. ($button['class'] ? ' ' . $button['class'] : '')
 						. '"'
 						. ' value="'
-						. SG\getFirst(
+						. \SG\getFirst(
 							$button['btnvalue'],
 							htmlspecialchars(strip_tags($button['value']))
 						)
@@ -1847,9 +1852,9 @@ class Form extends Widget {
 		?object $formElement
 	) {
 		$times = [];
-		$start_time = SG\getFirst($formElement->start, 0);
-		$end_time = SG\getFirst($formElement->end, 24);
-		$step_time = SG\getFirst($formElement->step, 15);
+		$start_time = \SG\getFirst($formElement->start, 0);
+		$end_time = \SG\getFirst($formElement->end, 24);
+		$step_time = \SG\getFirst($formElement->step, 15);
 		for ($hr = $start_time; $hr < $end_time; $hr++) {
 			for ($min = 0; $min < 60; $min += $step_time) {
 				$times[] = sprintf('%02d', $hr) . ':' . sprintf('%02d', $min);
@@ -1886,9 +1891,9 @@ class Form extends Widget {
 		?string $name,
 		?object $formElement
 	) {
-		$start_time = SG\getFirst($formElement->start, 0);
-		$end_time = SG\getFirst($formElement->end, 24);
-		$step_time = SG\getFirst($formElement->step, 15);
+		$start_time = \SG\getFirst($formElement->start, 0);
+		$end_time = \SG\getFirst($formElement->end, 24);
+		$step_time = \SG\getFirst($formElement->step, 15);
 		$ret =
 			'<select id="'
 			. $tag_id
