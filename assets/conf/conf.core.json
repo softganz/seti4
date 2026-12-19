@@ -43,7 +43,7 @@
 			"maxLoginTimes": 5,
 			"maxIpTimes": 20,
 			"waitSeconds": 120,
-			"waitIpSeconds": 120
+			"waitIpSeconds": 900
 		},
 		"rateLimit": {
 			"limit": 60,
