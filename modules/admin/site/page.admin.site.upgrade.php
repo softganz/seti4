@@ -1,15 +1,17 @@
 <?php
-function admin_site_upgrade($self) {
+function admin_site_upgrade(mixed $self) {
 	$self->theme->title = 'Site Upgrade';
-	$post = post('upgrade');
+	$post = \Request::all('upgrade');
+	$start = \Request::all('start');
 	$forceVersion = is_array($post) ? $post['func'] : [];
+	$upgrade_file = [];
 
 	if (post('cancel')) {
 		location('admin/site');
 	}
 	if (post('force'));
 
-	$ret .=
+	$ret =
 		'<h3>Site Upgrade from version '
 		. cfg('version.install')
 		. ' to '
@@ -44,7 +46,7 @@ function admin_site_upgrade($self) {
 	asort($upgrade_file);
 	$d->close();
 
-	if ($_POST['start']) {
+	if ($start) {
 		$ret .= '<h3>Start upgrading....</h3>';
 		set_time_limit(0);
 

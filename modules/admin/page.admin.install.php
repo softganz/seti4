@@ -793,6 +793,15 @@ class AdminInstall extends Page {
 			PRIMARY KEY (`orgId`,`docName`)
 		);';
 
+		$query->user_attempts = 'CREATE TABLE IF NOT EXISTS %user_attempts% (
+			`ip` varchar(45) NOT NULL,
+			`uid` int(10) unsigned NOT NULL DEFAULT 0,
+			`attempts` int(10) unsigned NOT NULL DEFAULT 0,
+			`firstAt` int(10) unsigned NOT NULL DEFAULT 0,
+			`blockedUntil` int(10) unsigned NOT NULL DEFAULT 0,
+			PRIMARY KEY (`ip`, `uid`)
+		);';
+
 		// create table with prefix
 		foreach ($query as $table => $stmt) {
 			if (!DB::tableExists('%' . $table . '%')) {

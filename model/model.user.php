@@ -464,6 +464,50 @@ class UserModel {
 	}
 
 	/**
+	 * Remaining seconds of the sign-in block: uid 0 is the IP tier, other uid is the (IP, user) tier
+	 */
+	private static function attemptBlockedSeconds(string $ip, int $uid): int {
+		$row = \DB::select(
+			'SELECT `blockedUntil` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
+			var: [':ip' => $ip, ':uid' => $uid]
+		);
+		return max(0, intval($row->blockedUntil ?? 0) - time());
+	}
+
+	/**
+	 * Count a failed sign-in for the IP tier (uid 0) or the (IP, user) tier, block when maxTimes is reached within wait
+	 */
+	private static function recordAttempt(string $ip, int $uid): void {
+		$limit = cfg('system')->rateLoginLimit;
+		$isIpTier = $uid === 0;
+		$maxTimes = $isIpTier ? $limit->maxIpTimes : $limit->maxLoginTimes;
+		$waitSeconds = $isIpTier ? $limit->waitIpSeconds : $limit->waitSeconds;
+		$now = time();
+		$row = \DB::select(
+			'SELECT `attempts`, `firstAt` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
+			var: [':ip' => $ip, ':uid' => $uid]
+		);
+		$firstAt = intval($row->firstAt ?? 0);
+		$inWindow = $now - $firstAt < $waitSeconds;
+		$attempts = $inWindow ? intval($row->attempts ?? 0) + 1 : 1;
+
+		\DB::query(
+			'REPLACE INTO %user_attempts% (`ip`, `uid`, `attempts`, `firstAt`, `blockedUntil`) VALUES (:ip, :uid, :attempts, :firstAt, :blockedUntil)',
+			var: [
+				':ip' => $ip,
+				':uid' => $uid,
+				':attempts' => $attempts,
+				':firstAt' => $inWindow ? $firstAt : $now,
+				':blockedUntil' => $attempts >= $maxTimes ? $now + $waitSeconds : 0,
+			]
+		);
+	}
+
+	private static function clearAttempt(string $ip, int $uid): void {
+		\DB::query('DELETE FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid', var: [':ip' => $ip, ':uid' => $uid]);
+	}
+
+	/**
 	 * Sign in process
 	 *
 	 * @param string $username
@@ -486,6 +530,17 @@ class UserModel {
 			return apiError(_HTTP_ERROR_SERVER_ERROR, 'Password sign-in is unavailable.');
 		}
 
+		$ip = (string) GetEnv('REMOTE_ADDR');
+		$blockedSeconds = self::attemptBlockedSeconds($ip, 0);
+		if ($blockedSeconds > 0) {
+			LogModel::save([
+				'module' => 'user',
+				'keyword' => 'Sign in blocked',
+				'message' => 'IP '.$ip.' blocked for '.$blockedSeconds.' seconds'
+			]);
+			return apiError(_HTTP_ERROR_TOO_MANY_REQUESTS, 'Too many failed sign-in attempts. Try again in '.$blockedSeconds.' seconds.');
+		}
+
 		// Check username is email
 		if (preg_match('/\@/', $username)) {
 			$username = \DB::select(
@@ -502,6 +557,7 @@ class UserModel {
 		//TODO: Bug ตอนลงทะเบียนสมาชิกใหม่ จะไม่สามารถดึงค่าจากฐานข้อมูลผ่าน function ได้
 
 		if (!in_array($rs->status, ['enable',1])) {
+			self::recordAttempt($ip, 0);
 			LogModel::save([
 				'module' => 'user',
 				'keyword' => 'Invalid signin',
@@ -510,9 +566,19 @@ class UserModel {
 			return apiError(_HTTP_ERROR_FORBIDDEN, 'User not exists or disabled.');
 		}
 
+		$uid = intval($rs->uid);
+		$blockedSeconds = self::attemptBlockedSeconds($ip, $uid);
+		if ($blockedSeconds > 0) {
+			LogModel::save([
+				'module' => 'user',
+				'keyword' => 'Sign in blocked',
+				'message' => 'user '.$username.' from IP '.$ip.' blocked for '.$blockedSeconds.' seconds'
+			]);
+			return apiError(_HTTP_ERROR_TOO_MANY_REQUESTS, 'Too many failed sign-in attempts. Try again in '.$blockedSeconds.' seconds.');
+		}
+
 		// sign in password error -> log
 		if (!self::verifyPassword($password, $rs->password)) {
-			$ip = GetEnv('REMOTE_ADDR');
 			\DB::query(
 				'UPDATE %users% SET tries = tries+1, remote_ip = :ip , date_tries = NOW() WHERE username = :username LIMIT 1',
 				var: [
@@ -525,8 +591,12 @@ class UserModel {
 				'keyword' => 'Invalid signin',
 				'message' => $username.' incorrect password'
 			]);
+			self::recordAttempt($ip, 0);
+			self::recordAttempt($ip, $uid);
 			return false;
 		}
+
+		self::clearAttempt($ip, $uid);
 
 		// Migrate legacy password or hash of a previous algorithm
 		try {
@@ -789,6 +859,11 @@ class UserModel {
 			}
 
 			$result = UserModel::signInProcess($username,$password,$cookielength);
+
+			if (isset($result->errorMessage)) {
+				$user->signInResult = $result->errorMessage;
+				return $user;
+			}
 
 			if ($result === false) {
 				$user->signInResult = tr('Invalid user signin');

@@ -39,6 +39,12 @@
 		"logApiCounter": true,
 		"noLogCounterUrl": [],
 		"maxDbConnectionTime": 1,
+		"rateLoginLimit": {
+			"maxLoginTimes": 5,
+			"maxIpTimes": 20,
+			"waitSeconds": 120,
+			"waitIpSeconds": 120
+		},
 		"rateLimit": {
 			"limit": 60,
 			"seconds": 60
