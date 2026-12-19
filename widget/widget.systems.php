@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-18
- * Version  :: 143
+ * Modified :: 2026-12-19
+ * Version  :: 144
  *
  * @uses new Widget([key => value,...])
  */
@@ -673,6 +673,7 @@ class Header extends Widget {
 		mixed $subTitle = null,
 		mixed $leading = null,
 		mixed $trailing = null,
+		?string $mainAxisAlignment = null,
 		?string $crossAxisAlignment = null
 	) {
 		parent::__construct(
@@ -684,6 +685,7 @@ class Header extends Widget {
 					'subTitle' => $subTitle,
 					'leading' => $leading,
 					'trailing' => $trailing,
+					'mainAxisAlignment' => $mainAxisAlignment,
 					'crossAxisAlignment' => $crossAxisAlignment
 				],
 				$args
@@ -989,7 +991,9 @@ class ListTile extends Widget {
 		?string $title = null,
 		mixed $subTitle = null,
 		mixed $leading = null,
-		mixed $trailing = null
+		mixed $trailing = null,
+		?string $mainAxisAlignment = null,
+		?string $crossAxisAlignment = null
 	) {
 		parent::__construct(
 			array_replace(
@@ -999,7 +1003,9 @@ class ListTile extends Widget {
 					'title' => $title,
 					'subTitle' => $subTitle,
 					'leading' => $leading,
-					'trailing' => $trailing
+					'trailing' => $trailing,
+					'mainAxisAlignment' => $mainAxisAlignment,
+					'crossAxisAlignment' => $crossAxisAlignment
 				],
 				$args
 			)
