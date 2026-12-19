@@ -4,14 +4,15 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
  * Modified :: 2026-12-19
- * Version  :: 71
+ * Version  :: 72
  *
- * @uses new Form([key => value,...])
+ * @uses new Form(key: value,...)
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
  *	Form Children: Array of
  *		- Text
- *		- new Widget([])
- *		- (Object) [tagName => String, children = Array]
+ *		- new Widget()
+ *		- inputName => Array
+ *    - new Children()
  */
 
 class Form extends \Widget {
@@ -37,7 +38,7 @@ class Form extends \Widget {
 	public array $formArray = []; // @deprecated
 
 	function __construct(
-		?array $args = [],
+		array|string|null $args = null,
 		?string $id = null,
 		?string $class = null,
 		?string $style = null,
@@ -81,10 +82,10 @@ class Form extends \Widget {
 		} else {
 			// @deprecated, use argument as array
 			$args = func_get_args();
-			$this->variable = $args[0];
-			$this->action = $args[1];
-			$this->id = $args[2];
-			$this->class = $args[3];
+			$this->variable = $args[0] ?? null;
+			$this->action = $args[1] ?? null;
+			$this->id = $args[2] ?? null;
+			$this->class = $args[3] ?? null;
 		}
 
 		// self::changeOptionsToChoice($this->children);
