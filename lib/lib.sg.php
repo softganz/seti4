@@ -3,8 +3,8 @@
  * Function :: Common Function
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-07-09
- * Modified :: 2026-12-14
- * Version  :: 18
+ * Modified :: 2026-12-19
+ * Version  :: 19
  */
 
 function sg_budget_year(?string $date): ?int {
@@ -14,30 +14,6 @@ function sg_budget_year(?string $date): ?int {
 function sg_clone($object) {
 	if (!is_object($object)) return (object) NULL;
 	return version_compare(phpversion(), '5.0') < 0 ? $object : clone($object);
-}
-
-function sg_encrypt($txt,$key){
-	srand((float)microtime()*1000000);
-	$encrypt_key = md5(rand(0,32000));
-	$ctr=0;
-	$tmp = "";
-	for ($i=0;$i<strlen($txt);$i++) {
-		if ($ctr==strlen($encrypt_key)) $ctr=0;
-		$tmp.= substr($encrypt_key,$ctr,1) . (substr($txt,$i,1) ^ substr($encrypt_key,$ctr,1));
-		$ctr++;
-	}
-	return base64_encode(_crypt_key_ed($tmp,$key));
-}
-
-function sg_decrypt($txt,$key){
-	$txt = _crypt_key_ed(base64_decode($txt),$key);
-	$tmp = "";
-	for ($i=0;$i<strlen($txt);$i++) {
-		$md5 = substr($txt,$i,1);
-		$i++;
-		$tmp.= (substr($txt,$i,1) ^ $md5);
-	}
-	return $tmp;
 }
 
 function sg_rand_password($length = 8) {

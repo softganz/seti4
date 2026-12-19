@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-19
- * Version  :: 39
+ * Version  :: 40
  *
  * @param int $userId
  *
@@ -136,8 +136,8 @@ class UserModel {
 			$secret = self::pepperSecret($version);
 			return $secret !== null && password_verify(self::pepperPassword($password, $secret), $hash);
 		}
-		// Legacy value from sg_encrypt(), accepted until rehashed on sign in
-		return $password === sg_decrypt($stored, cfg('encrypt_key'));
+		// Legacy value from self::encrypt_v1(), accepted until rehashed on sign in
+		return $password === self::decrypt_v1($stored, cfg('encrypt_key'));
 	}
 
 	/**
@@ -1035,6 +1035,30 @@ class UserModel {
 	private static function clearUserCookie() {
 		setcookie(cfg('cookie.id'), "", time() - 3600, cfg('cookie.path'), cfg('cookie.domain'));
 		setcookie(cfg('cookie.u'), "", time() - 3600, cfg('cookie.path'), cfg('cookie.domain'));
+	}
+
+	public static function encrypt_v1(string $txt, string $key){
+		srand((float) microtime() * 1000000);
+		$encrypt_key = md5(rand(0, 32000));
+		$ctr = 0;
+		$tmp = "";
+		for ($i = 0; $i < strlen($txt); $i++) {
+			if ($ctr === strlen($encrypt_key)) $ctr = 0;
+			$tmp .= substr($encrypt_key, $ctr, 1) . (substr($txt, $i, 1) ^ substr($encrypt_key,$ctr, 1));
+			$ctr++;
+		}
+		return base64_encode(_crypt_key_ed($tmp, $key));
+	}
+
+	public static function decrypt_v1(string $txt, string $key){
+		$txt = _crypt_key_ed(base64_decode($txt), $key);
+		$tmp = "";
+		for ($i = 0; $i < strlen($txt); $i++) {
+			$md5 = substr($txt, $i, 1);
+			$i++;
+			$tmp.= (substr($txt, $i, 1) ^ $md5);
+		}
+		return $tmp;
 	}
 }
 ?>

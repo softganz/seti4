@@ -3,8 +3,8 @@
  * Admin    ::Convert All User Password Encrypt Type Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-18
- * Modified :: 2026-12-18
- * Version  :: 1
+ * Modified :: 2026-12-19
+ * Version  :: 2
  *
  * @uses admin/user/password/encrypt
  */
@@ -36,7 +36,7 @@ class AdminUserPasswordEncrypt extends \Page {
 	 * return object
 	 */
 	/**
-	 * Users whose password is still sg_encrypt() value
+	 * Users whose password is still encrypt_v1() value
 	 *
 	 * return array
 	 */
@@ -63,7 +63,7 @@ class AdminUserPasswordEncrypt extends \Page {
 		$result = (object) ['converted' => 0, 'skipped' => 0, 'failed' => 0];
 
 		foreach ($this->legacyUsers() as $user) {
-			$plain = sg_decrypt($user->password, cfg('encrypt_key'));
+			$plain = \UserModel::decrypt_v1($user->password, cfg('encrypt_key'));
 			if ($plain === '') {
 				$result->failed++;
 				continue;
