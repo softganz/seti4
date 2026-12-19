@@ -3,8 +3,8 @@
  * Admin    :: Admin User API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-22
- * Modified :: 2026-11-17
- * Version  :: 10
+ * Modified :: 2026-12-19
+ * Version  :: 11
  *
  * @param int $userId
  * @param string $action
@@ -162,7 +162,11 @@ class AdminUserApi extends PageApi {
 		}
 
 		if ($data->password) {
-			$data->password = sg_encrypt($data->password, cfg('encrypt_key'));
+			try {
+				$data->password = \UserModel::hashPassword($data->password);
+			} catch (\RuntimeException $exception) {
+				return error(_HTTP_ERROR_SERVER_ERROR, $exception->getMessage());
+			}
 			unset($data->repassword);
 
 			LogModel::save([

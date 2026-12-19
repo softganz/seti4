@@ -3,13 +3,10 @@
  * User     :: Reset Password
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 20xx-xx-xx
- * Modified :: 2026-12-14
- * Version  :: 5
+ * Modified :: 2026-12-19
+ * Version  :: 6
  *
- * @param String $args
- * @return Widget
- *
- * @usage user/resetpassword
+ * @usaes user/resetpassword
  */
 
 class UserResetpassword extends Page {
@@ -66,7 +63,7 @@ class UserResetpassword extends Page {
 			'body' => new Widget([
 				'children' => [
 					// new ListTile(['title' => 'Enter new password']),
-					$error ? message('error', $error) : null,
+					// $error ? message('error', $error) : null,
 					new Form([
 						'variable' => 'resetpassword',
 						'action' => url(q()),
@@ -170,7 +167,11 @@ class UserResetpassword extends Page {
 			);
 		} //-- password <> retype
 
-		$password = sg_encrypt($post->password, cfg('encrypt_key'));
+		try {
+			$password = \UserModel::hashPassword($post->password);
+		} catch (\RuntimeException $exception) {
+			return error(_HTTP_ERROR_SERVER_ERROR, $exception->getMessage());
+		}
 
 		\DB::query(
 			'UPDATE %users% SET `password` = :password, `code` = NULL, `pwresettime` = NULL WHERE `uid` = :uid LIMIT 1',
