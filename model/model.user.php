@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-12-18
- * Version  :: 37
+ * Modified :: 2026-12-19
+ * Version  :: 39
  *
  * @param int $userId
  *
@@ -49,10 +49,64 @@ class UserModel {
 	}
 
 	/**
+	 * Split stored password into pepper version and hash
+	 * Value without `$pvN$` prefix was created before pepper was introduced (version 0)
+	 *
+	 * @return array{0: int, 1: string}
+	 */
+	public static function parsePasswordHash(string $stored): array {
+		if (preg_match('/^\$pv([1-9]\d*)\$(.+)$/s', $stored, $m)) return [(int) $m[1], $m[2]];
+		return [0, $stored];
+	}
+
+	/**
 	 * Check stored password is a one-way hash from password_hash()
 	 */
 	public static function isPasswordHash(?string $stored): bool {
-		return (bool) $stored && (str_starts_with($stored, '$2y$') || str_starts_with($stored, '$argon2id$'));
+		if (!$stored) return false;
+		[, $hash] = self::parsePasswordHash($stored);
+		return str_starts_with($hash, '$2y$') || str_starts_with($hash, '$argon2id$');
+	}
+
+	/**
+	 * Get current pepper version from config, throw when its secret is not configured
+	 */
+	public static function currentPepperVersion(): int {
+		self::assertPasswordEnabled();
+		return (int) cfg('system')->passwordPepperVersion;
+	}
+
+	/**
+	 * Password features are enabled only when the current pepper version has a secret in system.passwordPeppers
+	 */
+	public static function isPasswordEnabled(): bool {
+		$version = (int) (cfg('system')->passwordPepperVersion ?? 0);
+		return $version >= 1 && self::pepperSecret($version) !== null;
+	}
+
+	/**
+	 * Stop password functions when not enabled
+	 */
+	public static function assertPasswordEnabled(): void {
+		if (!self::isPasswordEnabled()) {
+			throw new \RuntimeException('Current password pepper is not configured in system.passwordPeppers, password functions stopped.');
+		}
+	}
+
+	/**
+	 * Get pepper secret of a version from config file (not stored in database), null when not configured
+	 */
+	public static function pepperSecret(int $version): ?string {
+		$secrets = (array) (cfg('system')->passwordPeppers ?? null);
+		$secret = $secrets[$version] ?? null;
+		return is_string($secret) && $secret !== '' ? $secret : null;
+	}
+
+	/**
+	 * Mix pepper into password before hashing, base64 keeps result under bcrypt 72-byte limit
+	 */
+	private static function pepperPassword(string $password, string $secret): string {
+		return base64_encode(hash_hmac('sha256', $password, $secret, true));
 	}
 
 	/**
@@ -68,14 +122,31 @@ class UserModel {
 	}
 
 	public static function hashPassword(string $password): string {
-		return password_hash($password, self::passwordAlgorithm());
+		$version = self::currentPepperVersion();
+		$hash = password_hash(self::pepperPassword($password, self::pepperSecret($version)), self::passwordAlgorithm());
+		return '$pv'.$version.'$'.$hash;
 	}
 
 	public static function verifyPassword(string $password, ?string $stored): bool {
+		self::assertPasswordEnabled();
 		if (empty($stored)) return false;
-		if (self::isPasswordHash($stored)) return password_verify($password, $stored);
+		[$version, $hash] = self::parsePasswordHash($stored);
+		if (self::isPasswordHash($hash)) {
+			if ($version === 0) return password_verify($password, $hash);
+			$secret = self::pepperSecret($version);
+			return $secret !== null && password_verify(self::pepperPassword($password, $secret), $hash);
+		}
 		// Legacy value from sg_encrypt(), accepted until rehashed on sign in
 		return $password === sg_decrypt($stored, cfg('encrypt_key'));
+	}
+
+	/**
+	 * Check stored password should be replaced by hash of current algorithm and pepper version
+	 */
+	public static function passwordNeedsRehash(string $stored): bool {
+		[$version, $hash] = self::parsePasswordHash($stored);
+		if (!self::isPasswordHash($hash)) return true;
+		return $version !== self::currentPepperVersion() || password_needs_rehash($hash, self::passwordAlgorithm());
 	}
 
 	public static function create(mixed $user, mixed $options = '{}') {
@@ -406,6 +477,15 @@ class UserModel {
 
 		if (empty($username) || empty($password)) return false;
 
+		if (!self::isPasswordEnabled()) {
+			LogModel::save([
+				'module' => 'user',
+				'keyword' => 'Sign in disabled',
+				'message' => 'system.passwordPeppers is not configured'
+			]);
+			return apiError(_HTTP_ERROR_SERVER_ERROR, 'Password sign-in is unavailable.');
+		}
+
 		// Check username is email
 		if (preg_match('/\@/', $username)) {
 			$username = \DB::select(
@@ -450,7 +530,7 @@ class UserModel {
 
 		// Migrate legacy password or hash of a previous algorithm
 		try {
-			if (!self::isPasswordHash($rs->password) || password_needs_rehash($rs->password, self::passwordAlgorithm())) {
+			if (self::passwordNeedsRehash($rs->password)) {
 				\DB::query(
 					'UPDATE %users% SET `password` = :password WHERE `uid` = :uid LIMIT 1',
 					var: [

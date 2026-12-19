@@ -1,8 +1,8 @@
 {
 	"dev": {
 		"created": "2024-05-15",
-		"lastModify": "2026-12-18",
-		"version": 17
+		"lastModify": "2026-12-19",
+		"version": 18
 	},
 	"autoLoader": {
 		"items": {
@@ -25,6 +25,8 @@
 	},
 	"system": {
 		"passwordEncrypt": "Argon2id", // bcrypt, Argon2id
+		"passwordPepperVersion": 1,
+		"passwordPeppers": { "1": null },
 		"logResizePhoto": false,
 		"maximumScale": 2.5,
 		"initialScale": 1.0,
