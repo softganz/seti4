@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-19
- * Version  :: 144
+ * Modified :: 2026-12-20
+ * Version  :: 145
  *
  * @uses new Widget([key => value,...])
  */
@@ -839,8 +839,26 @@ class Center extends Widget {
 	protected ?string $tagName = 'div';
 	public ?string $class = '-sg-text-center';
 
-	function __construct($args = []) {
-		parent::__construct($args);
+	function __construct(
+		$args = [],
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		mixed $child = null,
+		?array $children = []
+	) {
+		parent::__construct(
+			array_replace(
+				[
+					'id' => $id,
+					'class' => $class,
+					'style' => $style,
+					'child' => $child,
+					'children' => $children
+				],
+				$args
+			)
+		);
 	}
 } // End of class Center
 
@@ -966,6 +984,25 @@ class FloatingActionButton extends Widget {
 	protected string $version = '0.0.01';
 	protected ?string $tagName = 'div';
 	public ?array $childContainer = ['tagName' => 'div', 'class' => '-item'];
+	function __construct(
+		$args = [],
+		?string $id = null,
+		?string $class = null,
+		mixed $child = null,
+		?array $children = []
+	) {
+		parent::__construct(
+			array_replace(
+				[
+					'id' => $id,
+					'class' => $class,
+					'child' => $child,
+					'children' => $children
+				],
+				$args
+			)
+		);
+	}
 } // End of class FloatingActionButton
 
 /**
@@ -1590,7 +1627,9 @@ class Button extends Widget {
 		string|int|null $boxHeigth = null,
 		mixed $access = null,
 		?string $webviewTitle = null,
-		?string $boxType = null
+		?string $boxType = null,
+		?string $onClick = null,
+		?array $attributes = []
 	) {
 		parent::__construct(
 			array_replace(
@@ -1613,7 +1652,9 @@ class Button extends Widget {
 					'boxWidth' => $boxWidth,
 					'boxHeigth' => $boxHeigth,
 					'boxType' => $boxType,
-					'data-webview' => $webviewTitle
+					'data-webview' => $webviewTitle,
+					'onClick' => $onClick,
+					'attribute' => $attributes
 				],
 				(array) $args
 			)
