@@ -1,0 +1,55 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "prettier: check active file",
+      "type": "process",
+      "command": "${workspaceFolder}/../node_modules/.bin/prettier",
+      "args": ["--check", "${file}"],
+      "options": {
+        "cwd": "${workspaceFolder}/.."
+      },
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": [
+        {
+          "owner": "prettier",
+          "fileLocation": ["relative", "${workspaceFolder}/.."],
+          "severity": "error",
+          "pattern": {
+            "regexp": "^\\[error\\] (.+?): \\w+Error: Line (\\d+): (.*)$",
+            "file": 1,
+            "line": 2,
+            "message": 3
+          }
+        },
+        {
+          "owner": "prettier",
+          "fileLocation": ["relative", "${workspaceFolder}/.."],
+          "severity": "error",
+          "pattern": {
+            "regexp": "^\\[error\\] (.+?): SyntaxError: (.*) on line (\\d+)$",
+            "file": 1,
+            "message": 2,
+            "line": 3
+          }
+        },
+        {
+          "owner": "prettier",
+          "fileLocation": ["relative", "${workspaceFolder}/.."],
+          "severity": "error",
+          "pattern": {
+            "regexp": "^\\[error\\] (.+?): SyntaxError: (.*) \\((\\d+):(\\d+)\\)$",
+            "file": 1,
+            "message": 2,
+            "line": 3,
+            "column": 4
+          }
+        }
+      ]
+    }
+  ]
+}
