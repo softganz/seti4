@@ -6,8 +6,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
- * @modify  :: 2026-12-19
- * @version :: 74
+ * @modify  :: 2026-12-20
+ * @version :: 75
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -43,9 +43,9 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 73);
+cfg('core.version.code', 74);
 cfg('core.version', '4.5');
-cfg('core.release', '2026-12-12');
+cfg('core.release', '2026-12-20');
 cfg('core.location', ini_get('include_path'));
 cfg('core.folder', _CORE_FOLDER);
 cfg('core.config', _CONFIG_FILE);
