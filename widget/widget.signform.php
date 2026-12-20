@@ -3,8 +3,8 @@
  * Widget   :: Sign Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-07-20
- * Modified :: 2026-12-02
- * Version  :: 19
+ * Modified :: 2026-12-20
+ * Version  :: 20
  *
  * @uses new SignForm()
  */
@@ -63,27 +63,24 @@ class SignForm extends \Widget {
 	function build() {
 		$id = uniqid();
 
-		return new \Widget([
-			'tagName' => 'div',
-			'class' => 'widget-signform ' . ($this->class ? ' ' . $this->class : ''),
-			'children' => [
+		return new \Container(
+			class: 'widget-signform ' . ($this->class ? ' ' . $this->class : ''),
+			children: [
 				// $this->preText ? '<div class="-pre-text">'.$this->renderChildren([$this->preText]).'</div>' : NULL,
 				'<header><h3><i class="icon -material">login</i><span> กรณีเป็นสมาชิกเว็บอยู่แล้ว</span></h3></header>',
 				$this->preText
-					? new \Widget([
-						'children' => SG\getFirst($this->preText->children, [
-							$this->preText
-						])
-					])
+					? new \Widget(
+						children: SG\getFirst($this->preText->children, [$this->preText])
+					)
 					: null,
-				new \Form([
-					'action' => $this->formAction,
-					'id' => $this->id ? $this->id : 'signin-' . $id,
-					'class' => 'sg-form -form',
-					'checkValid' => true,
-					'rel' => 'none',
-					'done' => $this->done,
-					'children' => [
+				new \Form(
+					action: $this->formAction,
+					id: $this->id ? $this->id : 'signin-' . $id,
+					class: 'sg-form -form',
+					checkValid: true,
+					rel: 'none',
+					done: $this->done,
+					children: [
 						'username' => [
 							'type' => 'text',
 							'id' => 'username-' . $id,
@@ -138,25 +135,24 @@ class SignForm extends \Widget {
 						],
 						$this->postText ? $this->postText : null
 					] // children
-				]), // Form
+				), // Form
 				'<div class="-more">',
 				$this->showForgotButton
-					? new \Button([
-						'type' => 'link',
-						'class' => '-fill',
-						'href' => 'javascript:void(0)',
-						'onClick' =>
-							'window.location="'
+					? new \Button(
+						type: 'link',
+						class: '-fill',
+						href: 'javascript:void(0)',
+						icon: new \Icon('restore'),
+						text: tr('Request new password') . '?',
+						onClick: 'window.location="'
 							. \Url::link('user/password')
-							. '";return false;',
-						'icon' => new \Icon('restore'),
-						'text' => tr('Request new password') . '?'
-					])
+							. '";return false;'
+					)
 					: null,
 				'</div>',
-				new \Column([
-					'class' => '-not-member -sg-text-center',
-					'children' => [
+				new \Column(
+					class: '-not-member -sg-text-center',
+					children: [
 						'<h3>ยังไม่ได้เป็นสมาชิก</h3>',
 						$this->showRegisterButton && user_access('register new member')
 							? new \Button([
@@ -169,23 +165,21 @@ class SignForm extends \Widget {
 							])
 							: null
 					] // children
-				]), // Column
+				), // Column
 				$this->showGuide
-					? new \Widget([
-						'children' => is_object($this->guideText)
+					? new \Widget(
+						children: is_object($this->guideText)
 							? $this->guideText->children
 							: [$this->guideText]
-					])
+					)
 					: null,
 				$this->postText
-					? new \Widget([
-						'children' => SG\getFirst($this->postText->children, [
-							$this->postText
-						])
-					])
+					? new \Widget(
+						children: SG\getFirst($this->postText->children, [$this->postText])
+					)
 					: null
 			] // children
-		]);
+		);
 	}
 }
 
@@ -329,13 +323,13 @@ function widget_signform() {
 	} else {
 		//			$ret.='$_GET[action]='.$_GET['action'].' , $para->actiion='.$para->action.' , _URL='._URL.' , HTTP_REFERER='.$_SERVER['HTTP_REFERER'];
 
-		$form = new \Form([
-			'action' => \SG\getFirst(\Url::link(q())),
-			'id' => !empty($para->id) ? $para->id : 'signin-' . uniqid(),
-			'class' => $para->class,
+		$form = new \Form(
+			action: \SG\getFirst(\Url::link(q())),
+			id: !empty($para->id) ? $para->id : 'signin-' . uniqid(),
+			class: $para->class,
 			// $form->config->action = SG\getFirst($_GET['action'],$para->action,\Url::link(q()),$_SERVER['HTTP_REFERER']);
 			// $form->config->action = SG\getFirst($_GET['action'],$para->action,_URL,$_SERVER['HTTP_REFERER']);
-			'children' => [
+			children: [
 				'username' => [
 					'name' => 'username',
 					'type' => 'text',
@@ -398,7 +392,7 @@ function widget_signform() {
 				. tr('Request new password')
 				. '?</span></a>'
 			] // children
-		]);
+		);
 
 		$ret .= '<ul><li>' . $form->build() . '</li></ul>' . _NL;
 	}

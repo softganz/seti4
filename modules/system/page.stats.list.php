@@ -3,8 +3,8 @@
  * Stats    :: List Counter Log
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2018-12-15
- * Modified :: 2026-12-14
- * Version  :: 11
+ * Modified :: 2026-12-20
+ * Version  :: 12
  *
  * @uses stats/list
  */
@@ -71,17 +71,15 @@ class StatsList extends \Page {
 			$pagePara
 		);
 
-		return new \Scaffold([
-			'appBar' => new \AppBar([
-				'title' => 'Access log listing'
-			]), // AppBar
-			'body' => new \Widget([
-				'children' => [
+		return new \Scaffold(
+			appBar: new \AppBar(title: 'Access log listing'), // AppBar
+			body: new \Widget(
+				children: [
 					$pagenv->show
-						? new \Form([
-							'class' => 'form-report',
-							'action' => \Url::link(q(), $pagePara),
-							'children' => [
+						? new \Form(
+							class: 'form-report',
+							action: \Url::link(q(), $pagePara),
+							children: [
 								'bot' => [
 									'type' => 'checkbox',
 									'value' => $this->includeBot,
@@ -91,13 +89,13 @@ class StatsList extends \Page {
 								'<spacer style="flex:1;"></spacer>',
 								$pagenv
 							]
-						])
+						)
 						: null,
 					$this->list($counters),
 					$pagenv->show
 				] // children
-			]) // Widget
-		]);
+			) // Widget
+		);
 	}
 
 	private function list(object $counters): object {

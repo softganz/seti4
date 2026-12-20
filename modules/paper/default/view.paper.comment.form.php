@@ -3,8 +3,8 @@
  * Paper    :: View Paper Comment Form
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-06-05
- * Modified :: 2026-12-18
- * Version  :: 4
+ * Modified :: 2026-12-20
+ * Version  :: 5
  *
  * @param object $topicInfo
  */
@@ -76,17 +76,20 @@ function view_paper_comment_form(object $topicInfo) {
 
 	$ret .= '<!--Comment form -->' . _NL . _NL;
 
-	$form = new \Form([
-		'variable' => 'comment',
-		'action' => \Url::link('paper/' . $tpid . '/comment.post'),
-		'id' => 'edit-comment',
-		'class' => 'sg-form -upload',
-		'enctype' => 'multipart/form-data',
-		'rel' => 'none',
-		'done' => 'load',
-		'checkValid' => true,
-		'title' => '<h3>{tr:Post new comment}</h3>',
-		'children' => [
+	$form = new \Form(
+		variable: 'comment',
+		action: \Url::link('paper/' . $tpid . '/comment.post'),
+		id: 'edit-comment',
+		class: 'sg-form -upload',
+		enctype: 'multipart/form-data',
+		rel: 'none',
+		done: 'load',
+		checkValid: true,
+		children: [
+			new \Header(
+				title: '{tr:Post new comment}',
+				leading: new \Icon('comment')
+			),
 			'pid' =>
 				$para->comment ?? false
 					? ['type' => 'hidden', 'value' => $para->comment]
@@ -196,7 +199,7 @@ function view_paper_comment_form(object $topicInfo) {
 				'container' => '{class: "-sg-text-right"}'
 			]
 		] // children
-	]);
+	);
 
 	$ret .= $form->build();
 
