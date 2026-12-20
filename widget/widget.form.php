@@ -38,7 +38,7 @@ class Form extends \Widget {
 	public array $formArray = []; // @deprecated
 
 	function __construct(
-		array|string|null $args = null,
+		array|string|null $args = [],
 		?string $id = null,
 		?string $class = null,
 		?string $style = null,
@@ -56,6 +56,7 @@ class Form extends \Widget {
 		?array $attributes = []
 	) {
 		$this->initConfig();
+		// Named argument parameter, so $args will be array by default
 		if (is_object($args) || is_array($args)) {
 			parent::__construct(
 				array_replace(
