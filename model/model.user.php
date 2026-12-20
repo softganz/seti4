@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-12-19
- * Version  :: 41
+ * Modified :: 2026-12-20
+ * Version  :: 42
  *
  * @param int $userId
  *
@@ -19,7 +19,9 @@ class UserModel {
 
 	function __construct($userId = null) {
 		$this->userId = empty($userId) ? i()->uid : $userId;
-		if ($this->userId) $this->getUserInfo();
+		if ($this->userId) {
+			$this->getUserInfo();
+		}
 	}
 
 	/**
@@ -30,20 +32,30 @@ class UserModel {
 	 * @param string|null $email
 	 * @return object|null
 	 */
-	public static function get(?int $userId = null, ?string $username = null, ?string $email = null): ?object {
-		if (empty($userId) && empty($username) && empty($email)) return null;
+	public static function get(
+		?int $userId = null,
+		?string $username = null,
+		?string $email = null
+	): ?object {
+		if (empty($userId) && empty($username) && empty($email)) {
+			return null;
+		}
 		$result = \DB::select(
 			'SELECT u.`uid` `userId`, u.* FROM %users% u %WHERE% LIMIT 1',
 			where: [
 				$userId ? ['`uid` = :userId', ':userId' => $userId] : null,
 				$username ? ['`username` = :username', ':username' => $username] : null,
-				$email ? ['`email` = :email', ':email' => $email] : null,
+				$email ? ['`email` = :email', ':email' => $email] : null
 			]
 		);
 
-		if (!$result->userId) return null;
+		if (!$result->userId) {
+			return null;
+		}
 
-		$result->roles = empty($result->roles) ? ['member'] : explode(',', 'member,' . $result->roles);
+		$result->roles = empty($result->roles)
+			? ['member']
+			: explode(',', 'member,' . $result->roles);
 
 		return $result;
 	}
@@ -55,7 +67,9 @@ class UserModel {
 	 * @return array{0: int, 1: string}
 	 */
 	public static function parsePasswordHash(string $stored): array {
-		if (preg_match('/^\$pv([1-9]\d*)\$(.+)$/s', $stored, $m)) return [(int) $m[1], $m[2]];
+		if (preg_match('/^\$pv([1-9]\d*)\$(.+)$/s', $stored, $m)) {
+			return [(int) $m[1], $m[2]];
+		}
 		return [0, $stored];
 	}
 
@@ -63,9 +77,12 @@ class UserModel {
 	 * Check stored password is a one-way hash from password_hash()
 	 */
 	public static function isPasswordHash(?string $stored): bool {
-		if (!$stored) return false;
+		if (!$stored) {
+			return false;
+		}
 		[, $hash] = self::parsePasswordHash($stored);
-		return str_starts_with($hash, '$2y$') || str_starts_with($hash, '$argon2id$');
+		return str_starts_with($hash, '$2y$') ||
+			str_starts_with($hash, '$argon2id$');
 	}
 
 	/**
@@ -89,7 +106,9 @@ class UserModel {
 	 */
 	public static function assertPasswordEnabled(): void {
 		if (!self::isPasswordEnabled()) {
-			throw new \RuntimeException('Current password pepper is not configured in system.passwordPeppers, password functions stopped.');
+			throw new \RuntimeException(
+				'Current password pepper is not configured in system.passwordPeppers, password functions stopped.'
+			);
 		}
 	}
 
@@ -105,7 +124,10 @@ class UserModel {
 	/**
 	 * Mix pepper into password before hashing, base64 keeps result under bcrypt 72-byte limit
 	 */
-	private static function pepperPassword(string $password, string $secret): string {
+	private static function pepperPassword(
+		string $password,
+		string $secret
+	): string {
 		return base64_encode(hash_hmac('sha256', $password, $secret, true));
 	}
 
@@ -116,25 +138,42 @@ class UserModel {
 	 */
 	public static function passwordAlgorithm(): string|int {
 		$name = strtolower((string) (cfg('system')->passwordEncrypt ?? 'Argon2id'));
-		if ($name === 'bcrypt') return PASSWORD_BCRYPT;
-		if ($name === 'argon2id' && in_array('argon2id', password_algos(), true)) return PASSWORD_ARGON2ID;
-		throw new \RuntimeException('Password algorithm '.$name.' is not supported on this server.');
+		if ($name === 'bcrypt') {
+			return PASSWORD_BCRYPT;
+		}
+		if ($name === 'argon2id' && in_array('argon2id', password_algos(), true)) {
+			return PASSWORD_ARGON2ID;
+		}
+		throw new \RuntimeException(
+			'Password algorithm ' . $name . ' is not supported on this server.'
+		);
 	}
 
 	public static function hashPassword(string $password): string {
 		$version = self::currentPepperVersion();
-		$hash = password_hash(self::pepperPassword($password, self::pepperSecret($version)), self::passwordAlgorithm());
-		return '$pv'.$version.'$'.$hash;
+		$hash = password_hash(
+			self::pepperPassword($password, self::pepperSecret($version)),
+			self::passwordAlgorithm()
+		);
+		return '$pv' . $version . '$' . $hash;
 	}
 
-	public static function verifyPassword(string $password, ?string $stored): bool {
+	public static function verifyPassword(
+		string $password,
+		?string $stored
+	): bool {
 		self::assertPasswordEnabled();
-		if (empty($stored)) return false;
+		if (empty($stored)) {
+			return false;
+		}
 		[$version, $hash] = self::parsePasswordHash($stored);
 		if (self::isPasswordHash($hash)) {
-			if ($version === 0) return password_verify($password, $hash);
+			if ($version === 0) {
+				return password_verify($password, $hash);
+			}
 			$secret = self::pepperSecret($version);
-			return $secret !== null && password_verify(self::pepperPassword($password, $secret), $hash);
+			return $secret !== null &&
+				password_verify(self::pepperPassword($password, $secret), $hash);
 		}
 		// Legacy value from self::encrypt_v1(), accepted until rehashed on sign in
 		return $password === self::decrypt_v1($stored, cfg('encrypt_key'));
@@ -145,8 +184,11 @@ class UserModel {
 	 */
 	public static function passwordNeedsRehash(string $stored): bool {
 		[$version, $hash] = self::parsePasswordHash($stored);
-		if (!self::isPasswordHash($hash)) return true;
-		return $version !== self::currentPepperVersion() || password_needs_rehash($hash, self::passwordAlgorithm());
+		if (!self::isPasswordHash($hash)) {
+			return true;
+		}
+		return $version !== self::currentPepperVersion() ||
+			password_needs_rehash($hash, self::passwordAlgorithm());
 	}
 
 	public static function create(mixed $user, mixed $options = '{}') {
@@ -154,10 +196,15 @@ class UserModel {
 		$options = \SG\json_decode($options, $defaults);
 		$debug = $options->debug;
 
-		if (is_object($user)) ; // Do nothing
-		else if (is_string($user) && preg_match('/^{/',$user)) $user = \SG\json_decode($user);
-		else if (is_array($user)) $user = (object) $user;
-		else $user = (object) [];
+		if (is_object($user)) {
+			// Do nothing
+		} elseif (is_string($user) && preg_match('/^{/', $user)) {
+			$user = \SG\json_decode($user);
+		} elseif (is_array($user)) {
+			$user = (object) $user;
+		} else {
+			$user = (object) [];
+		}
 
 		if (empty($user->username)) {
 			return (object) [
@@ -166,7 +213,7 @@ class UserModel {
 				'error' => true,
 				'text' => 'Username not specify'
 			];
-		} else if (\UserModel::get(username: $user->username)) {
+		} elseif (\UserModel::get(username: $user->username)) {
 			return (object) [
 				'uid' => null,
 				'complete' => false,
@@ -190,12 +237,17 @@ class UserModel {
 
 		$user->code = null;
 		if (isset($user->status)) {
-			; // Set status from caller
-		} else if (in_array(cfg('user')->registrationConfirmMethod, ['email'])) {
+			// Set status from caller
+		} elseif (in_array(cfg('user')->registrationConfirmMethod, ['email'])) {
 			$user->status = 'waiting';
 			$user->code = md5(uniqid(rand())); // better, difficult to guess
 			$result->process[] = 'create user with email registration method';
-		} else if (in_array(cfg('user')->registrationConfirmMethod, ['waiting','waiting,email'])) {
+		} elseif (
+			in_array(cfg('user')->registrationConfirmMethod, [
+				'waiting',
+				'waiting,email'
+			])
+		) {
 			$user->status = 'waiting';
 			$result->process[] = 'create user with admin check registration method';
 		} else {
@@ -204,7 +256,9 @@ class UserModel {
 		}
 
 		try {
-			$user->encryptPassword = $user->password ? self::hashPassword($user->password) : null;
+			$user->encryptPassword = $user->password
+				? self::hashPassword($user->password)
+				: null;
 		} catch (\RuntimeException $exception) {
 			return (object) [
 				'uid' => null,
@@ -214,10 +268,18 @@ class UserModel {
 			];
 		}
 		$user->datein = 'func.NOW()';
-		if (empty($user->about)) $user->about = '';
-		if (empty($user->phone)) $user->phone = '';
-		if (empty($user->email)) $user->email = '';
-		if (empty($user->organization)) $user->organization = '';
+		if (empty($user->about)) {
+			$user->about = '';
+		}
+		if (empty($user->phone)) {
+			$user->phone = '';
+		}
+		if (empty($user->email)) {
+			$user->email = '';
+		}
+		if (empty($user->organization)) {
+			$user->organization = '';
+		}
 		$user->realName = \SG\getFirst($user->name, $user->realName);
 		$user->lastName = \SG\getFirst($user->lastName);
 		$user->admin_remark = \SG\getFirst($user->admin_remark);
@@ -225,7 +287,7 @@ class UserModel {
 		$user->userRoles = '';
 		if ($user->roles && is_string($user->roles)) {
 			$user->userRoles = $user->roles;
-		} else if (is_object($user->roles)) {
+		} elseif (is_object($user->roles)) {
 			$user->userRoles = $user->roles->role;
 		}
 
@@ -237,7 +299,9 @@ class UserModel {
 				( :username , :encryptPassword , :name , :userRoles, :phone , :email , :realName, :lastName, :status , :code, :datein , "", :organization, :admin_remark )',
 				var: $user
 			)->insertId();
-			if ($debug) $result->process[] = R('query');
+			if ($debug) {
+				$result->process[] = R('query');
+			}
 		} catch (Exception $exception) {
 			$result->complete = false;
 			$result->process[] = 'UserModel::create() => create error';
@@ -249,11 +313,12 @@ class UserModel {
 		$result->password = $user->encryptPassword;
 		$result->status = $user->status;
 
-
 		sgSendLog([
 			'file' => __FILE__,
 			'line' => __LINE__,
-			'type' => 'Create user' . ($result->status === 'enable' ? '' : ' - ' . $result->status),
+			'type' =>
+				'Create user'
+				. ($result->status === 'enable' ? '' : ' - ' . $result->status),
 			'user' => SG\getFirst(i()->uid, $result->userId),
 			'name' => SG\getFirst(i()->name, $user->name),
 			'description' => (object) [
@@ -261,8 +326,8 @@ class UserModel {
 				'name' => $user->name,
 				'id' => $result->userId,
 				'email' => $user->email,
-				'status' => $result->status,
-			],
+				'status' => $result->status
+			]
 		]);
 
 		if ($user->roles) {
@@ -278,13 +343,15 @@ class UserModel {
 					':role' => $user->roles->role,
 					':status' => $user->roles->status,
 					':approved' => $user->roles->approved,
-					':created' => date('U'),
+					':created' => date('U')
 				]
 			);
-			if ($debug) $result->process[] = R('query');
+			if ($debug) {
+				$result->process[] = R('query');
+			}
 		}
 
-		event_tricker('user.create_user',$self,$user,$form,$result);
+		event_tricker('user.create_user', $self, $user, $form, $result);
 
 		$result->process[] = 'UserModel::create() => create complete';
 
@@ -299,8 +366,8 @@ class UserModel {
 				'email' => null,
 				'status' => 'all', // all,enable,disable,block,waiting,locked
 				'option' => [
-					'item' => null,
-				],
+					'item' => null
+				]
 			],
 			(array) $condition
 		);
@@ -314,49 +381,78 @@ class UserModel {
 			ORDER BY CONVERT(`user`.`name` USING tis620) ASC
 			$LIMIT$',
 			where: [
-				$condition->status && $condition->status != 'all' ? ['`user`.`status` = :status', ':status' => $condition->status] : null,
-				$condition->queryText ? ['(`user`.`username` LIKE :queryText OR `user`.`name` LIKE :queryText  OR `user`.`email` LIKE :queryText)', ':queryText' => '%'.$condition->queryText.'%'] : null,
-				$condition->username ? ['`user`.`username` LIKE :username', ':username' => $condition->username.'%'] : null,
-				$condition->email ? ['`user`.`email` LIKE :email', ':email' => $condition->email.'%'] : null,
+				$condition->status && $condition->status != 'all'
+					? ['`user`.`status` = :status', ':status' => $condition->status]
+					: null,
+				$condition->queryText
+					? [
+						'(`user`.`username` LIKE :queryText OR `user`.`name` LIKE :queryText  OR `user`.`email` LIKE :queryText)',
+						':queryText' => '%' . $condition->queryText . '%'
+					]
+					: null,
+				$condition->username
+					? [
+						'`user`.`username` LIKE :username',
+						':username' => $condition->username . '%'
+					]
+					: null,
+				$condition->email
+					? ['`user`.`email` LIKE :email', ':email' => $condition->email . '%']
+					: null
 			],
 			var: [
-				'$LIMIT$' => $condition->option->item ? 'LIMIT '.$condition->option->item : '',
-			],
+				'$LIMIT$' => $condition->option->item
+					? 'LIMIT ' . $condition->option->item
+					: ''
+			]
 		);
 	}
 
 	//TODO: Change value in table cache/session
-	public static function changeUserName(string $oldUsername, string $newUsername) {
-		if (empty($oldUsername) || empty($newUsername)) return false;
-		if ($oldUsername === $newUsername) return false;
-		if (file_exists('file/'.$newUsername)) return false;
+	public static function changeUserName(
+		string $oldUsername,
+		string $newUsername
+	) {
+		if (empty($oldUsername) || empty($newUsername)) {
+			return false;
+		}
+		if ($oldUsername === $newUsername) {
+			return false;
+		}
+		if (file_exists('file/' . $newUsername)) {
+			return false;
+		}
 
 		$newUserInfo = \UserModel::get(username: $newUsername);
-		if ($newUserInfo->userId) return false;
+		if ($newUserInfo->userId) {
+			return false;
+		}
 
 		try {
 			\DB::query(
 				'UPDATE %users% SET `username` = :newUsername WHERE `username` = :oldUsername',
 				var: [
 					':oldUsername' => $oldUsername,
-					':newUsername' => $newUsername,
+					':newUsername' => $newUsername
 				]
 			);
 		} catch (Exception $exception) {
 			throw new Exception('เปลี่ยนชื่อไม่สำเร็จ', _HTTP_ERROR_NOT_ACCEPTABLE);
 		}
 
-		$oldFolder = 'file/'.$oldUsername;
-		$newFolder = 'file/'.$newUsername;
+		$oldFolder = 'file/' . $oldUsername;
+		$newFolder = 'file/' . $newUsername;
 
-		if (file_exists('file/'.$oldUsername)) rename($oldFolder, $newFolder);
+		if (file_exists('file/' . $oldUsername)) {
+			rename($oldFolder, $newFolder);
+		}
 
 		// Rename cache
 		\DB::query(
 			'UPDATE %cache% SET `headers` = :newUsername WHERE `headers` = :oldUsername',
 			var: [
 				':oldUsername' => $oldUsername,
-				':newUsername' => $newUsername,
+				':newUsername' => $newUsername
 			]
 		);
 	}
@@ -382,7 +478,8 @@ class UserModel {
 		LogModel::save([
 			'module' => 'user',
 			'keyword' => 'Password change',
-			'message' => 'User '.$userName.' ('.$userId.') was change password'
+			'message' =>
+				'User ' . $userName . ' (' . $userId . ') was change password'
 		]);
 	}
 
@@ -391,18 +488,18 @@ class UserModel {
 		$rs = \UserModel::get($uid);
 		$result = (object) [
 			'code' => null,
-			'message' => null,
+			'message' => null
 		];
 
 		$uid = $rs->uid;
 
 		if (empty($uid)) {
 			$result->code = _HTTP_ERROR_NOT_ALLOWED;
-			$result->message = 'User <em>'.$uid.'</em> not exists.';
-		} else if ($uid == 1) {
+			$result->message = 'User <em>' . $uid . '</em> not exists.';
+		} elseif ($uid == 1) {
 			$result->code = _HTTP_ERROR_NOT_ALLOWED;
 			$result->message = 'User was lock.';
-		} else if ($rs->status == 'enable') {
+		} elseif ($rs->status == 'enable') {
 			$result->code = _HTTP_ERROR_NOT_ALLOWED;
 			$result->message = 'User was active.';
 		} else {
@@ -431,7 +528,7 @@ class UserModel {
 	public static function clearLogin() {
 		$user = (object) [
 			'ok' => false,
-			'group' => [],
+			'group' => []
 		];
 		self::clearUserCookie();
 		$_SESSION['user'] = null;
@@ -444,10 +541,12 @@ class UserModel {
 	 */
 	public static function signOutProcess(): object {
 		$result = (object) [
-			'signed' => false,
+			'signed' => false
 		];
 
-		if (!i()->ok) return $result;
+		if (!i()->ok) {
+			return $result;
+		}
 
 		self::clearUserCookie();
 
@@ -460,7 +559,7 @@ class UserModel {
 		// session_unset();
 		// session_destroy();
 
-	return $result;
+		return $result;
 	}
 
 	/**
@@ -474,32 +573,44 @@ class UserModel {
 
 		$isCookie = false;
 		if ($authHeader) {
-			$cacheId = 'user:'.(explode(' ', $authHeader, 2)[1] ?? '');
-		} else if ($token && is_string($token)) {
-			$cacheId = 'user:'.$token;
-		} else if ($cookieId && $cookieUser) {
-			$cacheId = 'user:'.$cookieId;
+			$cacheId = 'user:' . (explode(' ', $authHeader, 2)[1] ?? '');
+		} elseif ($token && is_string($token)) {
+			$cacheId = 'user:' . $token;
+		} elseif ($cookieId && $cookieUser) {
+			$cacheId = 'user:' . $cookieId;
 			$isCookie = true;
 		} else {
 			return false;
 		}
 
 		$cache = Cache::get($cacheId);
-		if (!$cache || $cache->remain <= 0) return false;
-		if (!$isCookie) return true;
+		if (!$cache || $cache->remain <= 0) {
+			return false;
+		}
+		if (!$isCookie) {
+			return true;
+		}
 
-		return $cache->data->username == $cookieUser
-			&& (!cfg('member.signin.checkip') || $cache->data->ip == $_SERVER['REMOTE_ADDR']);
+		return $cache->data->username == $cookieUser &&
+			(!cfg('member.signin.checkip') ||
+				$cache->data->ip == $_SERVER['REMOTE_ADDR']);
 	}
 
 	/**
 	 * Remaining seconds of the sign-in block: uid 0 is the IP tier, other uid is the (IP, user) tier
 	 */
 	private static function attemptBlockedSeconds(string $ip, int $uid): int {
-		$row = \DB::select(
-			'SELECT `blockedUntil` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
-			var: [':ip' => $ip, ':uid' => $uid]
-		);
+		if (!cfg('system')->rateLoginLimit->enable) {
+			return 0;
+		}
+		try {
+			$row = \DB::select(
+				'SELECT `blockedUntil` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
+				var: [':ip' => $ip, ':uid' => $uid]
+			);
+		} catch (\Exception $exception) {
+			// Pass error
+		}
 		return max(0, intval($row->blockedUntil ?? 0) - time());
 	}
 
@@ -508,6 +619,9 @@ class UserModel {
 	 */
 	private static function recordAttempt(string $ip, int $uid): void {
 		$limit = cfg('system')->rateLoginLimit;
+		if (!$limit->enable) {
+			return;
+		}
 		$isIpTier = $uid === 0;
 		$maxTimes = $isIpTier ? $limit->maxIpTimes : $limit->maxLoginTimes;
 		$waitSeconds = $isIpTier ? $limit->waitIpSeconds : $limit->waitSeconds;
@@ -527,13 +641,19 @@ class UserModel {
 				':uid' => $uid,
 				':attempts' => $attempts,
 				':firstAt' => $inWindow ? $firstAt : $now,
-				':blockedUntil' => $attempts >= $maxTimes ? $now + $waitSeconds : 0,
+				':blockedUntil' => $attempts >= $maxTimes ? $now + $waitSeconds : 0
 			]
 		);
 	}
 
 	private static function clearAttempt(string $ip, int $uid): void {
-		\DB::query('DELETE FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid', var: [':ip' => $ip, ':uid' => $uid]);
+		if (!cfg('system')->rateLoginLimit->enable) {
+			return;
+		}
+		\DB::query(
+			'DELETE FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid',
+			var: [':ip' => $ip, ':uid' => $uid]
+		);
 	}
 
 	/**
@@ -544,11 +664,17 @@ class UserModel {
 	 * @param int $cookielength
 	 * @return object|boolean
 	 */
-	public static function signInProcess(?string $username = null, ?string $password = null, ?int $cookielength = null): object|bool {
+	public static function signInProcess(
+		?string $username = null,
+		?string $password = null,
+		?int $cookielength = null
+	): object|bool {
 		$debug = false; //$username=='softganz';
 		$debug_str = '';
 
-		if (empty($username) || empty($password)) return false;
+		if (empty($username) || empty($password)) {
+			return false;
+		}
 
 		if (!self::isPasswordEnabled()) {
 			LogModel::save([
@@ -556,7 +682,10 @@ class UserModel {
 				'keyword' => 'Sign in disabled',
 				'message' => 'system.passwordPeppers is not configured'
 			]);
-			return apiError(_HTTP_ERROR_SERVER_ERROR, 'Password sign-in is unavailable.');
+			return apiError(
+				_HTTP_ERROR_SERVER_ERROR,
+				'Password sign-in is unavailable.'
+			);
 		}
 
 		$ip = (string) GetEnv('REMOTE_ADDR');
@@ -565,9 +694,15 @@ class UserModel {
 			LogModel::save([
 				'module' => 'user',
 				'keyword' => 'Sign in blocked',
-				'message' => 'IP '.$ip.' blocked for '.$blockedSeconds.' seconds'
+				'message' =>
+					'IP ' . $ip . ' blocked for ' . $blockedSeconds . ' seconds'
 			]);
-			return apiError(_HTTP_ERROR_TOO_MANY_REQUESTS, 'Too many failed sign-in attempts. Try again in '.$blockedSeconds.' seconds.');
+			return apiError(
+				_HTTP_ERROR_TOO_MANY_REQUESTS,
+				'Too many failed sign-in attempts. Try again in '
+					. $blockedSeconds
+					. ' seconds.'
+			);
 		}
 
 		// Check username is email
@@ -585,12 +720,12 @@ class UserModel {
 
 		//TODO: Bug ตอนลงทะเบียนสมาชิกใหม่ จะไม่สามารถดึงค่าจากฐานข้อมูลผ่าน function ได้
 
-		if (!in_array($rs->status, ['enable',1])) {
+		if (!in_array($rs->status, ['enable', 1])) {
 			self::recordAttempt($ip, 0);
 			LogModel::save([
 				'module' => 'user',
 				'keyword' => 'Invalid signin',
-				'message' => 'user '.$username.' not exists or disabled'
+				'message' => 'user ' . $username . ' not exists or disabled'
 			]);
 			return apiError(_HTTP_ERROR_FORBIDDEN, 'User not exists or disabled.');
 		}
@@ -601,9 +736,21 @@ class UserModel {
 			LogModel::save([
 				'module' => 'user',
 				'keyword' => 'Sign in blocked',
-				'message' => 'user '.$username.' from IP '.$ip.' blocked for '.$blockedSeconds.' seconds'
+				'message' =>
+					'user '
+					. $username
+					. ' from IP '
+					. $ip
+					. ' blocked for '
+					. $blockedSeconds
+					. ' seconds'
 			]);
-			return apiError(_HTTP_ERROR_TOO_MANY_REQUESTS, 'Too many failed sign-in attempts. Try again in '.$blockedSeconds.' seconds.');
+			return apiError(
+				_HTTP_ERROR_TOO_MANY_REQUESTS,
+				'Too many failed sign-in attempts. Try again in '
+					. $blockedSeconds
+					. ' seconds.'
+			);
 		}
 
 		// sign in password error -> log
@@ -618,7 +765,7 @@ class UserModel {
 			LogModel::save([
 				'module' => 'user',
 				'keyword' => 'Invalid signin',
-				'message' => $username.' incorrect password'
+				'message' => $username . ' incorrect password'
 			]);
 			self::recordAttempt($ip, 0);
 			self::recordAttempt($ip, $uid);
@@ -634,7 +781,7 @@ class UserModel {
 					'UPDATE %users% SET `password` = :password WHERE `uid` = :uid LIMIT 1',
 					var: [
 						':password' => self::hashPassword($password),
-						':uid' => $rs->uid,
+						':uid' => $rs->uid
 					]
 				);
 			}
@@ -643,29 +790,41 @@ class UserModel {
 		}
 
 		// Sign in ok :: Set session id to cookie
-		if ($cookielength == -1) $cookielength = 10*365*24*60;
-		if (empty($cookielength)) $cookielength = cfg('member.signin.remembertime');
-		$rememberTime = time()+$cookielength*60;
+		if ($cookielength == -1) {
+			$cookielength = 10 * 365 * 24 * 60;
+		}
+		if (empty($cookielength)) {
+			$cookielength = cfg('member.signin.remembertime');
+		}
+		$rememberTime = time() + $cookielength * 60;
 
 		// Create JWT token
 		$sessionId = Jwt::generate(
 			[
-				"type" => "JWT",
-				"alg" => "HS256"
+				'type' => 'JWT',
+				'alg' => 'HS256'
 			],
-			['id' => intval($rs->uid), 'username' => $rs->username, 'name' => $rs->name, 'roles' => $rs->roles ? explode(',',$rs->roles) : [], 'exp' => $rememberTime ],
+			[
+				'id' => intval($rs->uid),
+				'username' => $rs->username,
+				'name' => $rs->name,
+				'roles' => $rs->roles ? explode(',', $rs->roles) : [],
+				'exp' => $rememberTime
+			],
 			cfg('system')->loginToken->jwtSecret
 		);
 
-		if (strlen($sessionId) > 1000) $sessionId = md5(uniqid(rand(), true));
+		if (strlen($sessionId) > 1000) {
+			$sessionId = md5(uniqid(rand(), true));
+		}
 
 		self::setUserCookie($sessionId, $rs->username, $rememberTime);
 
-		$debug_str .= '<p>cookie.id : '.cfg('cookie.id').'</p>';
-		$debug_str .= '<p>cookie.u : '.cfg('cookie.u').'</p>';
-		$debug_str .= '<p>cookie.path : '.cfg('cookie.path').'</p>';
-		$debug_str .= '<p>cookie.domain : '.cfg('cookie.domain').'</p>';
-		$debug_str .= '<p>remember time : '.$rememberTime.' second.</p>';
+		$debug_str .= '<p>cookie.id : ' . cfg('cookie.id') . '</p>';
+		$debug_str .= '<p>cookie.u : ' . cfg('cookie.u') . '</p>';
+		$debug_str .= '<p>cookie.path : ' . cfg('cookie.path') . '</p>';
+		$debug_str .= '<p>cookie.domain : ' . cfg('cookie.domain') . '</p>';
+		$debug_str .= '<p>remember time : ' . $rememberTime . ' second.</p>';
 
 		// add session into cache
 		$user = (object) [
@@ -674,17 +833,17 @@ class UserModel {
 			'username' => $rs->username,
 			'name' => $rs->name,
 			'email' => $rs->email,
-			'remember' => $cookielength*60,
+			'remember' => $cookielength * 60,
 			'ip' => GetEnv('REMOTE_ADDR'),
 			'admin' => false,
 			'session' => $sessionId,
 			'token' => $sessionId,
-			'roles' => $rs->roles ? explode(',',$rs->roles) : [],
+			'roles' => $rs->roles ? explode(',', $rs->roles) : []
 		];
 
 		$_SESSION['user'] = $user;
 
-		cache::add('user:'.$sessionId, $user, $rememberTime, $username);
+		cache::add('user:' . $sessionId, $user, $rememberTime, $username);
 
 		\DB::query(
 			'UPDATE %users% SET
@@ -696,7 +855,7 @@ class UserModel {
 			var: [
 				':login_time' => date('Y-m-d H:i:s'),
 				':ip' => ip2long($user->ip),
-				':uid' => $user->uid,
+				':uid' => $user->uid
 			]
 		);
 
@@ -705,13 +864,15 @@ class UserModel {
 		LogModel::save([
 			'module' => 'user',
 			'keyword' => 'Signin',
-			'message' => 'user '.$username.' was signin',
+			'message' => 'user ' . $username . ' was signin',
 			'userId' => $user->uid
 		]);
 
-		$debug_str .= print_o($_COOKIE,'$COOKIE');
-		$debug_str .= print_o($user,'$user');
-		if ($debug) echo $debug_str;
+		$debug_str .= print_o($_COOKIE, '$COOKIE');
+		$debug_str .= print_o($user, '$user');
+		if ($debug) {
+			echo $debug_str;
+		}
 
 		return $user;
 	}
@@ -725,27 +886,29 @@ class UserModel {
 			'name' => null,
 			'prefix' => null,
 			'signin' => true,
-			'token' => null,
+			'token' => null
 		]
 	) {
 		$user = (object) $user;
-		if (empty($user->email) || empty($user->name)) return false;
+		if (empty($user->email) || empty($user->name)) {
+			return false;
+		}
 
 		do {
-			$username = $user->prefix.\SG\uniqid(20);
+			$username = $user->prefix . \SG\uniqid(20);
 		} while (\UserModel::get(username: $username));
 
 		$createUserResult = UserModel::create([
 			'username' => $username,
 			'password' => null,
 			'name' => $user->name,
-			'email' => $user->email,
+			'email' => $user->email
 		]);
 
 		if (!$createUserResult->uid) {
 			return (object) [
 				'responseCode' => _HTTP_ERROR_NOT_ACCEPTABLE,
-				'text' => 'ไม่สามารถสร้างสมาชิกตามข้อมูลที่ระบุได้',
+				'text' => 'ไม่สามารถสร้างสมาชิกตามข้อมูลที่ระบุได้'
 			];
 		}
 
@@ -753,7 +916,7 @@ class UserModel {
 			'userId' => $createUserResult->uid,
 			'username' => $createUserResult->username,
 			'name' => $createUserResult->name,
-			'email' => $createUserResult->email,
+			'email' => $createUserResult->email
 		];
 
 		// print_o($user, '$user', 1);
@@ -762,7 +925,7 @@ class UserModel {
 			// echo '<br /><br /><br /><br /><br />SIGN IN';
 			$result->signin = UserModel::externalSignIn([
 				'email' => $user->email,
-				'token' => $user->token,
+				'token' => $user->token
 			]);
 		}
 		return $result;
@@ -771,8 +934,8 @@ class UserModel {
 	public static function externalSignIn(?array $args = []) {
 		$result = (object) [];
 		$sessionId = $args['token'];
-		$cookielength = 10*365*24*60;
-		$rememberTime = time()+$cookielength*60;
+		$cookielength = 10 * 365 * 24 * 60;
+		$rememberTime = time() + $cookielength * 60;
 		// if ($cookielength == -1) $cookielength = 10*365*24*60;
 
 		if ($args['email'] && $sessionId) {
@@ -782,7 +945,12 @@ class UserModel {
 			);
 			$result->query = R('query');
 			// debugMsg($user, '$user');
-			if (!$user->uid) return (object) ['code' => _HTTP_ERROR_BAD_REQUEST, 'text' => 'Invalid email'];
+			if (!$user->uid) {
+				return (object) [
+					'code' => _HTTP_ERROR_BAD_REQUEST,
+					'text' => 'Invalid email'
+				];
+			}
 			$result = (object) [
 				'ok' => true,
 				'uid' => intval($user->uid),
@@ -791,18 +959,27 @@ class UserModel {
 				'email' => $user->email,
 				'session' => $sessionId,
 				'token' => $sessionId,
-				'remember' => $cookielength*60,
+				'remember' => $cookielength * 60,
 				'ip' => GetEnv('REMOTE_ADDR'),
 				'admin' => false,
-				'roles' => $user->roles ? explode(',',$user->roles) : [],
+				'roles' => $user->roles ? explode(',', $user->roles) : []
 			];
 
 			$_SESSION['user'] = $result;
-			cache::add('user:'.$sessionId, $result, $rememberTime, $result->username);
+			cache::add(
+				'user:' . $sessionId,
+				$result,
+				$rememberTime,
+				$result->username
+			);
 
-			if ($cookielength == -1) $cookielength = 10*365*24*60;
-			if (empty($cookielength)) $cookielength = cfg('member.signin.remembertime');
-			$rememberTime = time()+$cookielength*60;
+			if ($cookielength == -1) {
+				$cookielength = 10 * 365 * 24 * 60;
+			}
+			if (empty($cookielength)) {
+				$cookielength = cfg('member.signin.remembertime');
+			}
+			$rememberTime = time() + $cookielength * 60;
 
 			self::setUserCookie($sessionId, $result->username, $rememberTime);
 
@@ -816,13 +993,18 @@ class UserModel {
 				var: [
 					':login_time' => date('Y-m-d H:i:s'),
 					':ip' => ip2long($result->ip),
-					':uid' => $result->uid,
+					':uid' => $result->uid
 				]
 			);
 			LogModel::save([
 				'module' => 'user',
 				'keyword' => 'Signin by Google',
-				'message' => 'Email '.$result->email.' ('.$result->username.') was signin with Google',
+				'message' =>
+					'Email '
+					. $result->email
+					. ' ('
+					. $result->username
+					. ') was signin with Google',
 				'userId' => $result->uid
 			]);
 		}
@@ -833,7 +1015,7 @@ class UserModel {
 		$user = (object) [
 			'ok' => false,
 			'signInResult' => null,
-			'roles' => [],
+			'roles' => []
 		];
 
 		// TODO: PHP Authen
@@ -841,11 +1023,16 @@ class UserModel {
 		// "PHP_AUTH_PW": "sssss",
 
 		// Check Bearer Token
-		if (isset($_SERVER['HTTP_AUTHORIZATION']) && !empty($_SERVER['HTTP_AUTHORIZATION'])) {
+		if (
+			isset($_SERVER['HTTP_AUTHORIZATION']) &&
+			!empty($_SERVER['HTTP_AUTHORIZATION'])
+		) {
 			$authHeader = $_SERVER['HTTP_AUTHORIZATION'];
-		} else if (function_exists("apache_request_headers")) {
+		} elseif (function_exists('apache_request_headers')) {
 			$headers = apache_request_headers();
-			$authHeader = isset($headers['Authorization']) ? $headers['Authorization'] : '';
+			$authHeader = isset($headers['Authorization'])
+				? $headers['Authorization']
+				: '';
 		}
 
 		$username = \Request::post('username');
@@ -863,8 +1050,9 @@ class UserModel {
 			// print_r($_POST);
 			// if ($username=='softganz') die($username);
 
-			if (!is_numeric($cookielength)) return $user;
-
+			if (!is_numeric($cookielength)) {
+				return $user;
+			}
 
 			// check for email signin
 			if (preg_match('/@/', $username)) {
@@ -887,7 +1075,7 @@ class UserModel {
 				return $user;
 			}
 
-			$result = UserModel::signInProcess($username,$password,$cookielength);
+			$result = UserModel::signInProcess($username, $password, $cookielength);
 
 			if (isset($result->errorMessage)) {
 				$user->signInResult = $result->errorMessage;
@@ -904,7 +1092,7 @@ class UserModel {
 			$user->signInResult = tr('Sign in complete');
 
 			return $user;
-		} else if ($credential && $signMethod === 'google') {
+		} elseif ($credential && $signMethod === 'google') {
 			// Google Sign In
 			$jwt = Jwt::isValid($credential);
 
@@ -925,47 +1113,71 @@ class UserModel {
 					LogModel::save([
 						'module' => 'user',
 						'keyword' => 'Invalid signin',
-						'message' => 'Email '.$result->email.' ('.$result->username.') signin with Google error',
+						'message' =>
+							'Email '
+							. $result->email
+							. ' ('
+							. $result->username
+							. ') signin with Google error',
 						'userId' => $result->uid
 					]);
 				}
 
-				return $result->uid ? $result : (object) ['signInErrorMessage' => 'Google account '.$jwt->payload->email.' is not recognized for Google Sign-In on this site. Please make sure you are using the same account that you have previously linked.'];
+				return $result->uid
+					? $result
+					: (object) [
+						'signInErrorMessage' =>
+							'Google account '
+							. $jwt->payload->email
+							. ' is not recognized for Google Sign-In on this site. Please make sure you are using the same account that you have previously linked.'
+					];
 			} else {
 				LogModel::save([
 					'module' => 'user',
 					'keyword' => 'Invalid signin',
-					'message' => 'Invalid credential => '.$credential
+					'message' => 'Invalid credential => ' . $credential
 				]);
 				return (object) ['signInResult' => 'Invalid user signin'];
 			}
-		} else if (isset($authHeader) && $authHeader) {
-			list($authType, $authToken) = explode(' ', $authHeader);
-			$user = Cache::get('user:'.$authToken)->data;
+		} elseif (isset($authHeader) && $authHeader) {
+			[$authType, $authToken] = explode(' ', $authHeader);
+			$user = Cache::get('user:' . $authToken)->data;
 			return $user;
-		} else if ($token) {
-			$user = Cache::get('user:'.$token)->data;
+		} elseif ($token) {
+			$user = Cache::get('user:' . $token)->data;
 			return $user;
-		} else if (isset($_COOKIE[cfg('cookie.id')]) && isset($_COOKIE[cfg('cookie.u')])) {
-			$cache = Cache::get('user:'.$_COOKIE[cfg('cookie.id')]);
+		} elseif (
+			isset($_COOKIE[cfg('cookie.id')]) &&
+			isset($_COOKIE[cfg('cookie.u')])
+		) {
+			$cache = Cache::get('user:' . $_COOKIE[cfg('cookie.id')]);
 			$data = $cache->data ?? null;
-			if (empty($data)) return $user;
-			if ($data->username != $_COOKIE[cfg('cookie.u')]) return $user;
-			if (cfg('member.signin.checkip') && $data->ip != $_SERVER['REMOTE_ADDR'] ) return $user;
+			if (empty($data)) {
+				return $user;
+			}
+			if ($data->username != $_COOKIE[cfg('cookie.u')]) {
+				return $user;
+			}
+			if (
+				cfg('member.signin.checkip') &&
+				$data->ip != $_SERVER['REMOTE_ADDR']
+			) {
+				return $user;
+			}
 			if ($cache->remain <= 0) {
 				UserModel::clearLogin();
 				cache::clear($cache->cid);
 				return $user;
 			} else {
 				// set new expire time to current time + session time
-				$rememberTime = time()+$data->remember;
+				$rememberTime = time() + $data->remember;
 
 				self::setUserCookie($data->session, $data->username, $rememberTime);
 
 				\DB::query(
 					'UPDATE %cache% SET `expire` = :expire WHERE `cid` = :cid LIMIT 1',
 					var: [
-						':cid' => 'user:'.$data->session,
+						':cid' => 'user:' . $data->session,
 						':expire' => $rememberTime
 					]
 				);
@@ -1012,28 +1224,37 @@ class UserModel {
 		return $result;
 	}
 
-	public static function getNextUsername(string $prefixUsername, string $sep = '-', int $length = 4) {
-		if (empty($prefixUsername)) return null;
+	public static function getNextUsername(
+		string $prefixUsername,
+		string $sep = '-',
+		int $length = 4
+	) {
+		if (empty($prefixUsername)) {
+			return null;
+		}
 
 		$prefixUsername = strtolower($prefixUsername);
 		$lastUsername = \DB::select(
 			'SELECT MAX(`username`) `username` FROM %users% WHERE `username` LIKE :prefixUsername LIMIT 1',
-			var: [':prefixUsername' => $prefixUsername.$sep.'%']
+			var: [':prefixUsername' => $prefixUsername . $sep . '%']
 		)->valueOf('username');
 
-		list($username,$lastid) = explode($sep,$lastUsername);
-		if (empty($username)) $username = $prefixUsername;
-		$nextUsername = $prefixUsername.$sep.sprintf('%0'.$length.'d', $lastid + 1);
+		[$username, $lastid] = explode($sep, $lastUsername);
+		if (empty($username)) {
+			$username = $prefixUsername;
+		}
+		$nextUsername =
+			$prefixUsername . $sep . sprintf('%0' . $length . 'd', $lastid + 1);
 		return $nextUsername;
 	}
 
 	public static function profilePhoto($username = null, $fullSize = true) {
 		$filename = $fullSize ? 'profile.photo.jpg' : 'small.avatar.jpg';
-		$photo_file = cfg('upload.folder').'/'.$username.'/'.$filename;
-		$photo_url = cfg('upload.url').$username.'/'.$filename;
+		$photo_file = cfg('upload.folder') . '/' . $username . '/' . $filename;
+		$photo_url = cfg('upload.url') . $username . '/' . $filename;
 		if ($username && file_exists($photo_file)) {
 			$time = filemtime($photo_file);
-			return $photo_url.'?t='.$time;
+			return $photo_url . '?t=' . $time;
 		} else {
 			return '/css/img/photography.png';
 		}
@@ -1042,7 +1263,9 @@ class UserModel {
 
 	public static function deleteAccount(int $userId) {
 		\DB::query(
-			'UPDATE %users% SET `status` = "disable", `admin_remark` = CONCAT(IFNULL(`admin_remark`, ""), "@'.date('Y-m-d H:i:s').' ลบบัญชีโดยเจ้าของ") WHERE `uid` = :userId LIMIT 1',
+			'UPDATE %users% SET `status` = "disable", `admin_remark` = CONCAT(IFNULL(`admin_remark`, ""), "@'
+				. date('Y-m-d H:i:s')
+				. ' ลบบัญชีโดยเจ้าของ") WHERE `uid` = :userId LIMIT 1',
 			var: [':userId' => $userId]
 		);
 	}
@@ -1064,7 +1287,9 @@ class UserModel {
 	}
 
 	public static function countGroupByUserId(int $userId) {
-		if (!\DB::tableExists('org_officer')) return 0;
+		if (!\DB::tableExists('org_officer')) {
+			return 0;
+		}
 
 		try {
 			return \DB::select(
@@ -1084,20 +1309,30 @@ class UserModel {
 			var: [':userId' => $this->userId]
 		);
 
-		if (empty($result->uid)) return null;
+		if (empty($result->uid)) {
+			return null;
+		}
 
 		// foreach ($result as $key => $value) $this->{$key} = $value;
-		$this->fullName = trim($result->real_name.' '.$result->last_name);
+		$this->fullName = trim($result->real_name . ' ' . $result->last_name);
 
-		$this->roles = empty($result->roles) ? array('member') : explode(',','member,'.$result->roles);
+		$this->roles = empty($result->roles)
+			? ['member']
+			: explode(',', 'member,' . $result->roles);
 
 		import('model:bigdata.php');
 
-		foreach (BigDataModel::getJson('user/profile/'.$this->userId) as $key => $value) {
+		foreach (
+			BigDataModel::getJson('user/profile/' . $this->userId)
+			as $key => $value
+		) {
 			$this->{$key} = $value;
 		}
 
-		foreach ($dbs = BigDataModel::items('user/profile.*/'.$this->userId)->items as $value) {
+		foreach (
+			$dbs = BigDataModel::items('user/profile.*/' . $this->userId)->items
+			as $value
+		) {
 			$key = preg_replace('/profile\./', '', $value->name);
 			$this->{$key} = $value->value;
 			// $this->bigData[] = $value;
@@ -1106,61 +1341,73 @@ class UserModel {
 		// debugMsg($this, '$this');
 	}
 
-	private static function setUserCookie(string $sessionId, string $username, int $rememberTime) {
+	private static function setUserCookie(
+		string $sessionId,
+		string $username,
+		int $rememberTime
+	) {
 		// Set session id
-		setcookie(
-			cfg('cookie.id'),
-			$sessionId,
-			[
-				'expires' => $rememberTime, // Expires in minute
-				'path' => cfg('cookie.path'),
-				'domain' => cfg('cookie.domain'),
-				'secure' => true,           // Highly recommended (HTTPS only)
-				'httponly' => true,         // Prevents JavaScript access
-				'samesite' => 'Lax'         // Restricts cross-site requests
-			]
-		);
+		setcookie(cfg('cookie.id'), $sessionId, [
+			'expires' => $rememberTime, // Expires in minute
+			'path' => cfg('cookie.path'),
+			'domain' => cfg('cookie.domain'),
+			'secure' => true, // Highly recommended (HTTPS only)
+			'httponly' => true, // Prevents JavaScript access
+			'samesite' => 'Lax' // Restricts cross-site requests
+		]);
 
 		// Set user name
-		setcookie(
-			cfg('cookie.u'),
-			$username,
-			[
-				'expires' => $rememberTime, // Expires in minute
-				'path' => cfg('cookie.path'),
-				'domain' => cfg('cookie.domain'),
-				'secure' => true,           // Highly recommended (HTTPS only)
-				'httponly' => true,         // Prevents JavaScript access
-				'samesite' => 'Lax'         // Restricts cross-site requests
-			]
-		);
+		setcookie(cfg('cookie.u'), $username, [
+			'expires' => $rememberTime, // Expires in minute
+			'path' => cfg('cookie.path'),
+			'domain' => cfg('cookie.domain'),
+			'secure' => true, // Highly recommended (HTTPS only)
+			'httponly' => true, // Prevents JavaScript access
+			'samesite' => 'Lax' // Restricts cross-site requests
+		]);
 	}
 
 	private static function clearUserCookie() {
-		setcookie(cfg('cookie.id'), "", time() - 3600, cfg('cookie.path'), cfg('cookie.domain'));
-		setcookie(cfg('cookie.u'), "", time() - 3600, cfg('cookie.path'), cfg('cookie.domain'));
+		setcookie(
+			cfg('cookie.id'),
+			'',
+			time() - 3600,
+			cfg('cookie.path'),
+			cfg('cookie.domain')
+		);
+		setcookie(
+			cfg('cookie.u'),
+			'',
+			time() - 3600,
+			cfg('cookie.path'),
+			cfg('cookie.domain')
+		);
 	}
 
-	public static function encrypt_v1(string $txt, string $key){
+	public static function encrypt_v1(string $txt, string $key) {
 		srand((float) microtime() * 1000000);
 		$encrypt_key = md5(rand(0, 32000));
 		$ctr = 0;
-		$tmp = "";
+		$tmp = '';
 		for ($i = 0; $i < strlen($txt); $i++) {
-			if ($ctr === strlen($encrypt_key)) $ctr = 0;
-			$tmp .= substr($encrypt_key, $ctr, 1) . (substr($txt, $i, 1) ^ substr($encrypt_key,$ctr, 1));
+			if ($ctr === strlen($encrypt_key)) {
+				$ctr = 0;
+			}
+			$tmp .=
+				substr($encrypt_key, $ctr, 1)
+				. (substr($txt, $i, 1) ^ substr($encrypt_key, $ctr, 1));
 			$ctr++;
 		}
 		return base64_encode(_crypt_key_ed($tmp, $key));
 	}
 
-	public static function decrypt_v1(string $txt, string $key){
+	public static function decrypt_v1(string $txt, string $key) {
 		$txt = _crypt_key_ed(base64_decode($txt), $key);
-		$tmp = "";
+		$tmp = '';
 		for ($i = 0; $i < strlen($txt); $i++) {
 			$md5 = substr($txt, $i, 1);
 			$i++;
-			$tmp.= (substr($txt, $i, 1) ^ $md5);
+			$tmp .= substr($txt, $i, 1) ^ $md5;
 		}
 		return $tmp;
 	}

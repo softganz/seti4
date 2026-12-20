@@ -3,8 +3,8 @@
  * Core     :: Init Web
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-12-19
- * Version  :: 48
+ * Modified :: 2026-12-20
+ * Version  :: 49
  */
 
 global $R;
@@ -436,7 +436,9 @@ SgCore::setLang();
 // ini_set('session.gc_maxlifetime', '10');
 
 // Access rate limit for anonymous requests, before session and login work
-rateLimit();
+if (cfg('system')->rateAccessLimit->enable) {
+	rateLimit();
+}
 
 // Start session handler register using database
 // Session use database
