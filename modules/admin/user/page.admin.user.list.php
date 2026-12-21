@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-09-01
  * Modified :: 2026-12-21
- * Version  :: 7
+ * Version  :: 8
  *
  * @uses admin/user/list
  */
@@ -17,7 +17,7 @@ class AdminUserList extends \Page {
 	protected ?string $role = null;
 	protected ?string $status = null;
 	protected ?string $search = null;
-	protected ?int $uid = null;
+	protected ?string $username = null;
 	protected ?string $order = 'uid';
 	protected ?string $sort = 'ASC';
 	protected ?int $items = 100;
@@ -28,7 +28,7 @@ class AdminUserList extends \Page {
 			'role' => \Request::all('r'),
 			'status' => \Request::all('s'),
 			'search' => \Request::all('q'),
-			'uid' => \Request::all('sid', 'int'),
+			'username' => \Request::all('sid', 'en'),
 			'order' => \Request::all('order', 'en', $this->order),
 			'sort' => \Request::all('sort', 'en', $this->sort),
 			'items' => \Request::all('items', 'int', $this->items),
@@ -206,48 +206,51 @@ class AdminUserList extends \Page {
 
 	private function getUsers() {
 		$orderList = [
-			'uid' => 'u.`uid`',
-			'username' => 'u.`username`',
-			'email' => 'u.`email`',
-			'name' => 'CONVERT(u.`name` USING tis620)',
-			'role' => 'u.`roles`',
-			'reg' => 'u.`datein`',
-			'login' => 'u.`last_login`'
+			'uid' => '`user`.`uid`',
+			'username' => '`user`.`username`',
+			'email' => '`user`.`email`',
+			'name' => 'CONVERT(`user`.`name` USING tis620)',
+			'role' => '`user`.`roles`',
+			'reg' => '`user`.`datein`',
+			'login' => '`user`.`last_login`'
 		];
 
 		$firstRow = $this->page > 1 ? ($this->page - 1) * $this->items : 0;
 
 		return \DB::select(
 			'SELECT SQL_CALC_FOUND_ROWS
-			u.`uid`, u.`username`, u.`name`
-			, u.`status`
-			, u.`email`, u.`roles`, u.`datein`, u.`login_time`, u.`last_login`
-			, u.`hits`
-			, u.`admin_remark`
-			FROM %users% AS u
+			`user`.`uid`, `user`.`username`, `user`.`name`
+			, `user`.`status`
+			, `user`.`email`, `user`.`roles`, `user`.`datein`, `user`.`login_time`, `user`.`last_login`
+			, `user`.`hits`
+			, `user`.`admin_remark`
+			FROM %users% AS `user`
 			%WHERE%
 			ORDER BY $ORDER$ $SORT$
 			$LIMIT$',
 			where: [
 				match (true) {
-					$this->uid => ['u.`username` = :sid', ':sid' => $this->uid],
-					$this->search => [
-						'(u.`username` LIKE :q OR u.`name` LIKE :q OR u.`email` LIKE :q)',
+					!empty($this->username) => [
+						'`user`.`username` = :sid',
+						':sid' => $this->username
+					],
+					!empty($this->search) => [
+						'(`user`.`username` LIKE :q OR `user`.`name` LIKE :q OR `user`.`email` LIKE :q)',
 						':q' => '%' . $this->search . '%'
 					],
 					default => null
 				},
 				$this->status
-					? ['u.`status` = :status', ':status' => $this->status]
+					? ['`user`.`status` = :status', ':status' => $this->status]
 					: null,
 				$this->role
 					? (is_numeric($this->role)
-						? ['u.`roles` != ""']
-						: ['u.`roles` LIKE :role', ':role' => '%' . $this->role . '%'])
+						? ['`user`.`roles` != ""']
+						: ['`user`.`roles` LIKE :role', ':role' => '%' . $this->role . '%'])
 					: null
 			],
 			var: [
-				'$ORDER$' => $orderList[$this->order],
+				'$ORDER$' => $orderList[$this->order] ?? $orderList['uid'],
 				'$SORT$' => $this->sort,
 				'$LIMIT$' =>
 					$this->items < 0 ? '' : 'LIMIT ' . $firstRow . ' , ' . $this->items
