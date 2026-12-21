@@ -3,8 +3,8 @@
  * Core Function :: Controller Process Web Configuration and Request
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2006-12-16
- * Modified :: 2026-12-09
- * Version  :: 74
+ * Modified :: 2026-12-21
+ * Version  :: 75
  */
 
 /*************************************************************
@@ -27,7 +27,7 @@ class R {
 	public object $options;
 	public object $counter;
 	public object $timer;
-	public object $user;
+	public object|bool $user;
 	public mixed $error;
 	public $pageClass = [];
 	public $pageAttribute = [];

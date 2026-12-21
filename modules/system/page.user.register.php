@@ -3,8 +3,8 @@
  * User    :: New User Register
  * Author  :: Little Bear<softganz@gmail.com>
  * Created :: 2024-02-14
- * Modify  :: 2026-12-02
- * Version :: 8
+ * Modify  :: 2026-12-21
+ * Version :: 9
  *
  * @uses user/register
  */
@@ -164,9 +164,12 @@ class UserRegister extends \Page {
 		$result = UserModel::create($this->register);
 
 		if ($result->status === 'enable') {
-			R()->user = UserModel::signInProcess(
-				$this->register->username,
-				$this->register->password
+			R(
+				'user',
+				UserModel::signInProcess(
+					$this->register->username,
+					$this->register->password
+				)
 			);
 		}
 
@@ -333,9 +336,12 @@ class UserRegister extends \Page {
 				$ret .= message('status', tr('Member register complete'));
 				$ret .=
 					'<p>กรุณารอสักครู่ เพื่อให้ผู้ดูแลระบบตรวจสอบและกำหนดสิทธิ์ในการใช้งานให้ท่าน</p>';
-				R()->user = UserModel::signInProcess(
-					$this->register->username,
-					$this->register->repassword
+				R(
+					'user',
+					UserModel::signInProcess(
+						$this->register->username,
+						$this->register->repassword
+					)
 				);
 				break;
 
@@ -345,9 +351,12 @@ class UserRegister extends \Page {
 					'<p>กรุณารอสักครู่ เพื่อให้ผู้ดูแลระบบตรวจสอบและกำหนดสิทธิ์ในการใช้งานให้ท่าน และจะส่งอี-เมล์ยืนยันการใช้งานไปที่ <strong>'
 					. $this->register->email
 					. '</strong> ให้ท่านเปิดอ่านอีเมล์และคลิกยืนยันการเป็นสมาชิก การสมัครสมาชิกจึงจะสมบูรณ์</p><p>หากท่านไม่ได้รับอีเมล์ กรุณาตรวจสอบในพื้นที่ของ <strong>Junk mail</strong> ด้วย';
-				R()->user = UserModel::signInProcess(
-					$this->register->username,
-					$this->register->repassword
+				R(
+					'user',
+					UserModel::signInProcess(
+						$this->register->username,
+						$this->register->repassword
+					)
 				);
 				break;
 

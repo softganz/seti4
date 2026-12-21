@@ -3,8 +3,8 @@
  * Core     :: Core Function
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-12-19
- * Version  :: 58
+ * Modified :: 2026-12-21
+ * Version  :: 59
  */
 
 /* Core Function */
@@ -349,10 +349,10 @@ function i($key = null, $value = null) {
 	if ($key === 'R') {
 		// print_o(get_caller(__FUNCTION__),'$caller',1);
 		// print_o($value, '$value',1);
-		// $i = (object) ['a' => 'aaaa'];//$GLOBALS['user']; //\SG\getFirst(R()->user,(object)[]);
+		// $i = (object) ['a' => 'aaaa'];//$GLOBALS['user']; //\SG\getFirst(R('user'),(object)[]);
 		// $i = &$GLOBALS['R']->user;//value;
 		// $i = $R->user;
-		// print_o(R()->user,'(i)R()->user',1);
+		// print_o(R('user'),'(i)R(user)',1);
 		// print_o($GLOBALS['R'],'$GLOBALS[R]');
 		// print_o($i,'$i',1);
 	}
