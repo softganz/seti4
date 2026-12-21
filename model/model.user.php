@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-21
- * Version  :: 43
+ * Version  :: 44
  *
  * @param int $userId
  *
@@ -924,8 +924,10 @@ class UserModel {
 		if ($result->userId && $user->signin) {
 			// echo '<br /><br /><br /><br /><br />SIGN IN';
 			$result->signin = UserModel::externalSignIn([
+				'provider' => $user->provider ?? null,
 				'email' => $user->email,
-				'token' => $user->token
+				'token' => $user->token,
+				'credential' => $user->credential ?? null
 			]);
 		}
 		return $result;
@@ -939,19 +941,34 @@ class UserModel {
 		// if ($cookielength == -1) $cookielength = 10*365*24*60;
 
 		if ($args['email'] && $sessionId) {
-			if (
-				($args['provider'] ?? null) === 'firebase' &&
-				!UserAuthModel::verifyFirebaseIdToken($sessionId, $args['email'])
-			) {
+			$idToken = $args['credential'] ?? $sessionId;
+			$isVerified = match ($args['provider'] ?? null) {
+				'firebase' => UserAuthModel::verifyFirebaseIdToken(
+					$idToken,
+					$args['email']
+				),
+				'google' => UserAuthModel::verifyGoogleIdToken(
+					$idToken,
+					$args['email']
+				),
+				default => true
+			};
+			if (!$isVerified) {
 				LogModel::save([
 					'module' => 'user',
 					'keyword' => 'Invalid signin',
 					'message' =>
-						'Firebase ID token verification failed for ' . $args['email']
+						'ID token verification failed ('
+						. $args['provider']
+						. ') for '
+						. $args['email']
 				]);
 				return (object) [
+					'uid' => null,
+					'username' => null,
+					'email' => $args['email'],
 					'code' => _HTTP_ERROR_UNAUTHORIZED,
-					'text' => 'Invalid Firebase ID token'
+					'text' => 'Invalid external ID token'
 				];
 			}
 
@@ -1122,8 +1139,10 @@ class UserModel {
 			// SignIn complete
 			if ($jwt->payload->email) {
 				$result = UserModel::externalSignIn([
+					'provider' => 'google',
 					'email' => $jwt->payload->email,
-					'token' => $jwt->payload->jti
+					'token' => $jwt->payload->jti,
+					'credential' => $credential
 				]);
 				if (!$result->uid) {
 					LogModel::save([

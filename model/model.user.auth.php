@@ -2,20 +2,19 @@
 /**
  * User     :: User External Authentication Verification Model
  * Author   :: Little Bear<softganz@gmail.com> + AI
- * Created  :: 2021-07-22
+ * Created  :: 2026-12-21
  * Modified :: 2026-12-21
- * Version  :: 43
+ * Version  :: 2
  *
- * @uses new UserAuthModel()
- * @uses UserAuthModel::function()
+ * @uses UserAuthModel::verifyFirebaseIdToken($idToken, $email): bool
+ * @uses UserAuthModel::verifyGoogleIdToken($idToken, $email): bool
  */
 
 declare(strict_types=1);
+
 class UserAuthModel {
 	/**
-	 * Verify a Firebase ID token: RS256 signature against Google's securetoken certificates,
-	 * issuer and audience equal to the configured Firebase project, unexpired, and a verified email matching $email
-	 * @uses UserAuthModel::verifyFirebaseIdToken($idToken, $email): bool
+	 * Verify a Firebase ID token issued for the configured Firebase project
 	 */
 	public static function verifyFirebaseIdToken(
 		string $idToken,
@@ -26,9 +25,57 @@ class UserAuthModel {
 			return false;
 		}
 
-		$parts = explode('.', $idToken);
-		if (count($parts) !== 3) {
+		$payload = self::verifyRs256Jwt(
+			$idToken,
+			self::fetchCertificates(
+				'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+			)
+		);
+
+		return $payload !== null &&
+			($payload->iss ?? null) ===
+				'https://securetoken.google.com/' . $projectId &&
+			($payload->aud ?? null) === $projectId &&
+			self::isVerifiedEmailFor($payload, $email);
+	}
+
+	/**
+	 * Verify a Google Sign-In credential (ID token) issued for the configured Google client ID
+	 */
+	public static function verifyGoogleIdToken(
+		string $idToken,
+		string $email
+	): bool {
+		$clientId = (string) (cfg('signin')->google->id ?? '');
+		if ($clientId === '') {
 			return false;
+		}
+
+		$payload = self::verifyRs256Jwt(
+			$idToken,
+			self::fetchCertificates('https://www.googleapis.com/oauth2/v1/certs')
+		);
+
+		return $payload !== null &&
+			in_array(
+				$payload->iss ?? null,
+				['https://accounts.google.com', 'accounts.google.com'],
+				true
+			) &&
+			($payload->aud ?? null) === $clientId &&
+			self::isVerifiedEmailFor($payload, $email);
+	}
+
+	/**
+	 * Check RS256 signature of a JWT against certificates keyed by kid, returns payload when valid
+	 */
+	private static function verifyRs256Jwt(
+		string $jwt,
+		array $certificates
+	): ?object {
+		$parts = explode('.', $jwt);
+		if (count($parts) !== 3) {
+			return null;
 		}
 		[$headerB64, $payloadB64, $signatureB64] = $parts;
 
@@ -42,16 +89,15 @@ class UserAuthModel {
 			!is_object($payload) ||
 			$signature === false
 		) {
-			return false;
+			return null;
 		}
 
-		$certificates = self::firebaseCertificates();
 		if (empty($certificates[$header->kid])) {
-			return false;
+			return null;
 		}
 		$publicKey = openssl_pkey_get_public($certificates[$header->kid]);
 		if ($publicKey === false) {
-			return false;
+			return null;
 		}
 		if (
 			openssl_verify(
@@ -61,14 +107,21 @@ class UserAuthModel {
 				OPENSSL_ALGO_SHA256
 			) !== 1
 		) {
-			return false;
+			return null;
 		}
 
+		return $payload;
+	}
+
+	/**
+	 * Check token is unexpired, issued recently, has a subject, and carries a verified email equal to $email
+	 */
+	private static function isVerifiedEmailFor(
+		object $payload,
+		string $email
+	): bool {
 		$now = time();
-		return ($payload->iss ?? null) ===
-			'https://securetoken.google.com/' . $projectId &&
-			($payload->aud ?? null) === $projectId &&
-			intval($payload->exp ?? 0) > $now &&
+		return intval($payload->exp ?? 0) > $now &&
 			intval($payload->iat ?? 0) <= $now + 300 &&
 			is_string($payload->sub ?? null) &&
 			$payload->sub !== '' &&
@@ -78,11 +131,11 @@ class UserAuthModel {
 	}
 
 	/**
-	 * Google securetoken signing certificates keyed by kid, empty array when unavailable
+	 * Signing certificates from a Google endpoint keyed by kid, empty array when unavailable
 	 */
-	private static function firebaseCertificates(): array {
+	private static function fetchCertificates(string $url): array {
 		$json = @file_get_contents(
-			'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com',
+			$url,
 			false,
 			stream_context_create(['http' => ['timeout' => 5]])
 		);

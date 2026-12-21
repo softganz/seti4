@@ -3,8 +3,8 @@
  * API 		  :: User Rergister by Google Account
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-07-17
- * Modified :: 2026-11-16
- * Version	:: 4
+ * Modified :: 2026-12-21
+ * Version	:: 5
  *
  * @uses api/user/register/google
  */
@@ -28,6 +28,16 @@ class UserRegisterGoogleApi extends Page {
 				'responseCode' => _HTTP_ERROR_NOT_ACCEPTABLE,
 				'text' => 'ข้อมูลสำหรับลงทะเบียนไม่ถูกต้อง'
 			];
+		} elseif (
+			!\UserAuthModel::verifyGoogleIdToken(
+				(string) $this->googleToken,
+				$jwt->payload->email
+			)
+		) {
+			return (object) [
+				'responseCode' => _HTTP_ERROR_UNAUTHORIZED,
+				'text' => 'ไม่สามารถยืนยันข้อมูลจาก Google ได้'
+			];
 		} elseif (\UserModel::get(email: $jwt->payload->email)) {
 			return (object) [
 				'responseCode' => _HTTP_ERROR_NOT_ALLOWED,
@@ -40,7 +50,9 @@ class UserRegisterGoogleApi extends Page {
 			'name' => $this->name,
 			'email' => $jwt->payload->email,
 			'signin' => true,
-			'token' => $this->googleToken
+			'provider' => 'google',
+			'token' => $this->googleToken,
+			'credential' => $this->googleToken
 		]);
 
 		// print_o($createUserResult, '$createUserResult', 1);

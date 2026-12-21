@@ -1,14 +1,13 @@
 <?php
 /**
-* SignIn 	:: SignIn With Google Account Complete
-* Created :: 2022-07-16
-* Modify  :: 2022-07-16
-* Version	:: 2
-*
-* @return Widget
-*
-* @usage signin/google/complete
-*/
+ * SignIn 	 :: SignIn With Google Account Complete
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2022-07-16
+ * Modified :: 2022-07-16
+ * Version	:: 3
+ *
+ * @uses signin/google/complete
+ */
 
 class SigninGoogleComplete extends Page {
 	function build() {
@@ -26,26 +25,28 @@ class SigninGoogleComplete extends Page {
 		// SignIn complete
 		if ($jwt->payload->email) {
 			$user = UserModel::externalSignIn([
+				'provider' => 'google',
 				'email' => $jwt->payload->email,
-				'token' => $jwt->payload->jti
+				'token' => $jwt->payload->jti,
+				'credential' => $credential
 			]);
 		}
 
 		return new Scaffold([
 			'appBar' => new AppBar([
-				'title' => 'Sign In With Google Complate',
+				'title' => 'Sign In With Google Complate'
 			]), // AppBar
 			'body' => new Column([
 				'children' => [
-					'SIGNIN '.($jwt->payload->email ? 'YES' : 'NO'),
-					'name = '.$jwt->payload->name,
-					'given_name = '.$jwt->payload->given_name,
-					'email = '.$jwt->payload->email,
-					'<img src="'.$jwt->payload->picture.'" />',
-					'iat = '.date('Y-m-d H:i:s', $jwt->payload->iat),
-					'exp = '.date('Y-m-d H:i:s', $jwt->payload->exp),
+					'SIGNIN ' . ($jwt->payload->email ? 'YES' : 'NO'),
+					'name = ' . $jwt->payload->name,
+					'given_name = ' . $jwt->payload->given_name,
+					'email = ' . $jwt->payload->email,
+					'<img src="' . $jwt->payload->picture . '" />',
+					'iat = ' . date('Y-m-d H:i:s', $jwt->payload->iat),
+					'exp = ' . date('Y-m-d H:i:s', $jwt->payload->exp),
 
-					'<h2>JWT</h2>',
+					'<h2>JWT</h2>'
 
 					// print_o($user, '$user'),
 					// print_o($jwt, '$jwt'),
@@ -64,9 +65,8 @@ class SigninGoogleComplete extends Page {
 					// foreach ($_SERVER as $key => $value) {
 					//  	$ret .= $key.' = '.$value.'<br />';
 					//  }
-
-				], // children
-			]), // Widget
+				] // children
+			]) // Widget
 		]);
 	}
 }
