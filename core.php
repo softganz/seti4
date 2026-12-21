@@ -6,8 +6,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
- * @modify  :: 2026-12-20
- * @version :: 75
+ * @modify  :: 2026-12-21
+ * @version :: 76
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -36,6 +36,9 @@ define(
 define('_CORE_LIB_FILE', _CORE_FOLDER . '/core/lib/class.core.function.php');
 define('_CORE_INIT_FILE', _CORE_FOLDER . '/core/lib/class.core.init.php');
 define('_CORE_MODULE_FOLDER', _CORE_FOLDER . '/core/modules');
+if (!defined('_USER_CAN_LOGAS')) {
+	define('_USER_CAN_LOGAS', '');
+}
 
 if (!defined('_CONFIG_FILE')) {
 	define('_CONFIG_FILE', 'conf.web.php');
@@ -43,9 +46,9 @@ if (!defined('_CONFIG_FILE')) {
 
 cfg('core.version.name', 'Seti');
 cfg('core.version.major', 4);
-cfg('core.version.code', 74);
+cfg('core.version.code', 76);
 cfg('core.version', '4.5');
-cfg('core.release', '2026-12-20');
+cfg('core.release', '2026-12-21');
 cfg('core.location', ini_get('include_path'));
 cfg('core.folder', _CORE_FOLDER);
 cfg('core.config', _CONFIG_FILE);

@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-01-01
  * Modified :: 2026-12-21
- * Version  :: 15
+ * Version  :: 16
  *
  * @param object $userInfo
  *
@@ -25,7 +25,10 @@ class ProfileView extends \Page {
 			'right' => (object) [
 				'admin' => is_admin(),
 				'adminUser' => is_admin('user'),
-				'canLogAs' => i()->uid === 1,
+				'canLogAs' => \UserModel::rightToLogAs(
+					(int) i()->uid,
+					(string) i()->username
+				),
 				'access' =>
 					is_admin('user') ||
 					user_access(

@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2018-09-27
  * Modified :: 2026-12-21
- * Version  :: 4
+ * Version  :: 5
  *
  * @param string $username
  *
@@ -28,10 +28,8 @@ class AdminUserLogasApi extends \PageApi {
 	function rightToBuild(): object|bool {
 		return match (true) {
 			empty($this->username) => apiError(_HTTP_ERROR_BAD_REQUEST, 'No user'),
-			i()->uid != 1 => apiError(
-				_HTTP_ERROR_FORBIDDEN,
-				_ERROR_MSG_ACCESS_DENIED
-			),
+			!\UserModel::rightToLogAs(userId: i()->uid, username: i()->username)
+				=> apiError(_HTTP_ERROR_FORBIDDEN, _ERROR_MSG_ACCESS_DENIED),
 			in_array($this->username, ['root', 'admin', 'softganz']) => apiError(
 				_HTTP_ERROR_BAD_REQUEST,
 				_ERROR_MSG_ACCESS_DENIED

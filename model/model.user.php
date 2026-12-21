@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-21
- * Version  :: 48
+ * Version  :: 49
  *
  * @param int $userId
  *
@@ -22,6 +22,17 @@ class UserModel {
 		if ($this->userId) {
 			$this->getUserInfo();
 		}
+	}
+
+	/**
+	 * Check right to logas
+	 *
+	 * @param integer $userId
+	 * @param string $username
+	 * @return boolean
+	 */
+	public static function rightToLogAs(int $userId, string $username): bool {
+		return $userId === 1 || in_array($username, explode(',', _USER_CAN_LOGAS));
 	}
 
 	/**
