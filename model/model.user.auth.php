@@ -4,10 +4,11 @@
  * Author   :: Little Bear<softganz@gmail.com> + AI
  * Created  :: 2026-12-21
  * Modified :: 2026-12-21
- * Version  :: 2
+ * Version  :: 3
  *
  * @uses UserAuthModel::verifyFirebaseIdToken($idToken, $email): bool
  * @uses UserAuthModel::verifyGoogleIdToken($idToken, $email): bool
+ * @uses UserAuthModel::verifyPsuAccessToken($accessToken, $email): bool
  */
 
 declare(strict_types=1);
@@ -64,6 +65,50 @@ class UserAuthModel {
 			) &&
 			($payload->aud ?? null) === $clientId &&
 			self::isVerifiedEmailFor($payload, $email);
+	}
+
+	/**
+	 * Verify a PSU Passport access token by reading the profile it grants and matching its email
+	 */
+	public static function verifyPsuAccessToken(
+		string $accessToken,
+		string $email
+	): bool {
+		$urlMe = (string) (cfg('signin')->psu->urlMe ?? '');
+		if ($urlMe === '' || $accessToken === '') {
+			return false;
+		}
+
+		$profile = self::fetchPsuProfile($urlMe, $accessToken);
+
+		return is_object($profile) &&
+			is_string($profile->user_email ?? null) &&
+			strtolower($profile->user_email) === strtolower($email);
+	}
+
+	/**
+	 * Profile from PSU Passport for the access token, null when the request fails
+	 */
+	private static function fetchPsuProfile(
+		string $url,
+		string $accessToken
+	): ?object {
+		$curl = curl_init();
+		curl_setopt_array($curl, [
+			CURLOPT_URL => $url,
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_TIMEOUT => 10,
+			CURLOPT_CUSTOMREQUEST => 'POST',
+			CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $accessToken]
+		]);
+		$response = curl_exec($curl);
+		$httpCode = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+
+		if ($response === false || $httpCode !== 200) {
+			return null;
+		}
+		$profile = json_decode((string) $response);
+		return is_object($profile) ? $profile : null;
 	}
 
 	/**

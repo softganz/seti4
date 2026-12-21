@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-21
- * Version  :: 44
+ * Version  :: 45
  *
  * @param int $userId
  *
@@ -951,6 +951,7 @@ class UserModel {
 					$idToken,
 					$args['email']
 				),
+				'psu' => UserAuthModel::verifyPsuAccessToken($idToken, $args['email']),
 				default => true
 			};
 			if (!$isVerified) {

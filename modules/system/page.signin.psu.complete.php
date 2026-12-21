@@ -3,8 +3,8 @@
  * SignIn   :: PSU Passport Auth Callback
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-09-29
- * Modified :: 2026-11-16
- * Version  :: 2
+ * Modified :: 2026-12-21
+ * Version  :: 3
  *
  * @uses signin/psu/complete
  */
@@ -69,6 +69,7 @@ class SigninPsuComplete extends Page {
 					// Already member
 					// SignIn as PSU Passport
 					$user = UserModel::externalSignIn([
+						'provider' => 'psu',
 						'email' => $this->me->user_email,
 						'token' => $this->token->access_token
 					]);
@@ -76,6 +77,7 @@ class SigninPsuComplete extends Page {
 					// Not a member
 					// Create new user
 					$createUserResult = \UserModel::externalUserCreate([
+						'provider' => 'psu',
 						'prefix' => 'psu-',
 						'name' => $this->me->description,
 						'email' => $this->me->user_email,
