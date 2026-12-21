@@ -3,8 +3,8 @@
  * Paper    :: Info API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-23
- * Modified :: 2026-12-14
- * Version  :: 25
+ * Modified :: 2026-12-21
+ * Version  :: 26
  *
  * @param int $nodeId
  * @param string $action
@@ -363,14 +363,13 @@ class PaperApi extends PageApi {
 		];
 
 		$result = FileModel::upload($_FILES['doc'], $desc, $options);
-
 		if ($result->error) {
 			return apiError(_HTTP_ERROR_NOT_ACCEPTABLE, implode(',', $result->error));
 		}
 
 		return [
 			'items' => array_map(function ($doc) {
-				$docProperty = FileModel::docProperty($doc->file, $doc->folder);
+				$docProperty = FileModel::docProperty($doc->fileName, $doc->folder);
 				return (object) [
 					'fileId' => $doc->fileId,
 					'url' => _DOMAIN . $docProperty->src,
