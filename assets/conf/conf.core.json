@@ -2,7 +2,7 @@
 	"dev": {
 		"created": "2024-05-15",
 		"lastModify": "2026-12-20",
-		"version": 20
+		"version": 21
 	},
 	"autoLoader": {
 		"items": {
@@ -40,14 +40,14 @@
 		"noLogCounterUrl": [],
 		"maxDbConnectionTime": 1,
 		"rateLoginLimit": {
-			"enable": true,
+			"enable": false,
 			"maxLoginTimes": 5,
 			"maxIpTimes": 20,
 			"waitSeconds": 120,
 			"waitIpSeconds": 900
 		},
 		"rateAccessLimit": {
-			"enable": true,
+			"enable": false,
 			"maxAccessTimes": 60,
 			"waitSeconds": 60,
 			"blockSeconds": 300,
