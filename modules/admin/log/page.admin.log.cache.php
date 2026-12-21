@@ -3,30 +3,30 @@
  * Admin    :: List of Cache Log
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2018-03-07
- * Modified :: 2026-12-14
- * Version  :: 3
+ * Modified :: 2026-12-21
+ * Version  :: 4
  *
- * @return Widget
- *
- * @usage admin/log/cache
+ * @uses admin/log/cache
  */
 
 use Softganz\SetDataModel;
 
 class AdminLogCache extends Page {
-	public $clearCaches;
-	public $showData;
-	public $user;
-	public $order = 'expire';
-	public $sort = 'ASC';
+	public ?string $clearCaches = null;
+	public ?string $showData = null;
+	public ?string $token = null;
+	public ?string $user = null;
+	public string $order = 'expire';
+	public string $sort = 'ASC';
 
-	function __construct($arg1 = null) {
+	function __construct() {
 		parent::__construct([
-			'order' => SG\getFirst(post('order'), $this->order),
-			'clearCaches' => post('cid'),
-			'showData' => post('data'),
-			'user' => post('user'),
-			'sort' => SG\getFirst(post('sort'), $this->sort)
+			'clearCaches' => \Request::all('cid'),
+			'showData' => \Request::all('data'),
+			'token' => \Request::all('detail'),
+			'user' => \Request::all('user', 'en'),
+			'order' => \Request::all('order', 'en', $this->order),
+			'sort' => \Request::all('sort', 'en', $this->sort)
 		]);
 	}
 
@@ -46,14 +46,14 @@ class AdminLogCache extends Page {
 				'title' => 'Cache viewer ' . number_format($data->count) . ' sessions.',
 				'child' => new Form([
 					'class' => 'sg-form form-report',
-					'action' => url('admin/log/cache'),
+					'action' => \Url::link('admin/log/cache'),
 					'rel' => '#main',
 					'children' => [
 						'user' => [
 							'type' => 'select',
 							'onChange' => 'submit',
 							'value' => $this->user,
-							'choices' => ['' => '== Select user =='] + $this->getUser()
+							'choices' => ['' => 'All users'] + $this->getUser()
 						]
 					] // children
 				])
@@ -81,7 +81,8 @@ class AdminLogCache extends Page {
 			var: [
 				'$ORDER$' => addslashes($this->order),
 				'$SORT$' => addslashes($this->sort)
-			]
+			],
+			debug: true
 		);
 	}
 
@@ -111,11 +112,11 @@ class AdminLogCache extends Page {
 		);
 	}
 
-	function list($data) {
+	function list(object $data) {
 		$ctime = time();
 		return new Form([
 			'class' => 'sg-form',
-			'action' => url('admin/log/cache'),
+			'action' => \Url::link('admin/log/cache'),
 			'rel' => '#main',
 			'children' => [
 				new Row([
@@ -123,10 +124,10 @@ class AdminLogCache extends Page {
 					'children' => [
 						'<button class="btn" type="submit" name="delete" value="Delete"><i class="icon -material">delete</i><span>DELETE SELECTED CACHES</span></button>',
 						'<a class="btn" href="'
-						. url('admin/log/cache')
+						. \Url::link('admin/log/cache')
 						. '"><i class="icon -material">refresh</i><span>REFRESH</span></a>',
 						'<a class="sg-action btn -danger" href="'
-						. url('admin/log/cache/clear')
+						. \Url::link('admin/log/cache/clear')
 						. '" data-rel="none" data-title="Clear All Caches" data-confirm="ต้องการล้างแคชทั้งหมด กรุณายืนยัน?"><span>CLEAR ALL CACHES</span></a>'
 					] // children
 				]),
@@ -137,28 +138,28 @@ class AdminLogCache extends Page {
 							'',
 							'headers -nowrap' =>
 								'<a class="sg-action" href="'
-								. url('admin/log/cache', [
+								. \Url::link('admin/log/cache', [
 									'user' => $this->user,
 									'order' => 'headers'
 								])
 								. '" data-rel="#main">User</a>',
 							'roles -nowrap' =>
 								'<a class="sg-action" href="'
-								. url('admin/log/cache', [
+								. \Url::link('admin/log/cache', [
 									'user' => $this->user,
 									'order' => 'roles'
 								])
 								. '" data-rel="#main">Roles</a>',
 							'remain -nowrap' =>
 								'<a class="sg-action" href="'
-								. url('admin/log/cache', [
+								. \Url::link('admin/log/cache', [
 									'user' => $this->user,
 									'order' => 'expire'
 								])
 								. '" data-rel="#main">Remain time</a>',
 							'created -nowrap' =>
 								'<a class="sg-action" href="'
-								. url('admin/log/cache', [
+								. \Url::link('admin/log/cache', [
 									'user' => $this->user,
 									'order' => 'created',
 									'sort' => 'DESC'
@@ -166,7 +167,7 @@ class AdminLogCache extends Page {
 								. '" data-rel="#main">Cache create time</a>',
 							'login -nowrap' =>
 								'<a class="sg-action" href="'
-								. url('admin/log/cache', [
+								. \Url::link('admin/log/cache', [
 									'user' => $this->user,
 									'order' => 'last_login',
 									'sort' => 'DESC'
@@ -174,7 +175,7 @@ class AdminLogCache extends Page {
 								. '" data-rel="#main">Last login time</a>',
 							'cid -nowrap' =>
 								'<a class="sg-action" href="'
-								. url('admin/log/cache', [
+								. \Url::link('admin/log/cache', [
 									'user' => $this->user,
 									'order' => 'cid'
 								])
@@ -186,7 +187,7 @@ class AdminLogCache extends Page {
 								. $rs->cid
 								. '" />',
 								'<strong><a class="sg-action" href="'
-								. url('admin/log/cache', ['user' => $rs->headers])
+								. \Url::link('admin/log/cache', ['user' => $rs->headers])
 								. '" data-rel="#main">'
 								. $rs->headers
 								. '</a></strong><br />'
@@ -197,7 +198,7 @@ class AdminLogCache extends Page {
 								date('Y-m-d H:i:s', $rs->created),
 								$rs->last_login,
 								'<a class="sg-action" href="'
-								. url('admin/log/cache..detail', ['detail' => $rs->cid])
+								. \Url::link('admin/log/cache..detail', ['detail' => $rs->cid])
 								. '" data-rel="box" data-width="full">'
 								. $rs->cid
 								. '</a>'
@@ -214,14 +215,13 @@ class AdminLogCache extends Page {
 	}
 
 	function detail() {
-		$token = post('detail');
 		if (empty($token)) {
 			return error(_HTTP_ERROR_BAD_REQUEST, 'ไม่ระบุ');
 		}
 
 		$data = \DB::select(
 			'SELECT `data` FROM %cache% WHERE `cid` = :token LIMIT 1',
-			var: [':token' => $token]
+			var: [':token' => $this->token]
 		)->valueOf('data');
 
 		return new ScrollView([
