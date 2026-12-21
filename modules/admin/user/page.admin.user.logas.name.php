@@ -3,8 +3,8 @@
  * Admin    :: Log As User
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2018-09-27
- * Modified :: 2026-11-23
- * Version  :: 3
+ * Modified :: 2026-12-21
+ * Version  :: 4
  *
  * @param string $username
  *
@@ -44,7 +44,7 @@ class AdminUserLogasName extends Page {
 				cfg('cookie.domain')
 			);
 
-			cache::clear('user:' . $session_id);
+			cache::clear(\UserAuthModel::sessionCacheId((string) $session_id));
 
 			// add session into cache
 			$user = (object) [
@@ -57,7 +57,12 @@ class AdminUserLogasName extends Page {
 				'remember' => 60 * 60,
 				'ip' => GetEnv('REMOTE_ADDR')
 			];
-			cache::add('user:' . $session_id, $user, $remember_time, $this->username);
+			cache::add(
+				\UserAuthModel::sessionCacheId((string) $session_id),
+				$user,
+				$remember_time,
+				$this->username
+			);
 
 			$_SESSION['logas'] = i();
 			$_SESSION['user'] = $user;

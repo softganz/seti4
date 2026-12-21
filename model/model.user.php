@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-21
- * Version  :: 46
+ * Version  :: 47
  *
  * @param int $userId
  *
@@ -109,7 +109,7 @@ class UserModel {
 			// Set status from caller
 		} elseif (in_array(cfg('user')->registrationConfirmMethod, ['email'])) {
 			$user->status = 'waiting';
-			$user->code = md5(uniqid(rand())); // better, difficult to guess
+			$user->code = bin2hex(random_bytes(16));
 			$result->process[] = 'create user with email registration method';
 		} elseif (
 			in_array(cfg('user')->registrationConfirmMethod, [
@@ -422,8 +422,7 @@ class UserModel {
 		$_SESSION['user'] = null;
 		$_SESSION['logas'] = null;
 
-		$cacheId = 'user:' . i()->token;
-		Cache::clear($cacheId);
+		Cache::clear(UserAuthModel::sessionCacheId((string) i()->token));
 
 		// session_unset();
 		// session_destroy();
@@ -432,27 +431,34 @@ class UserModel {
 	}
 
 	/**
-	 * Signed-in state from Authorization header, token or cookie without side effects
+	 * Server-side session row for a token, only when the token itself is valid
+	 */
+	private static function sessionCache(?string $token): ?object {
+		if (UserAuthModel::verifySessionToken($token) === null) {
+			return null;
+		}
+		return Cache::get(UserAuthModel::sessionCacheId($token));
+	}
+
+	/**
+	 * Signed-in state from Authorization header or cookie without side effects
 	 */
 	public static function isSignedIn(): bool {
 		$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-		$token = \Request::all('token');
 		$cookieId = $_COOKIE[cfg('cookie.id')] ?? null;
 		$cookieUser = $_COOKIE[cfg('cookie.u')] ?? null;
 
 		$isCookie = false;
 		if ($authHeader) {
-			$cacheId = 'user:' . (explode(' ', $authHeader, 2)[1] ?? '');
-		} elseif ($token && is_string($token)) {
-			$cacheId = 'user:' . $token;
+			$sessionToken = explode(' ', $authHeader, 2)[1] ?? null;
 		} elseif ($cookieId && $cookieUser) {
-			$cacheId = 'user:' . $cookieId;
+			$sessionToken = $cookieId;
 			$isCookie = true;
 		} else {
 			return false;
 		}
 
-		$cache = Cache::get($cacheId);
+		$cache = self::sessionCache($sessionToken);
 		if (!$cache || $cache->remain <= 0) {
 			return false;
 		}
@@ -643,6 +649,16 @@ class UserModel {
 
 		self::clearAttempt($ip, $uid);
 
+		$sessionSecret = UserAuthModel::sessionSecret();
+		if ($sessionSecret === null) {
+			LogModel::save([
+				'module' => 'user',
+				'keyword' => 'Signin',
+				'message' => 'system.loginToken.jwtSecret is not configured'
+			]);
+			return (object) ['errorMessage' => tr('Sign in is unavailable')];
+		}
+
 		// Migrate legacy password or hash of a previous algorithm
 		try {
 			if (UserAuthModel::passwordNeedsRehash($rs->password)) {
@@ -667,25 +683,11 @@ class UserModel {
 		}
 		$rememberTime = time() + $cookielength * 60;
 
-		// Create JWT token
-		$sessionId = Jwt::generate(
-			[
-				'type' => 'JWT',
-				'alg' => 'HS256'
-			],
-			[
-				'id' => intval($rs->uid),
-				'username' => $rs->username,
-				'name' => $rs->name,
-				'roles' => $rs->roles ? explode(',', $rs->roles) : [],
-				'exp' => $rememberTime
-			],
-			cfg('system')->loginToken->jwtSecret
+		$sessionId = UserAuthModel::issueSessionToken(
+			intval($rs->uid),
+			$rememberTime,
+			$sessionSecret
 		);
-
-		if (strlen($sessionId) > 1000) {
-			$sessionId = md5(uniqid(rand(), true));
-		}
 
 		self::setUserCookie($sessionId, $rs->username, $rememberTime);
 
@@ -710,9 +712,17 @@ class UserModel {
 			'roles' => $rs->roles ? explode(',', $rs->roles) : []
 		];
 
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_regenerate_id(true);
+		}
 		$_SESSION['user'] = $user;
 
-		cache::add('user:' . $sessionId, $user, $rememberTime, $username);
+		cache::add(
+			UserAuthModel::sessionCacheId($sessionId),
+			$user,
+			$rememberTime,
+			$username
+		);
 
 		\DB::query(
 			'UPDATE %users% SET
@@ -804,13 +814,13 @@ class UserModel {
 
 	public static function externalSignIn(?array $args = []) {
 		$result = (object) [];
-		$sessionId = $args['token'];
+		$providerToken = $args['token'];
 		$cookielength = 10 * 365 * 24 * 60;
 		$rememberTime = time() + $cookielength * 60;
 		// if ($cookielength == -1) $cookielength = 10*365*24*60;
 
-		if ($args['email'] && $sessionId) {
-			$idToken = $args['credential'] ?? $sessionId;
+		if ($args['email'] && $providerToken) {
+			$idToken = $args['credential'] ?? $providerToken;
 			$isVerified = match ($args['provider'] ?? null) {
 				'firebase' => UserAuthModel::verifyFirebaseIdToken(
 					$idToken,
@@ -854,6 +864,21 @@ class UserModel {
 					'text' => 'Invalid email'
 				];
 			}
+
+			$sessionSecret = UserAuthModel::sessionSecret();
+			if ($sessionSecret === null) {
+				return (object) [
+					'uid' => null,
+					'code' => _HTTP_ERROR_SERVER_ERROR,
+					'text' => 'Sign in is unavailable'
+				];
+			}
+			$sessionId = UserAuthModel::issueSessionToken(
+				intval($user->uid),
+				$rememberTime,
+				$sessionSecret
+			);
+
 			$result = (object) [
 				'ok' => true,
 				'uid' => intval($user->uid),
@@ -868,9 +893,12 @@ class UserModel {
 				'roles' => $user->roles ? explode(',', $user->roles) : []
 			];
 
+			if (session_status() === PHP_SESSION_ACTIVE) {
+				session_regenerate_id(true);
+			}
 			$_SESSION['user'] = $result;
 			cache::add(
-				'user:' . $sessionId,
+				UserAuthModel::sessionCacheId($sessionId),
 				$result,
 				$rememberTime,
 				$result->username
@@ -942,7 +970,6 @@ class UserModel {
 		$password = \Request::post('password');
 		$credential = \Request::all('credential');
 		$signMethod = \Request::all('signMethod');
-		$token = \Request::all('token');
 
 		// User sign in from any page using POST method only
 		if ($username && is_string($username) && $password) {
@@ -997,7 +1024,9 @@ class UserModel {
 			return $user;
 		} elseif ($credential && $signMethod === 'google') {
 			// Google Sign In
-			$jwt = Jwt::isValid($credential);
+			$jwt = (object) [
+				'payload' => UserAuthModel::googleIdTokenClaims($credential)
+			];
 
 			// Check value different between email
 			// $jwt->payload->nbf (running)
@@ -1045,17 +1074,13 @@ class UserModel {
 				return (object) ['signInResult' => 'Invalid user signin'];
 			}
 		} elseif (isset($authHeader) && $authHeader) {
-			[$authType, $authToken] = explode(' ', $authHeader);
-			$user = Cache::get('user:' . $authToken)->data;
-			return $user;
-		} elseif ($token) {
-			$user = Cache::get('user:' . $token)->data;
-			return $user;
+			$cache = self::sessionCache(explode(' ', $authHeader, 2)[1] ?? null);
+			return $cache->data ?? $user;
 		} elseif (
 			isset($_COOKIE[cfg('cookie.id')]) &&
 			isset($_COOKIE[cfg('cookie.u')])
 		) {
-			$cache = Cache::get('user:' . $_COOKIE[cfg('cookie.id')]);
+			$cache = self::sessionCache($_COOKIE[cfg('cookie.id')]);
 			$data = $cache->data ?? null;
 			if (empty($data)) {
 				return $user;
@@ -1082,7 +1107,7 @@ class UserModel {
 				\DB::query(
 					'UPDATE %cache% SET `expire` = :expire WHERE `cid` = :cid LIMIT 1',
 					var: [
-						':cid' => 'user:' . $data->session,
+						':cid' => UserAuthModel::sessionCacheId($data->session),
 						':expire' => $rememberTime
 					]
 				);

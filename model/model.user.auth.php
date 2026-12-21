@@ -4,16 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com> + AI
  * Created  :: 2026-12-21
  * Modified :: 2026-12-21
- * Version  :: 5
- *
- * @uses UserAuthModel::verifyFirebaseIdToken($idToken, $email): bool
- * @uses UserAuthModel::verifyGoogleIdToken($idToken, $email): bool
- * @uses UserAuthModel::verifyPsuAccessToken($accessToken, $email): bool
- * @uses UserAuthModel::hashPassword($password): string
- * @uses UserAuthModel::verifyPassword($password, $stored): bool
- * @uses UserAuthModel::passwordNeedsRehash($stored): bool
- * @uses UserAuthModel::encrypt_v1($txt, $key): string
- * @uses UserAuthModel::decrypt_v1($txt, $key): string
+ * Version  :: 6
  */
 
 declare(strict_types=1);
@@ -108,6 +99,9 @@ class UserAuthModel {
 		);
 	}
 
+	/**
+	 * @uses UserAuthModel::hashPassword($password): string
+	 */
 	public static function hashPassword(string $password): string {
 		$version = self::currentPepperVersion();
 		$hash = password_hash(
@@ -117,6 +111,9 @@ class UserAuthModel {
 		return '$pv' . $version . '$' . $hash;
 	}
 
+	/**
+	 * @uses UserAuthModel::verifyPassword($password, $stored): bool
+	 */
 	public static function verifyPassword(
 		string $password,
 		?string $stored
@@ -140,6 +137,7 @@ class UserAuthModel {
 
 	/**
 	 * Check stored password should be replaced by hash of current algorithm and pepper version
+	 * @uses UserAuthModel::passwordNeedsRehash($stored): bool
 	 */
 	public static function passwordNeedsRehash(string $stored): bool {
 		[$version, $hash] = self::parsePasswordHash($stored);
@@ -150,6 +148,9 @@ class UserAuthModel {
 			password_needs_rehash($hash, self::passwordAlgorithm());
 	}
 
+	/**
+	 * @uses UserAuthModel::encrypt_v1($txt, $key): string
+	 */
 	public static function encrypt_v1(string $txt, string $key) {
 		srand((int) ((float) microtime() * 1000000));
 		$encrypt_key = md5((string) rand(0, 32000));
@@ -167,6 +168,9 @@ class UserAuthModel {
 		return base64_encode(_crypt_key_ed($tmp, $key));
 	}
 
+	/**
+	 * @uses UserAuthModel::decrypt_v1($txt, $key): string
+	 */
 	public static function decrypt_v1(string $txt, string $key) {
 		$txt = _crypt_key_ed(base64_decode($txt), $key);
 		$tmp = '';
@@ -180,6 +184,7 @@ class UserAuthModel {
 
 	/**
 	 * Verify a Firebase ID token issued for the configured Firebase project
+	 * @uses UserAuthModel::verifyFirebaseIdToken($idToken, $email): bool
 	 */
 	public static function verifyFirebaseIdToken(
 		string $idToken,
@@ -206,6 +211,7 @@ class UserAuthModel {
 
 	/**
 	 * Verify a Google Sign-In credential (ID token) issued for the configured Google client ID
+	 * @uses UserAuthModel::verifyGoogleIdToken($idToken, $email): bool
 	 */
 	public static function verifyGoogleIdToken(
 		string $idToken,
@@ -233,6 +239,7 @@ class UserAuthModel {
 
 	/**
 	 * Verify a PSU Passport access token by reading the profile it grants and matching its email
+	 * @uses UserAuthModel::verifyPsuAccessToken($accessToken, $email): bool
 	 */
 	public static function verifyPsuAccessToken(
 		string $accessToken,
@@ -350,5 +357,100 @@ class UserAuthModel {
 		);
 		$certificates = $json ? json_decode($json, true) : null;
 		return is_array($certificates) ? $certificates : [];
+	}
+
+	/**
+	 * Server-side session cache key. Only a hash of the token is stored so the raw token is never kept in %cache%
+	 * @uses UserAuthModel::sessionCacheId($token): string
+	 */
+	public static function sessionCacheId(string $token): string {
+		return 'user:' . hash('sha256', $token);
+	}
+
+	/**
+	 * Returns the sign-in token secret, or null when it is missing or still the placeholder (fail closed)
+	 * @uses UserAuthModel::sessionSecret(): ?string
+	 */
+	public static function sessionSecret(): ?string {
+		$secret = cfg('system')->loginToken->jwtSecret ?? null;
+		if (
+			!is_string($secret) ||
+			strlen($secret) < 32 ||
+			$secret === 'Enter Secret Here'
+		) {
+			return null;
+		}
+		return $secret;
+	}
+
+	/**
+	 * @uses UserAuthModel::issueSessionToken($uid, $expire, $secret): string
+	 */
+	public static function issueSessionToken(
+		int $uid,
+		int $expire,
+		string $secret
+	): string {
+		return Jwt::generate(
+			['type' => 'JWT', 'alg' => 'HS256'],
+			[
+				'id' => $uid,
+				'exp' => $expire,
+				'jti' => bin2hex(random_bytes(16))
+			],
+			$secret
+		);
+	}
+
+	/**
+	 * Returns JWT claims when the token has a valid HS256 signature and is not expired, otherwise null
+	 * @uses UserAuthModel::verifySessionToken($token): ?object
+	 */
+	public static function verifySessionToken(?string $token): ?object {
+		$secret = self::sessionSecret();
+		if (
+			$secret === null ||
+			!is_string($token) ||
+			!preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/', $token)
+		) {
+			return null;
+		}
+
+		[$headerPart, $payloadPart, $signaturePart] = explode('.', $token);
+		$expected = Jwt::base64url_encode(
+			hash_hmac('sha256', $headerPart . '.' . $payloadPart, $secret, true)
+		);
+		if (!hash_equals($expected, $signaturePart)) {
+			return null;
+		}
+
+		$header = json_decode(self::base64urlDecode($headerPart));
+		$claims = json_decode(self::base64urlDecode($payloadPart));
+		if (
+			($header->alg ?? null) !== 'HS256' ||
+			!is_object($claims) ||
+			($claims->exp ?? 0) <= time()
+		) {
+			return null;
+		}
+		return $claims;
+	}
+
+	private static function base64urlDecode(string $value): string {
+		return base64_decode(strtr($value, '-_', '+/')) ?: '';
+	}
+
+	/**
+	 * Lookup claims only. The signature is verified later by UserAuthModel::verifyGoogleIdToken()
+	 * @uses UserAuthModel::googleIdTokenClaims($credential): object
+	 */
+	public static function googleIdTokenClaims(string $credential): object {
+		$claims = json_decode(
+			self::base64urlDecode(explode('.', $credential)[1] ?? '')
+		);
+		return (object) [
+			'email' => is_object($claims) ? $claims->email ?? null : null,
+			'jti' => is_object($claims) ? $claims->jti ?? null : null
+		];
 	}
 }
