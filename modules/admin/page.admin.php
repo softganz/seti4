@@ -3,8 +3,8 @@
  * Admin    :: Admin Main Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2016-11-08
- * Modified :: 2026-12-14
- * Version  :: 12
+ * Modified :: 2026-12-21
+ * Version  :: 13
  *
  * @uses admin
  */
@@ -14,6 +14,12 @@ class Admin extends Page {
 		if (!\DB::tableExists('%variable%')) {
 			location('admin/install');
 		}
+		head(
+			'admin.js',
+			'<script type="text/javascript" src="'
+				. \Url::js('admin/admin.js')
+				. '"></script>'
+		);
 
 		$menuList = [
 			'content' => 'Content Management',
@@ -63,7 +69,7 @@ class Admin extends Page {
 							. url('admin/site/upgrade')
 							. '">upgrade database table</a>.</p>'
 						: '',
-
+					$this->dashboard(),
 					new Container([
 						'class' => 'admin-panel -home',
 						'children' => (function ($menuList) {
@@ -97,6 +103,12 @@ class Admin extends Page {
 				] // children
 			]) // Widget
 		]);
+	}
+	private function dashboard(): object {
+		return new \PageLoader(
+			id: 'ibuy-admin-dashboard',
+			url: \Url::link('admin/dashboard..content')
+		);
 	}
 }
 ?>
