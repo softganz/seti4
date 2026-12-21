@@ -3,8 +3,8 @@
  * My       :: My Information API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-07-11
- * Modified :: 2026-11-18
- * Version  :: 10
+ * Modified :: 2026-12-21
+ * Version  :: 11
  *
  * @param string $action
  *
@@ -52,7 +52,7 @@ class MyApi extends PageApi {
 			return error(_HTTP_ERROR_BAD_REQUEST, 'กรุณาระบุรหัสผ่านปัจจุบัน');
 		}
 
-		if (!\UserModel::verifyPassword($post->current, $userInfo->password)) {
+		if (!\UserAuthModel::verifyPassword($post->current, $userInfo->password)) {
 			return error(_HTTP_ERROR_NOT_ACCEPTABLE, 'รหัสผ่านปัจจุบันไม่ถูกต้อง');
 		}
 

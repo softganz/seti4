@@ -3,8 +3,8 @@
  * Admin    ::Convert All User Password Encrypt Type Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-18
- * Modified :: 2026-12-19
- * Version  :: 2
+ * Modified :: 2026-12-21
+ * Version  :: 3
  *
  * @uses admin/user/password/encrypt
  */
@@ -48,7 +48,7 @@ class AdminUserPasswordEncrypt extends \Page {
 		return array_values(
 			array_filter(
 				$rows,
-				fn($row) => !\UserModel::isPasswordHash($row->password)
+				fn($row) => !\UserAuthModel::isPasswordHash($row->password)
 			)
 		);
 	}
@@ -63,7 +63,7 @@ class AdminUserPasswordEncrypt extends \Page {
 		$result = (object) ['converted' => 0, 'skipped' => 0, 'failed' => 0];
 
 		foreach ($this->legacyUsers() as $user) {
-			$plain = \UserModel::decrypt_v1($user->password, cfg('encrypt_key'));
+			$plain = \UserAuthModel::decrypt_v1($user->password, cfg('encrypt_key'));
 			if ($plain === '') {
 				$result->failed++;
 				continue;
@@ -73,7 +73,7 @@ class AdminUserPasswordEncrypt extends \Page {
 			$updated = \DB::query(
 				'UPDATE %users% SET `password` = :newPassword WHERE `uid` = :uid AND `password` = :oldPassword LIMIT 1',
 				var: [
-					':newPassword' => \UserModel::hashPassword($plain),
+					':newPassword' => \UserAuthModel::hashPassword($plain),
 					':uid' => $user->uid,
 					':oldPassword' => $user->password
 				]
@@ -106,7 +106,7 @@ class AdminUserPasswordEncrypt extends \Page {
 	function build(): object {
 		$algorithmError = null;
 		try {
-			\UserModel::passwordAlgorithm();
+			\UserAuthModel::passwordAlgorithm();
 		} catch (\RuntimeException $exception) {
 			$algorithmError = $exception->getMessage();
 		}

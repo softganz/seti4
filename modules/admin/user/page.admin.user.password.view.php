@@ -3,62 +3,123 @@
  * Admin    :: View Old User Password
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 20xx-xx-xx
- * Modified :: 2026-12-18
- * Version  :: 2
+ * Modified :: 2026-12-21
+ * Version  :: 3
+ *
+ * @uses admin/user/password/view
  */
 
-function admin_user_password_view($self) {
-	$uid = \Request::all('uid');
+declare(strict_types=1);
 
-	/* right for root only */
-	if (i()->uid != 1) {
-		return message('error', 'access denied', 'admin');
+namespace Admin;
+
+class AdminUserPasswordView extends \Page {
+	public int|string|null $userId = null;
+
+	function __construct($args = null) {
+		parent::__construct([
+			'userId' => \Request::all('user')
+		]);
 	}
 
-	$ret = '<header class="header"><h3>View password</h3></header>';
-
-	$ret .=
-		'<form method="post" action="'
-		. url('admin/user/password/view')
-		. '">Enter user id or user name : <input class="form-text" type="text" name="uid" value="'
-		. htmlspecialchars($uid)
-		. '" placeholder="UserId or Username" > <button class="btn -primary" type="submit"><i class="icon -material">search</i><span>View Password</span></button></form>';
-
-	if (empty($uid) || $uid == 1 || in_array($uid, ['root', 'softganz'])) {
-		return $ret;
+	/**
+	 * Right to build page
+	 * right for root only
+	 *
+	 * return object|bool
+	 */
+	function rightToBuild(): object|bool {
+		return match (true) {
+			i()->uid != 1 => error(_HTTP_ERROR_FORBIDDEN, _ERROR_MSG_ACCESS_DENIED),
+			default => true
+		};
 	}
 
-	if (is_numeric($uid)) {
-		mydb::where('`uid` = :uid', ':uid', $uid);
-	} elseif (is_string($uid)) {
-		mydb::where('`username` = :uid', ':uid', $uid);
+	/**
+	 * Build page
+	 *
+	 * return object
+	 */
+	#[\Override]
+	function build(): object {
+		return new \Scaffold(
+			appBar: new \AppBar(
+				title: 'View password',
+				leading: new \Icon('password')
+			), // AppBar
+			body: new \Widget(
+				children: [
+					new \Form(
+						method: 'post',
+						action: \Url::link('admin/user/password/view'),
+						children: [
+							'user' => \Form::text(
+								label: 'Enter user id or user name',
+								class: '-fill',
+								value: $this->userId,
+								placeholder: 'Enter id or username'
+							),
+							'go' => \Form::button(
+								class: '-primary -fill',
+								icon: new \Icon('search'),
+								text: 'View Password'
+							)
+							// 		label:
+							// . '">Enter user id or user name : <input class="form-text" type="text" name="uid" value="'
+							// . htmlspecialchars($this->userId ?? '')
+							// . '" placeholder="UserId or Username" > <button class="btn -primary" type="submit"><i class="icon -material">search</i><span>View Password</span></button></form>'
+						]
+					),
+					self::show($this->userId)
+				] // children
+			) // Widget
+		);
+	}
+	private static function show(int|string|null $userId = null): ?object {
+		if (
+			empty($userId) ||
+			$userId == 1 ||
+			in_array($userId, ['root', 'softganz'])
+		) {
+			return null;
+		}
+
+		$rs = self::getUser($userId);
+
+		if (empty($rs->uid)) {
+			return error(_HTTP_ERROR_BAD_REQUEST, 'Data not found');
+		}
+
+		$de_password = \UserAuthModel::isPasswordHash($rs->password)
+			? 'ไม่สามารถแสดงได้ (เก็บเป็น hash)'
+			: \UserAuthModel::decrypt_v1($rs->password, cfg('encrypt_key'));
+
+		return new \Card(
+			class: '-p-16',
+			child: new \Column(
+				children: [
+					'UserId: <b>' . $rs->uid . '</b>',
+					'Name : <b>' . $rs->name . '</b>',
+					'Username : <b>' . $rs->username . '</b>',
+					'E-Mail : <b>' . $rs->email . '</b>',
+					'Password : <b>' . $de_password . '</b>'
+				]
+			)
+		);
 	}
 
-	$stmt = 'SELECT * FROM %users% %WHERE% LIMIT 1';
-	$rs = mydb::select($stmt);
-
-	if ($rs->_empty) {
-		return $ret . message('error', 'Data not found');
+	private static function getUser(int|string|null $userId): ?object {
+		return \DB::select(
+			'SELECT `uid`, `name`, `username`, `email`, `password` FROM %users% %WHERE% LIMIT 1',
+			where: [
+				match (true) {
+					is_numeric($userId) => ['`uid` = :userId'],
+					is_string($userId) => ['`username` = :userId'],
+					default => null
+				}
+			],
+			var: [':userId' => $userId]
+		);
 	}
-
-	$de_password = \UserModel::isPasswordHash($rs->password)
-		? 'ไม่สามารถแสดงได้ (เก็บเป็น hash)'
-		: sg_decrypt($rs->password, cfg('encrypt_key'));
-
-	$ret .=
-		'<p>Name : <b>'
-		. $rs->name
-		. '</b><br />'
-		. 'Username : <b>'
-		. $rs->username
-		. '</b><br />'
-		. 'E-Mail : <b>'
-		. $rs->email
-		. '</b><br />'
-		. 'Password : <b>'
-		. $de_password
-		. '</b><br />'
-		. '</p>';
-	return $ret;
 }
 ?>

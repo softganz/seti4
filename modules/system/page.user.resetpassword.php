@@ -3,10 +3,10 @@
  * User     :: Reset Password
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 20xx-xx-xx
- * Modified :: 2026-12-19
- * Version  :: 6
+ * Modified :: 2026-12-21
+ * Version  :: 7
  *
- * @usaes user/resetpassword
+ * @uses user/resetpassword
  */
 
 class UserResetpassword extends Page {
@@ -168,7 +168,7 @@ class UserResetpassword extends Page {
 		} //-- password <> retype
 
 		try {
-			$password = \UserModel::hashPassword($post->password);
+			$password = \UserAuthModel::hashPassword($post->password);
 		} catch (\RuntimeException $exception) {
 			return error(_HTTP_ERROR_SERVER_ERROR, $exception->getMessage());
 		}

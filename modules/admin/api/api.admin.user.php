@@ -3,8 +3,8 @@
  * Admin    :: Admin User API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-22
- * Modified :: 2026-12-19
- * Version  :: 11
+ * Modified :: 2026-12-21
+ * Version  :: 12
  *
  * @param int $userId
  * @param string $action
@@ -163,7 +163,7 @@ class AdminUserApi extends PageApi {
 
 		if ($data->password) {
 			try {
-				$data->password = \UserModel::hashPassword($data->password);
+				$data->password = \UserAuthModel::hashPassword($data->password);
 			} catch (\RuntimeException $exception) {
 				return error(_HTTP_ERROR_SERVER_ERROR, $exception->getMessage());
 			}

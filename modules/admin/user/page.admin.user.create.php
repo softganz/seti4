@@ -3,12 +3,10 @@
  * Admin    :: Create New User Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2016-11-08
- * Modified :: 2026-12-19
- * Version  :: 3
+ * Modified :: 2026-12-21
+ * Version  :: 4
  *
- * @return Widget
- *
- * @use admin/user/create
+ * @uses admin/user/create
  */
 
 class AdminUserCreate extends Page {
@@ -176,7 +174,7 @@ class AdminUserCreate extends Page {
 					var: [
 						':uid' => $uid,
 						':username' => $username,
-						':password' => \UserModel::hashPassword($password),
+						':password' => \UserAuthModel::hashPassword($password),
 						':name' => $name,
 						':status' => $status,
 						':roles' => $roles,
