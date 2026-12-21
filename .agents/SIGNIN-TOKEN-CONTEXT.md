@@ -94,7 +94,20 @@
 - ตรวจแล้วด้วยสคริปต์ชั่วคราวสำหรับ `verifySessionToken` (ผ่าน 9 กรณี รวม tampered, expired, alg none, secret ผิด, placeholder)
 - ยังไม่ได้ทดสอบ sign in จริงกับฐานข้อมูลและ browser
 
+### ADR-009: Session เดิมใช้ต่อได้ และ rotate เป็น token รูปแบบใหม่
+
+- **สถานะ:** Accepted
+- **บริบท:** session ที่ออกก่อนการเปลี่ยนแปลงเก็บที่ key `user:<token ดิบ>` และ token เป็น JWT ที่ไม่มี `jti`
+- **การตัดสินใจ:**
+  - ถ้า token ผ่านการยืนยันลายเซ็นและ `exp` แต่ไม่มี row ที่ key hash และไม่มี `jti` ให้ค้น key เดิม แล้วย้าย row ไปที่ key hash
+  - เมื่อใช้งานผ่าน cookie และ token เป็นรูปแบบเดิม ให้ออก token ใหม่ ย้าย row ไป key ใหม่ และตั้ง cookie ใหม่
+  - session ที่ใช้ผ่าน Authorization header จะถูกย้าย key แต่ไม่ rotate เพราะไม่มีช่องทางส่ง token ใหม่กลับไปให้ client
+- **ผลที่ตามมา:** ผู้ใช้เดิมไม่ต้อง sign in ใหม่หลัง deploy ถ้า `jwtSecret` ไม่เปลี่ยน
+- **หมายเหตุ:** fallback นี้ต้องคงไว้จนกว่า session เดิมหมดอายุ จากนั้นลบได้
+
 ## Open Items
 
 - ยังไม่ได้ทดสอบ end-to-end กับฐานข้อมูลและ cache จริง
+- `page.imed.api.user.php` ยังค้น key hash โดยตรง session เดิมที่ยังไม่เคยผ่าน `getUser` จะใช้ไม่ได้จนกว่าจะ sign in ใหม่หรือผ่าน `getUser` ก่อน
+- rotate เป็นระยะให้ session ที่ใช้ token รูปแบบใหม่อยู่ ยังไม่ได้ทำ
 - ตรวจ `UserAuthModel::sessionCacheId()` กับ `page.imed.api.user.php` ว่า imed ยังรับ token รูปแบบเดิมจากแอปได้

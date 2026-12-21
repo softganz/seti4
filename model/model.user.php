@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-21
- * Version  :: 47
+ * Version  :: 48
  *
  * @param int $userId
  *
@@ -431,16 +431,6 @@ class UserModel {
 	}
 
 	/**
-	 * Server-side session row for a token, only when the token itself is valid
-	 */
-	private static function sessionCache(?string $token): ?object {
-		if (UserAuthModel::verifySessionToken($token) === null) {
-			return null;
-		}
-		return Cache::get(UserAuthModel::sessionCacheId($token));
-	}
-
-	/**
 	 * Signed-in state from Authorization header or cookie without side effects
 	 */
 	public static function isSignedIn(): bool {
@@ -469,66 +459,6 @@ class UserModel {
 		return $cache->data->username == $cookieUser &&
 			(!cfg('member.signin.checkip') ||
 				$cache->data->ip == $_SERVER['REMOTE_ADDR']);
-	}
-
-	/**
-	 * Remaining seconds of the sign-in block: uid 0 is the IP tier, other uid is the (IP, user) tier
-	 */
-	private static function attemptBlockedSeconds(string $ip, int $uid): int {
-		if (!cfg('system')->rateLoginLimit->enable) {
-			return 0;
-		}
-		try {
-			$row = \DB::select(
-				'SELECT `blockedUntil` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
-				var: [':ip' => $ip, ':uid' => $uid]
-			);
-		} catch (\Exception $exception) {
-			// Pass error
-		}
-		return max(0, intval($row->blockedUntil ?? 0) - time());
-	}
-
-	/**
-	 * Count a failed sign-in for the IP tier (uid 0) or the (IP, user) tier, block when maxTimes is reached within wait
-	 */
-	private static function recordAttempt(string $ip, int $uid): void {
-		$limit = cfg('system')->rateLoginLimit;
-		if (!$limit->enable) {
-			return;
-		}
-		$isIpTier = $uid === 0;
-		$maxTimes = $isIpTier ? $limit->maxIpTimes : $limit->maxLoginTimes;
-		$waitSeconds = $isIpTier ? $limit->waitIpSeconds : $limit->waitSeconds;
-		$now = time();
-		$row = \DB::select(
-			'SELECT `attempts`, `firstAt` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
-			var: [':ip' => $ip, ':uid' => $uid]
-		);
-		$firstAt = intval($row->firstAt ?? 0);
-		$inWindow = $now - $firstAt < $waitSeconds;
-		$attempts = $inWindow ? intval($row->attempts ?? 0) + 1 : 1;
-
-		\DB::query(
-			'REPLACE INTO %user_attempts% (`ip`, `uid`, `attempts`, `firstAt`, `blockedUntil`) VALUES (:ip, :uid, :attempts, :firstAt, :blockedUntil)',
-			var: [
-				':ip' => $ip,
-				':uid' => $uid,
-				':attempts' => $attempts,
-				':firstAt' => $inWindow ? $firstAt : $now,
-				':blockedUntil' => $attempts >= $maxTimes ? $now + $waitSeconds : 0
-			]
-		);
-	}
-
-	private static function clearAttempt(string $ip, int $uid): void {
-		if (!cfg('system')->rateLoginLimit->enable) {
-			return;
-		}
-		\DB::query(
-			'DELETE FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid',
-			var: [':ip' => $ip, ':uid' => $uid]
-		);
 	}
 
 	/**
@@ -1102,6 +1032,10 @@ class UserModel {
 				// set new expire time to current time + session time
 				$rememberTime = time() + $data->remember;
 
+				if (!isset(UserAuthModel::verifySessionToken($data->session)->jti)) {
+					UserFallbackModel::rotateSessionToken($cache, $rememberTime);
+				}
+
 				self::setUserCookie($data->session, $data->username, $rememberTime);
 
 				\DB::query(
@@ -1269,6 +1203,94 @@ class UserModel {
 		}
 		// debugMsg($dbs,'$dbs');
 		// debugMsg($this, '$this');
+	}
+
+	/**
+	 * Server-side session row for a token, only when the token itself is valid.
+	 * A legacy token (JWT without jti) still has its row under the raw token key, which is moved to the hashed key on first use
+	 */
+	private static function sessionCache(?string $token): ?object {
+		$claims = UserAuthModel::verifySessionToken($token);
+		if ($claims === null) {
+			return null;
+		}
+
+		$cache = Cache::get(UserAuthModel::sessionCacheId($token));
+		if ($cache === null && !isset($claims->jti)) {
+			$legacy = Cache::get('user:' . $token);
+			if ($legacy === null) {
+				return null;
+			}
+			Cache::add(
+				UserAuthModel::sessionCacheId($token),
+				(object) $legacy->data,
+				(int) $legacy->expire,
+				(string) $legacy->headers
+			);
+			Cache::clear('user:' . $token);
+			$cache = Cache::get(UserAuthModel::sessionCacheId($token));
+		}
+		return $cache;
+	}
+
+	/**
+	 * Remaining seconds of the sign-in block: uid 0 is the IP tier, other uid is the (IP, user) tier
+	 */
+	private static function attemptBlockedSeconds(string $ip, int $uid): int {
+		if (!cfg('system')->rateLoginLimit->enable) {
+			return 0;
+		}
+		try {
+			$row = \DB::select(
+				'SELECT `blockedUntil` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
+				var: [':ip' => $ip, ':uid' => $uid]
+			);
+		} catch (\Exception $exception) {
+			// Pass error
+		}
+		return max(0, intval($row->blockedUntil ?? 0) - time());
+	}
+
+	/**
+	 * Count a failed sign-in for the IP tier (uid 0) or the (IP, user) tier, block when maxTimes is reached within wait
+	 */
+	private static function recordAttempt(string $ip, int $uid): void {
+		$limit = cfg('system')->rateLoginLimit;
+		if (!$limit->enable) {
+			return;
+		}
+		$isIpTier = $uid === 0;
+		$maxTimes = $isIpTier ? $limit->maxIpTimes : $limit->maxLoginTimes;
+		$waitSeconds = $isIpTier ? $limit->waitIpSeconds : $limit->waitSeconds;
+		$now = time();
+		$row = \DB::select(
+			'SELECT `attempts`, `firstAt` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
+			var: [':ip' => $ip, ':uid' => $uid]
+		);
+		$firstAt = intval($row->firstAt ?? 0);
+		$inWindow = $now - $firstAt < $waitSeconds;
+		$attempts = $inWindow ? intval($row->attempts ?? 0) + 1 : 1;
+
+		\DB::query(
+			'REPLACE INTO %user_attempts% (`ip`, `uid`, `attempts`, `firstAt`, `blockedUntil`) VALUES (:ip, :uid, :attempts, :firstAt, :blockedUntil)',
+			var: [
+				':ip' => $ip,
+				':uid' => $uid,
+				':attempts' => $attempts,
+				':firstAt' => $inWindow ? $firstAt : $now,
+				':blockedUntil' => $attempts >= $maxTimes ? $now + $waitSeconds : 0
+			]
+		);
+	}
+
+	private static function clearAttempt(string $ip, int $uid): void {
+		if (!cfg('system')->rateLoginLimit->enable) {
+			return;
+		}
+		\DB::query(
+			'DELETE FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid',
+			var: [':ip' => $ip, ':uid' => $uid]
+		);
 	}
 
 	private static function setUserCookie(
