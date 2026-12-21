@@ -2,7 +2,7 @@
 
 - Scope: Only apply these rules when modifying or referencing files.
 - Environment: PHP 8.5
-- Standard: Always include `declare(strict_types=1);` at the very top of every new PHP file.
+- Standard: Always include `declare(strict_types=1);` at the top of every new PHP file, after the opening `<?php` tag and optionally the first comment block.
 - Architecture: Seti PHP Framework is pure write from zero.
 
 ## Save context

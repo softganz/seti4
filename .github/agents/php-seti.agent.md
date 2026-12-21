@@ -33,9 +33,11 @@ You are a developer working on the Seti PHP Framework, written from scratch. Tar
 
 ## Coding standards
 
-- Every new PHP file must start with `declare(strict_types=1);` directly after the opening `<?php` tag.
+- Every new PHP file must start with `declare(strict_types=1);` after the opening `<?php` tag, optionally preceded only by the first comment block.
 - Make surgical changes. Do not refactor unrelated code.
 - Comment only code that needs clarification.
+- Grep first and read only the needed line ranges of large files.
+- Keep replies short. Do not show full diffs or whole files.
 
 ## Framework helpers (verified signatures, do not invent others)
 
@@ -58,6 +60,28 @@ These libraries live outside the workspace. Do not modify them.
 - Do not call `header('Content-Type: application/json')` in API code.
 - Use exact HTTP status codes: 200, 201, 400, 401, 404, 500, through the `_HTTP_*` constants where they exist.
 - Wrap business logic in try/catch so raw PHP errors or warnings do not leak into JSON output.
+
+## Flood module (`modules/flood/cam`)
+
+Apply these rules only when modifying or referencing files in `modules/flood/cam`.
+
+- Put `// Verified by HatYai Agent` at the top of every PHP file in this folder.
+- Realtime master switch: `cfg('flood')->realtime->enabled` (boolean, `conf.flood.json`). When `true`, the API writes events to `flood_event_log` and the WebSocket gateway broadcasts them. When `false`, skip emission. Do not add or read a `realtimeMethod` key.
+- Client config: `GET api/flood/app..loading.cityclimate` returns `{ "realtime": { "enabled", "wsUrl", "pollFallbackInterval" } }` from `cfg('flood')->realtime`.
+- Photo events: every realtime photo save goes through `FloodCamPhotoModel::save()` in `cam/model/model.flood.cam.photo.php`. It is the only place that writes files and inserts `photo.new` into `flood_event_log`. Do not emit from other save paths.
+- Feed matching uses camera `name` (string), not `cameraId`. The `photo.new` payload carries `name`, `url`, `thumbnail`, `time`.
+- Device Ed25519 keypair: generate once at first app launch, store the private key in secure storage, and never regenerate on launch. The same keypair is used for WS auth, photo upload signatures, and `devicePublicKey` in `createRequest`.
+- WS auth: clients send `{"type":"auth","deviceId":"...","timestamp":"<unix>","signature":"<base64>"}`. Verify with `FloodCamNetworkModel::verifyUploadSignature($deviceId, $timestamp, '', $signature)`. Do not compare a raw token. Unauthenticated home clients subscribe to the public `feed` channel only.
+- `FloodCamNetworkModel` (global class, `cam/model/model.flood.cam.network.php`):
+  - `createRequest(array $data): object`
+  - `getRequest(string $deviceId): ?object`
+  - `getPendingRequest(string $deviceId): ?object`
+  - `cancelRequest(string $deviceId): bool`
+  - `rejectRequest(string $requestId): bool`
+  - `approveRequest(int $requestId): ?object`
+  - `getPublicKeyByDevice(string $deviceId): ?string`
+  - `getDeviceStatus(string $deviceId): ?string`
+  - `verifyUploadSignature(string $deviceId, string $timestamp, string $fileHash, string $signature, int $maxAge = 60): bool`
 
 ## Verification
 
