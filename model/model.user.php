@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-12-20
- * Version  :: 42
+ * Modified :: 2026-12-21
+ * Version  :: 43
  *
  * @param int $userId
  *
@@ -939,6 +939,22 @@ class UserModel {
 		// if ($cookielength == -1) $cookielength = 10*365*24*60;
 
 		if ($args['email'] && $sessionId) {
+			if (
+				($args['provider'] ?? null) === 'firebase' &&
+				!UserAuthModel::verifyFirebaseIdToken($sessionId, $args['email'])
+			) {
+				LogModel::save([
+					'module' => 'user',
+					'keyword' => 'Invalid signin',
+					'message' =>
+						'Firebase ID token verification failed for ' . $args['email']
+				]);
+				return (object) [
+					'code' => _HTTP_ERROR_UNAUTHORIZED,
+					'text' => 'Invalid Firebase ID token'
+				];
+			}
+
 			$user = \DB::select(
 				'SELECT * FROM %users% WHERE `email` = :email LIMIT 1',
 				var: [':email' => $args['email']]

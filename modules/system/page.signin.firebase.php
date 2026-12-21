@@ -1,12 +1,12 @@
 <?php
 /**
- * Green :: API For Sign In From Firebase
- * Created 2022-06-18
- * Modify  2022-06-18
+ * Green    :: API For Sign In From Firebase
+ * Author   :: Little Bear<softganz@gmail.com>
+ * Created  :: 2022-06-18
+ * Modified :: 2026-12-21
+ * Version  :: 2
  *
- * @return Widget
- *
- * @usage green/api/signin/firebase
+ * @uses green/api/signin/firebase
  */
 
 class SigninFirebase extends Page {
@@ -59,6 +59,7 @@ class SigninFirebase extends Page {
 		];
 
 		$user = UserModel::externalSignIn([
+			'provider' => 'firebase',
 			'email' => $this->email,
 			'token' => $this->token
 		]);
