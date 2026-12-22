@@ -3,8 +3,8 @@
  * Admin    :: Log Menu
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2016-11-08
- * Modified :: 2026-10-19
- * Version  :: 6
+ * Modified :: 2026-10-22
+ * Version  :: 7
  *
  * @uses new AdminMenuLogWidget()
  */
@@ -125,33 +125,15 @@ class AdminMenuLogWidget extends \Widget {
 
 				new \Card(
 					class: 'sg-action',
-					href: \Url::link('admin/log/rate/access'),
+					href: \Url::link('admin/log/rate'),
 					child: new \ListTile(
 						crossAxisAlignment: 'start',
-						title: 'Rate Limit For Access',
-						subTitle: 'List of rate limit for access',
+						title: 'Rate Limit Logs',
+						subTitle: 'List of rate limit logs',
 						leading: new \Icon('lock_clock'),
 						trailing: new \Button(
 							type: 'secondary',
-							href: \Url::link('admin/log/rate/access'),
-							text: 'More Information',
-							icon: new \Icon('arrow_circle_right'),
-							iconPosition: 'right'
-						)
-					)
-				), // Card
-
-				new \Card(
-					class: 'sg-action',
-					href: \Url::link('admin/log/rate/signin'),
-					child: new \ListTile(
-						crossAxisAlignment: 'start',
-						title: 'Rate Limit For User Sign In',
-						subTitle: 'List of rate limit for user sign in',
-						leading: new \Icon('lock_clock'),
-						trailing: new \Button(
-							type: 'secondary',
-							href: \Url::link('admin/log/rate/signin'),
+							href: \Url::link('admin/log/rate'),
 							text: 'More Information',
 							icon: new \Icon('arrow_circle_right'),
 							iconPosition: 'right'
