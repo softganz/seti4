@@ -3,8 +3,8 @@
  * Stats    :: Main Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-02-13
- * Modified :: 2026-12-10
- * Version  :: 8
+ * Modified :: 2026-12-22
+ * Version  :: 9
  *
  * @uses stats
  */
@@ -17,6 +17,7 @@ class Stats extends \Page {
 	function __construct() {
 		parent::__construct([
 			'right' => (object) [
+				'admin' => is_admin(),
 				'accessReport' => is_admin()
 			]
 		]);
@@ -99,7 +100,25 @@ class Stats extends \Page {
 						icon: new \Icon('view_list'),
 						text: 'LOG',
 						rel: '#main'
-					)
+					),
+					$this->right->admin
+						? new \Button(
+							class: 'sg-action',
+							href: \Url::link('admin/log/rate..signin'),
+							text: 'Signin',
+							icon: new \Icon('lock_clock'),
+							rel: '#main'
+						)
+						: null,
+					$this->right->admin
+						? new \Button(
+							class: 'sg-action',
+							href: \Url::link('admin/log/rate..access'),
+							text: 'Access',
+							icon: new \Icon('public_off'),
+							rel: '#main'
+						)
+						: null
 				] // Navigator
 			), // AppBar
 			body: new \Widget(
