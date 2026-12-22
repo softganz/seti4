@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-14
  * Modified :: 2026-12-22
- * Version  :: 3
+ * Version  :: 4
  *
  * @uses admin/log/rate
  */
@@ -90,7 +90,7 @@ class AdminLogRate extends \Page {
 								$rate->username
 									? new \ProfilePhoto($rate->username, size: 'sm')
 									: null,
-								$rate->userId ? $rate->name : 'ALL',
+								$rate->userId ? $rate->name : $rate->ip,
 								$rate->ip,
 								$rate->attempts,
 								date('Y-m-d H:i:s', $rate->firstAt),
