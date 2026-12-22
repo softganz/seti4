@@ -3,8 +3,8 @@
  * My       :: Sidebar Menu
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 20xx-xx-xx
- * Modified :: 2026-11-15
- * Version  :: 3
+ * Modified :: 2026-12-22
+ * Version  :: 4
  *
  * @uses new MySidebarWidget()
  */
@@ -104,6 +104,12 @@ class MySidebarWidget extends \SideBar {
 				href: \Url::link('my/photo'),
 				icon: new \Icon('image'),
 				text: 'My Photos'
+			),
+			new \Button(
+				type: 'link',
+				href: \Url::link('my/history/cache'),
+				icon: new \Icon('tv_signin'),
+				text: 'My Current Login'
 			),
 			$this->right->admin
 				? new \Children(

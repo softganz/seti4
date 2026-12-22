@@ -3,8 +3,8 @@
  * core     :: Common class
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-07-09
- * Modified :: 2026-12-05
- * Version  :: 30
+ * Modified :: 2026-12-22
+ * Version  :: 31
  */
 
 /********************************************
@@ -468,10 +468,15 @@ class Cache {
 		return $cache;
 	}
 
-	public static function clear(string $cid) {
+	public static function clear(string $cacheId, ?string $username = null) {
+		if (empty($cacheId)) return false;
+
 		\DB::query(
-			'DELETE FROM %cache% WHERE cid = :cid LIMIT 1',
-			var: [':cid' => $cid]
+			'DELETE FROM %cache% %WHERE% LIMIT 1',
+			where: [
+				['`cid` = :cid', ':cid' => $cacheId],
+				$username ? ['`headers` = :username', ':username' => $username] : null
+			]
 		);
 	}
 
@@ -479,6 +484,31 @@ class Cache {
 		\DB::query(
 			'DELETE FROM %cache% WHERE expire > 0 AND expire < :ctime',
 			var: [':ctime' => time()]
+		);
+	}
+
+	public static function getByCondition(?string $username = null, ?string $orderBy = 'expire', ?string $sortDirection = 'DESC') {
+		$orderList = [
+			'expire' => '`cache`.`expire`'
+		];
+
+		return \DB::select(
+			'SELECT
+			`cache`.`headers` AS `username`
+			, `cache`.`created`
+			, `cache`.`expire`
+			, `cache`.`data` ->> "$.ip" AS `ip`
+			, `cache`.`cid` AS `token`
+			FROM %cache% AS `cache`
+			%WHERE%
+			ORDER BY $ORDER$ $SORT$',
+			where: [
+				$username ? ['`cache`.`headers` = :username', ':username' => $username] : null
+			],
+			var: [
+				'$ORDER$' => $orderList[$orderBy] ?? $orderList['expire'],
+				'$SORT$' => $sortDirection
+			]
 		);
 	}
 } //--- End of class Cache
