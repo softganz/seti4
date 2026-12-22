@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-14
  * Modified :: 2026-12-22
- * Version  :: 2
+ * Version  :: 3
  *
  * @uses admin/log/rate
  */
@@ -74,11 +74,11 @@ class AdminLogRate extends \Page {
 						header: [
 							'no' => '',
 							'status -center' => '',
-							'start -date' => 'Start date',
-							'ip' => 'IP',
 							'',
 							'user -fill' => 'User',
+							'ip' => 'IP',
 							'attemtts -amt' => 'Attempts',
+							'start -date' => 'Start date',
 							'until -date' => 'Block until',
 							''
 						],
@@ -87,11 +87,13 @@ class AdminLogRate extends \Page {
 							return [
 								++$no,
 								new \Icon($rate->blockedUntil ? 'block' : 'check'),
-								date('Y-m-d H:i:s', $rate->firstAt),
-								$rate->ip,
-								$rate->username ? new \ProfilePhoto($rate->username) : null,
+								$rate->username
+									? new \ProfilePhoto($rate->username, size: 'sm')
+									: null,
 								$rate->userId ? $rate->name : 'ALL',
+								$rate->ip,
 								$rate->attempts,
+								date('Y-m-d H:i:s', $rate->firstAt),
 								$rate->blockedUntil
 									? date('Y-m-d H:i:s', $rate->blockedUntil)
 									: '-',
@@ -134,10 +136,10 @@ class AdminLogRate extends \Page {
 						header: [
 							'no' => '',
 							'',
-							'start' => 'Start date',
 							'ip' => 'IP',
 							'curr-count' => 'Current Count',
 							'prev-count' => 'Prev Count',
+							'start' => 'Start date',
 							'until -date' => 'Block until',
 							''
 						],
@@ -146,10 +148,10 @@ class AdminLogRate extends \Page {
 							return [
 								++$no,
 								new \Icon($rate->blockedUntil ? 'block' : 'check'),
-								date('Y-m-d H:i:s', $rate->windowStart),
 								$rate->ip,
 								$rate->currCount,
 								$rate->prevCount,
+								date('Y-m-d H:i:s', $rate->windowStart),
 								$rate->blockedUntil
 									? date('Y-m-d H:i:s', $rate->blockedUntil)
 									: '-',
