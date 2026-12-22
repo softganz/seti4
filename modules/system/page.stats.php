@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-02-13
  * Modified :: 2026-12-22
- * Version  :: 9
+ * Version  :: 10
  *
  * @uses stats
  */
@@ -101,6 +101,15 @@ class Stats extends \Page {
 						text: 'LOG',
 						rel: '#main'
 					),
+					$this->right->admin
+						? new \Button(
+							class: 'sg-action',
+							href: \Url::link('admin/log/cache..cache'),
+							text: 'Cache',
+							icon: new \Icon('cached'),
+							rel: '#main'
+						)
+						: null,
 					$this->right->admin
 						? new \Button(
 							class: 'sg-action',
