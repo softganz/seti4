@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-14
  * Modified :: 2026-12-22
- * Version  :: 4
+ * Version  :: 5
  *
  * @uses admin/log/rate
  */
@@ -25,10 +25,11 @@ class AdminLogRate extends \Page {
 	 */
 	function rightToBuild(): object|bool {
 		return match (true) {
-			!i()->ok => error(_HTTP_ERROR_FORBIDDEN, _ERROR_MSG_ACCESS_DENIED),
+			!is_admin() => error(_HTTP_ERROR_FORBIDDEN, _ERROR_MSG_ACCESS_DENIED),
 			default => true
 		};
 	}
+
 	/**
 	 * Build page
 	 *
@@ -62,11 +63,11 @@ class AdminLogRate extends \Page {
 	 * List of rate limits
 	 */
 	public function signin(): object {
-		$data = $this->getSigninData()->items;
+		$signinData = $this->getSigninData();
 		return new \Widget(
 			children: [
 				new \Header(
-					title: 'Sign in rate limit logs ' . count($data) . ' items.',
+					title: 'Sign in rate limit logs ' . $signinData->count . ' items.',
 					leading: new \Icon('lock_clock')
 				),
 				new \ScrollView(
@@ -111,7 +112,7 @@ class AdminLogRate extends \Page {
 									confirmText: 'ต้องการลบรายการนี้ กรุณายืนยัน?'
 								)
 							];
-						}, (array) $data)
+						}, (array) $signinData->items)
 					)
 				)
 			]
@@ -122,12 +123,12 @@ class AdminLogRate extends \Page {
 	 * List of rate limits
 	 */
 	public function access(): object {
-		$data = self::getAccessData()->items;
+		$accessData = self::getAccessData();
 
 		return new \Widget(
 			children: [
 				new \Header(
-					title: 'Access rate limit logs ' . count($data) . ' items.',
+					title: 'Access rate limit logs ' . $accessData->count . ' items.',
 					leading: new \Icon('public_off')
 				),
 				new \ScrollView(
@@ -168,7 +169,7 @@ class AdminLogRate extends \Page {
 									confirmText: 'ต้องการลบรายการนี้ กรุณายืนยัน?'
 								)
 							];
-						}, (array) $data)
+						}, (array) $accessData->items)
 					)
 				)
 			]
