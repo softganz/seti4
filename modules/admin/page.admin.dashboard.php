@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-21
  * Modified :: 2026-12-21
- * Version  :: 1
+ * Version  :: 2
  *
  * @uses ibuy/admin/dashboard
  * @uses ibuy/admin/dashboard..content (AJAX fragment for PageLoader / Refresh)
@@ -85,15 +85,25 @@ class AdminDashboard extends \Page {
 		$data = $this->getData();
 
 		return new \Container(
-			id: 'ibuy-admin-dashboard',
-			class: 'ibuy-admin-dashboard',
+			id: 'admin-dashboard',
+			class: 'admin-dashboard',
 			children: [
 				$this->headerRow(),
 				// $this->pendingCards($data),
 				// $this->todayCards($data),
 				// $this->memberLevelCards($data),
 				// $this->salesChartCard($data),
-				$this->donutChartCard($data)
+				$this->passwordChart($data),
+				$this->cacheChart($data),
+				'<style>
+				.admin-dashboard {
+					display: flex; flex-wrap: wrap; gap: 16px;
+					>.widget-header {flex: 0 0 100%;}
+					>.-donut-chart {
+						flex: 0 0 300px; border-radius: 16px;
+					}
+				}
+				</style>'
 			]
 		);
 	}
@@ -105,11 +115,11 @@ class AdminDashboard extends \Page {
 			subTitle: 'อัปเดตล่าสุด ' . sg_date(time(), 'd-m-ปปปป H:i:s'),
 			trailing: new \Button(
 				type: 'secondary',
-				class: 'sg-action ibuy-dashboard-refresh',
-				href: \Url::link('ibuy/admin/dashboard..content'),
+				class: 'sg-action dashboard-refresh',
+				href: \Url::link('admin/dashboard..content'),
 				icon: new \Icon('refresh'),
 				text: 'Refresh',
-				rel: 'replace:#ibuy-admin-dashboard'
+				rel: 'replace:#admin-dashboard'
 			)
 		);
 	}
@@ -151,7 +161,7 @@ class AdminDashboard extends \Page {
 		];
 
 		return new \Row(
-			class: '-gap-8 ibuy-dashboard-cards -pending',
+			class: '-gap-8 dashboard-cards -pending',
 			children: array_map(
 				fn(array $card): object => $this->statCard(
 					title: $card['title'],
@@ -160,7 +170,7 @@ class AdminDashboard extends \Page {
 					icon: $card['icon'],
 					href: $card['href'],
 					class: ((int) $card['value'] > 0 ? $card['activeClass'] : '-ok')
-						. ' ibuy-dashboard-card'
+						. ' dashboard-card'
 				),
 				$cards
 			)
@@ -194,7 +204,7 @@ class AdminDashboard extends \Page {
 		];
 
 		return new \Row(
-			class: '-gap-8 ibuy-dashboard-cards -today',
+			class: '-gap-8 dashboard-cards -today',
 			children: array_map(
 				fn(array $card): object => $this->statCard(
 					title: $card['title'],
@@ -202,7 +212,7 @@ class AdminDashboard extends \Page {
 					unit: $card['unit'] ?? null,
 					icon: $card['icon'],
 					href: $card['href'],
-					class: 'ibuy-dashboard-card'
+					class: 'dashboard-card'
 				),
 				$cards
 			)
@@ -217,7 +227,7 @@ class AdminDashboard extends \Page {
 		foreach ($data->levels as $index => $level) {
 			$cards[] = new \Button(
 				type: 'link',
-				class: 'ibuy-dashboard-level-card',
+				class: 'dashboard-level-card',
 				href: \Url::link('ibuy/admin/member', ['role' => $level->key]),
 				style: '--level-color: '
 					. self::LEVEL_COLORS[$index % count(self::LEVEL_COLORS)],
@@ -241,10 +251,7 @@ class AdminDashboard extends \Page {
 			);
 		}
 
-		return new \Row(
-			class: '-gap-8 ibuy-dashboard-cards -levels',
-			children: $cards
-		);
+		return new \Row(class: '-gap-8 dashboard-cards -levels', children: $cards);
 	}
 
 	/**
@@ -259,7 +266,7 @@ class AdminDashboard extends \Page {
 				value: number_format((float) $year->total, 2),
 				icon: 'attach_money',
 				href: \Url::link('ibuy/admin/order'),
-				class: 'ibuy-dashboard-card -year-'
+				class: 'dashboard-card -year-'
 					. $index
 					. ($change === null
 						? ''
@@ -273,16 +280,16 @@ class AdminDashboard extends \Page {
 		}
 
 		return new \Card(
-			class: 'ibuy-dashboard-chart-card',
+			class: 'dashboard-chart-card',
 			children: [
 				new \Header(title: 'ยอดขายรายเดือน', leading: new \Icon('show_chart')),
 				new \Row(
-					class: '-gap-8 ibuy-dashboard-cards -year-totals',
+					class: '-gap-8 dashboard-cards -year-totals',
 					children: $totalCards
 				),
 				new \Container(
-					id: 'ibuy-dashboard-sales-chart',
-					class: 'ibuy-dashboard-chart',
+					id: 'dashboard-sales-chart',
+					class: 'dashboard-chart',
 					attributes: [
 						'data-chart' => 'line',
 						'data-chart-data' => base64_encode(
@@ -298,27 +305,44 @@ class AdminDashboard extends \Page {
 	/**
 	 * Donut chart: member share per price level.
 	 */
-	private function donutChartCard(object $data): object {
+	private function passwordChart(object $data): object {
 		return new \Card(
-			class: 'ibuy-dashboard-chart-card',
+			class: 'dashboard-chart-card -donut-chart',
 			children: [
-				new \Header(
-					title: 'สัดส่วน password token type',
-					leading: new \Icon('pie_chart')
-				),
-				new \Table(
-					header: ['passwordType', 'count -amt' => 'count'],
-					children: array_map(function ($rs) {
-						return [$rs->passwordType, number_format($rs->count)];
-					}, $data->passwordType)
-				),
+				new \Header(title: 'Password Type', leading: new \Icon('pie_chart')),
 				new \Container(
-					id: 'ibuy-dashboard-member-chart',
-					class: 'ibuy-dashboard-chart',
+					id: 'dashboard-member-chart',
+					class: 'dashboard-chart',
 					attributes: [
 						'data-chart' => 'donut',
 						'data-chart-data' => base64_encode(
-							json_encode($this->donutChartData($data), JSON_UNESCAPED_UNICODE)
+							json_encode(
+								$this->passwordChartData($data),
+								JSON_UNESCAPED_UNICODE
+							)
+						)
+					],
+					child: ''
+				)
+			]
+		);
+	}
+
+	/**
+	 * Donut chart: member share per price level.
+	 */
+	private function cacheChart(object $data): object {
+		return new \Card(
+			class: 'dashboard-chart-card -donut-chart',
+			children: [
+				new \Header(title: 'Cache Type', leading: new \Icon('pie_chart')),
+				new \Container(
+					id: 'dashboard-member-chart',
+					class: 'dashboard-chart',
+					attributes: [
+						'data-chart' => 'donut',
+						'data-chart-data' => base64_encode(
+							json_encode($this->cacheChartData($data), JSON_UNESCAPED_UNICODE)
 						)
 					],
 					child: ''
@@ -332,7 +356,7 @@ class AdminDashboard extends \Page {
 		string $value,
 		string $icon,
 		string $href,
-		string $class = 'ibuy-dashboard-card',
+		string $class = 'dashboard-card',
 		?string $subValue = null,
 		?string $unit = null
 	): object {
@@ -413,11 +437,29 @@ class AdminDashboard extends \Page {
 	/**
 	 * Donut chart payload: member count per price level.
 	 */
-	private function donutChartData(object $data): array {
+	private function passwordChartData(object $data): array {
 		$rows = [];
 		$colors = [];
 		foreach ($data->passwordType as $index => $level) {
 			$rows[] = [$level->passwordType, (int) $level->count];
+			$colors[] = self::LEVEL_COLORS[$index % count(self::LEVEL_COLORS)];
+		}
+
+		return [
+			'columns' => ['ระดับราคา', 'จำนวนสมาชิก'],
+			'rows' => $rows,
+			'colors' => $colors
+		];
+	}
+
+	/**
+	 * Donut chart payload: member count per price level.
+	 */
+	private function cacheChartData(object $data): array {
+		$rows = [];
+		$colors = [];
+		foreach ($data->cacheType as $index => $level) {
+			$rows[] = [$level->cacheType, (int) $level->count];
 			$colors[] = self::LEVEL_COLORS[$index % count(self::LEVEL_COLORS)];
 		}
 
@@ -508,7 +550,7 @@ class AdminDashboard extends \Page {
 				CASE
 					WHEN `password` LIKE :argon2id THEN "argon2id"
 					WHEN `password` LIKE :pv1 THEN "pv1$$argon2id$"
-					ELSE "other"
+					ELSE "Legacy"
 				END AS `passwordType`,
 				COUNT(*) AS `count`
 			FROM %users%
@@ -521,6 +563,20 @@ class AdminDashboard extends \Page {
 			]
 		)->items;
 		// debugMsg($passwordType, 'passwordType');
+
+		$cacheType = \DB::select(
+			'SELECT
+				CASE
+					WHEN `cid` LIKE :jwt THEN "jwt"
+					ELSE "token"
+				END AS `cacheType`,
+				COUNT(*) AS `count`
+			FROM %cache%
+			GROUP BY `cacheType`',
+			var: [
+				':jwt' => 'user:eyJ0e%'
+			]
+		)->items;
 
 		// foreach ((array) cfg('ibuy')->price->sale as $key => $value) {
 		// 	$levels[] = (object) [
@@ -580,7 +636,8 @@ class AdminDashboard extends \Page {
 		// }
 
 		return (object) [
-			'passwordType' => $passwordType
+			'passwordType' => $passwordType,
+			'cacheType' => $cacheType
 			// 'pendingPayment' => $pendingPayment,
 			// 'pendingOrder' => $pendingOrder,
 			// 'pendingShip' => $pendingShip,

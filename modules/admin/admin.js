@@ -4,8 +4,8 @@
  * into the DOM (initial PageLoader load, Refresh, or direct page view).
  * Ibuy     :: Admin Sidebar Widget
  * Author   :: Little Bear<softganz@gmail.com>
- * Created  :: 2026-12-10
- * Modified :: 2026-12-10
+ * Created  :: 2026-12-21
+ * Modified :: 2026-12-21
  * Version  :: 1
  */
 
@@ -33,7 +33,7 @@
 
 	function drawDashboardCharts(root) {
 		var charts = (root || document).querySelectorAll(
-			'.ibuy-dashboard-chart[data-chart]',
+			'.dashboard-chart[data-chart]',
 		);
 		if (!charts.length) return;
 
