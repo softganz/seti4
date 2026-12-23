@@ -3,8 +3,8 @@
  * Counter  :: Counter Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-11-26
- * Modified :: 2026-12-15
- * Version  :: 24
+ * Modified :: 2026-12-22
+ * Version  :: 25
  *
  * @uses new CounterModel()
  * @uses CounterModel::function($conditions, $options)
@@ -45,8 +45,8 @@ class CounterModel {
 		$ip = ip2long($real_ip);
 		$browser = self::getBrowserName($_SERVER['HTTP_USER_AGENT']);
 		$new_user = false;
-		$user_id = i()->ok ? i()->uid : null;
-		$user_name = i()->ok ? i()->name : null;
+		$user_id = i()->ok ?? false ? i()->uid : null;
+		$user_name = i()->ok ?? false ? i()->name : null;
 
 		switch (cfg('counter.new_user_method')) {
 			case 'session':
@@ -437,7 +437,7 @@ class CounterModel {
 		// insert counter log
 		$log = (object) [
 			'date' => $date,
-			'uid' => i()->ok ? i()->uid : null,
+			'uid' => i()->ok ?? false ? i()->uid : null,
 			'ip' => ip2long(getenv('REMOTE_ADDR')),
 			'new_user' => $newUser ? 1 : null,
 			'url' => $request_url,
