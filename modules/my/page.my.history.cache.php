@@ -3,8 +3,8 @@
  * My       :: Current Cache
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-22
- * Modified :: 2026-12-22
- * Version  :: 2
+ * Modified :: 2026-12-23
+ * Version  :: 3
  *
  * @uses my/history/cache
  */
@@ -105,17 +105,17 @@ class MyHistoryCache extends \Page {
 		$ip = \Request::get('ip');
 
 		if (empty($ip)) {
-			return apiError(_HTTP_ERROR_BAD_REQUEST, 'ไม่ระบุ IP');
+			return error(_HTTP_ERROR_BAD_REQUEST, 'ไม่ระบุ IP');
 		}
 
 		if (!filter_var($ip, FILTER_VALIDATE_IP)) {
-			return apiError(_HTTP_ERROR_BAD_REQUEST, 'รูปแบบ IP ไม่ถูกต้อง');
+			return error(_HTTP_ERROR_BAD_REQUEST, 'รูปแบบ IP ไม่ถูกต้อง');
 		}
 
 		try {
 			$json = @file_get_contents("https://ipinfo.io/{$ip}/json");
 			if ($json === false) {
-				return apiError(
+				return error(
 					_HTTP_ERROR_SERVER_ERROR,
 					'ไม่สามารถเชื่อมต่อบริการ IP location'
 				);
@@ -123,17 +123,14 @@ class MyHistoryCache extends \Page {
 
 			$data = json_decode($json, true);
 			if (!$data || isset($data['error'])) {
-				return apiError(
-					_HTTP_ERROR_BAD_REQUEST,
-					'ไม่พบข้อมูลตำแหน่งของ IP นี้'
-				);
+				return error(_HTTP_ERROR_BAD_REQUEST, 'ไม่พบข้อมูลตำแหน่งของ IP นี้');
 			}
 
 			$loc = explode(',', $data['loc'] ?? '0,0');
 			$lat = $loc[0] ?? '0';
 			$lon = $loc[1] ?? '0';
 		} catch (\Throwable $e) {
-			return apiError(_HTTP_ERROR_SERVER_ERROR, $e->getMessage());
+			return error(_HTTP_ERROR_SERVER_ERROR, $e->getMessage());
 		}
 
 		return new \Scaffold(
@@ -166,20 +163,26 @@ class MyHistoryCache extends \Page {
 						),
 					$data['bogon']
 						? null
-						: new \Nav(
-							mainAxisAlignment: 'center',
+						: new \Container(
 							class: '-p-16',
 							children: [
-								new \Button(
-									type: 'primary',
-									href: 'https://www.google.com/maps/place/'
-										. htmlspecialchars($lat)
-										. ','
-										. htmlspecialchars($lon),
-									target: '_blank',
-									icon: new \Icon('place'),
-									text: 'ดูใน Google Map'
-								)
+								new \Nav(
+									mainAxisAlignment: 'center',
+									class: '-p-16',
+									children: [
+										new \Button(
+											type: 'primary',
+											href: 'https://www.google.com/maps/place/'
+												. htmlspecialchars($lat)
+												. ','
+												. htmlspecialchars($lon),
+											target: '_blank',
+											icon: new \Icon('place'),
+											text: 'ดูใน Google Map'
+										)
+									]
+								),
+								'ความแม่นยำของพิกัดมักระดับเมือง ไม่ใช่ระดับบ้านหรือบุคคล และ IP บางตัวอาจเป็น VPN / Proxy / มือถือทำให้ตำแหน่งคลาดเคลื่อนได้'
 							]
 						)
 				]
