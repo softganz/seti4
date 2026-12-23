@@ -757,6 +757,10 @@
 		}
 		.option {
 			font-weight: normal;
+			&.-block {
+				display: flex;
+				gap: 8px;
+			}
 		}
 		ul {
 			margin: 0 20px;
