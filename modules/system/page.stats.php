@@ -3,8 +3,8 @@
  * Stats    :: Main Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-02-13
- * Modified :: 2026-12-22
- * Version  :: 10
+ * Modified :: 2026-12-23
+ * Version  :: 11
  *
  * @uses stats
  */
@@ -55,6 +55,15 @@ class Stats extends \Page {
 										icon: new \Icon('insights'),
 										rel: '#main'
 									)
+									: null,
+								$this->right->admin
+									? new \Button(
+										class: 'sg-action',
+										href: \Url::link('admin/log/cache..cache'),
+										text: 'Sign In Cache',
+										icon: new \Icon('cached'),
+										rel: '#main'
+									)
 									: null
 							] // children
 						) // Dropbox
@@ -101,15 +110,6 @@ class Stats extends \Page {
 						text: 'LOG',
 						rel: '#main'
 					),
-					$this->right->admin
-						? new \Button(
-							class: 'sg-action',
-							href: \Url::link('admin/log/cache..cache'),
-							text: 'Cache',
-							icon: new \Icon('cached'),
-							rel: '#main'
-						)
-						: null,
 					$this->right->admin
 						? new \Button(
 							class: 'sg-action',
