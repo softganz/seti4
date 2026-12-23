@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-12-21
- * Version  :: 49
+ * Modified :: 2026-12-23
+ * Version  :: 50
  *
  * @param int $userId
  *
@@ -71,7 +71,14 @@ class UserModel {
 		return $result;
 	}
 
-	public static function create(mixed $user, mixed $options = '{}') {
+	/**
+	 * Create new user
+	 *
+	 * @param mixed $user
+	 * @param mixed $options
+	 * @return object
+	 */
+	public static function create(mixed $user, mixed $options = '{}'): object {
 		$defaults = '{debug: false}';
 		$options = \SG\json_decode($options, $defaults);
 		$debug = $options->debug;
@@ -238,6 +245,12 @@ class UserModel {
 		return $result;
 	}
 
+	/**
+	 * Get users by condition
+	 *
+	 * @param array $condition
+	 * @return void
+	 */
 	public static function getUsers($condition = []) {
 		$condition = (object) array_replace(
 			[
@@ -289,10 +302,17 @@ class UserModel {
 	}
 
 	//TODO: Change value in table cache/session
+	/**
+	 * Change username
+	 *
+	 * @param string $oldUsername
+	 * @param string $newUsername
+	 * @return boolean
+	 */
 	public static function changeUserName(
 		string $oldUsername,
 		string $newUsername
-	) {
+	): bool {
 		if (empty($oldUsername) || empty($newUsername)) {
 			return false;
 		}
@@ -335,9 +355,18 @@ class UserModel {
 				':newUsername' => $newUsername
 			]
 		);
+
+		return true;
 	}
 
-	public static function updatePassword(int $userId, string $password) {
+	/**
+	 * Update user password
+	 *
+	 * @param integer $userId
+	 * @param string $password
+	 * @return bool
+	 */
+	public static function updatePassword(int $userId, string $password): bool {
 		$newPassword = UserAuthModel::hashPassword($password);
 		\DB::query(
 			'UPDATE %users%
@@ -361,22 +390,29 @@ class UserModel {
 			'message' =>
 				'User ' . $userName . ' (' . $userId . ') was change password'
 		]);
+
+		return true;
 	}
 
-	// delete user information
-	public static function delete(int $uid) {
-		$rs = \UserModel::get($uid);
+	/**
+	 * Delete user information
+	 *
+	 * @param integer $userId
+	 * @return object
+	 */
+	public static function delete(int $userId): object {
+		$rs = \UserModel::get($userId);
 		$result = (object) [
 			'code' => null,
 			'message' => null
 		];
 
-		$uid = $rs->uid;
+		$userId = $rs->uid;
 
-		if (empty($uid)) {
+		if (empty($userId)) {
 			$result->code = _HTTP_ERROR_NOT_ALLOWED;
-			$result->message = 'User <em>' . $uid . '</em> not exists.';
-		} elseif ($uid == 1) {
+			$result->message = 'User <em>' . $userId . '</em> not exists.';
+		} elseif ($userId == 1) {
 			$result->code = _HTTP_ERROR_NOT_ALLOWED;
 			$result->message = 'User was lock.';
 		} elseif ($rs->status == 'enable') {
@@ -387,24 +423,29 @@ class UserModel {
 			$result->message = 'User deleted.';
 			\DB::query(
 				'DELETE FROM %users% WHERE `uid` = :uid LIMIT 1',
-				var: [':uid' => $uid]
+				var: [':uid' => $userId]
 			);
 
 			\DB::query(
 				'DELETE FROM %topic_user% WHERE `uid` = :uid',
-				var: [':uid' => $uid]
+				var: [':uid' => $userId]
 			);
 
 			if (\DB::tableExists('%org_officer%')) {
 				\DB::query(
 					'DELETE FROM %org_officer% WHERE `uid` = :uid',
-					var: [':uid' => $uid]
+					var: [':uid' => $userId]
 				);
 			}
 		}
 		return $result;
 	}
 
+	/**
+	 * Clear user login
+	 *
+	 * @return void
+	 */
 	public static function clearLogin() {
 		$user = (object) [
 			'ok' => false,
@@ -546,8 +587,8 @@ class UserModel {
 			return apiError(_HTTP_ERROR_FORBIDDEN, 'User not exists or disabled.');
 		}
 
-		$uid = intval($rs->uid);
-		$blockedSeconds = self::attemptBlockedSeconds($ip, $uid);
+		$userId = intval($rs->uid);
+		$blockedSeconds = self::attemptBlockedSeconds($ip, $userId);
 		if ($blockedSeconds > 0) {
 			LogModel::save([
 				'module' => 'user',
@@ -584,11 +625,11 @@ class UserModel {
 				'message' => $username . ' incorrect password'
 			]);
 			self::recordAttempt($ip, 0);
-			self::recordAttempt($ip, $uid);
+			self::recordAttempt($ip, $userId);
 			return false;
 		}
 
-		self::clearAttempt($ip, $uid);
+		self::clearAttempt($ip, $userId);
 
 		$sessionSecret = UserAuthModel::sessionSecret();
 		if ($sessionSecret === null) {
@@ -753,7 +794,13 @@ class UserModel {
 		return $result;
 	}
 
-	public static function externalSignIn(?array $args = []) {
+	/**
+	 * External Sign In
+	 *
+	 * @param array|null $args
+	 * @return object
+	 */
+	public static function externalSignIn(?array $args = []): object {
 		$result = (object) [];
 		$providerToken = $args['token'];
 		$cookielength = 10 * 365 * 24 * 60;
@@ -883,7 +930,12 @@ class UserModel {
 		return $result;
 	}
 
-	public static function checkLogin() {
+	/**
+	 * Check user is still login
+	 *
+	 * @return object
+	 */
+	public static function checkLogin(): object {
 		$user = (object) [
 			'ok' => false,
 			'signInResult' => null,
@@ -1049,6 +1101,7 @@ class UserModel {
 
 				self::setUserCookie($data->session, $data->username, $rememberTime);
 
+				// Extend cache expire time
 				\DB::query(
 					'UPDATE %cache% SET `expire` = :expire WHERE `cid` = :cid LIMIT 1',
 					var: [
@@ -1056,14 +1109,18 @@ class UserModel {
 						':expire' => $rememberTime
 					]
 				);
-				$isForceChangePassword =
-					\DB::select(
-						'SELECT `pwResetTime` FROM %users% WHERE `uid` = :userId LIMIT 1',
-						var: [':userId' => $data->uid]
-					)->valueOf('pwResetTime') === -1;
-				// if ($isForceChangePassword) {
-				// 	location('my');
-				// }
+
+				// Check force change password
+				if (
+					self::isForceChangePassword($data->uid) &&
+					!in_array(q(), [
+						'my/force/change/password',
+						'api/my/password.change',
+						'signout'
+					])
+				) {
+					location('my/force/change/password');
+				}
 			}
 			return $data;
 		} else {
@@ -1071,7 +1128,13 @@ class UserModel {
 		}
 	}
 
-	public static function emailConfirm(string $code) {
+	/**
+	 * Email confirm
+	 *
+	 * @param string $code
+	 * @return object
+	 */
+	public static function emailConfirm(string $code): object {
 		$result = (object) [
 			'complete' => false,
 			'error' => [],
@@ -1107,11 +1170,19 @@ class UserModel {
 		return $result;
 	}
 
+	/**
+	 * Get next username
+	 *
+	 * @param string $prefixUsername
+	 * @param string $sep
+	 * @param integer $length
+	 * @return string|null
+	 */
 	public static function getNextUsername(
 		string $prefixUsername,
 		string $sep = '-',
 		int $length = 4
-	) {
+	): ?string {
 		if (empty($prefixUsername)) {
 			return null;
 		}
@@ -1131,7 +1202,17 @@ class UserModel {
 		return $nextUsername;
 	}
 
-	public static function profilePhoto($username = null, $fullSize = true) {
+	/**
+	 * User Profile Photo
+	 *
+	 * @param string $username
+	 * @param boolean $fullSize
+	 * @return string
+	 */
+	public static function profilePhoto(
+		string $username,
+		bool $fullSize = true
+	): string {
 		$filename = $fullSize ? 'profile.photo.jpg' : 'small.avatar.jpg';
 		$photo_file = cfg('upload.folder') . '/' . $username . '/' . $filename;
 		$photo_url = cfg('upload.url') . $username . '/' . $filename;
@@ -1141,9 +1222,14 @@ class UserModel {
 		} else {
 			return '/css/img/photography.png';
 		}
-		return $photo;
 	}
 
+	/**
+	 * Delete users by disable account
+	 *
+	 * @param integer $userId
+	 * @return void
+	 */
 	public static function deleteAccount(int $userId) {
 		\DB::query(
 			'UPDATE %users% SET `status` = "disable", `admin_remark` = CONCAT(IFNULL(`admin_remark`, ""), "@'
@@ -1153,7 +1239,13 @@ class UserModel {
 		);
 	}
 
-	public static function getMemberOfGroup(int $userId) {
+	/**
+	 * Get member of group
+	 *
+	 * @param integer $userId
+	 * @return array
+	 */
+	public static function getMemberOfGroup(int $userId): array {
 		try {
 			return \DB::select(
 				'SELECT `officer`.`orgId`, `officer`.`membership`, `org`.`name` `orgName` 
@@ -1169,13 +1261,19 @@ class UserModel {
 		}
 	}
 
-	public static function countGroupByUserId(int $userId) {
+	/**
+	 * Count group of member
+	 *
+	 * @param integer $userId
+	 * @return integer
+	 */
+	public static function countGroupByUserId(int $userId): int {
 		if (!\DB::tableExists('org_officer')) {
 			return 0;
 		}
 
 		try {
-			return \DB::select(
+			return (int) \DB::select(
 				'SELECT COUNT(*) `amt` FROM %org_officer% WHERE `uid` = :userId LIMIT 1',
 				var: [
 					':userId' => $userId
@@ -1186,6 +1284,24 @@ class UserModel {
 		}
 	}
 
+	/**
+	 * Check user was set to force change password
+	 *
+	 * @param integer $userId
+	 * @return boolean
+	 */
+	public static function isForceChangePassword(int $userId): bool {
+		return \DB::select(
+			'SELECT `pwResetTime` FROM %users% WHERE `uid` = :userId LIMIT 1',
+			var: [':userId' => $userId]
+		)->valueOf('pwResetTime') === -1;
+	}
+
+	/**
+	 * Set user information to property
+	 *
+	 * @return void
+	 */
 	private function getUserInfo() {
 		$result = \DB::select(
 			'SELECT * FROM %users% u WHERE `uid` = :userId LIMIT 1',
@@ -1193,7 +1309,7 @@ class UserModel {
 		);
 
 		if (empty($result->uid)) {
-			return null;
+			return;
 		}
 
 		// foreach ($result as $key => $value) $this->{$key} = $value;
@@ -1255,14 +1371,14 @@ class UserModel {
 	/**
 	 * Remaining seconds of the sign-in block: uid 0 is the IP tier, other uid is the (IP, user) tier
 	 */
-	private static function attemptBlockedSeconds(string $ip, int $uid): int {
+	private static function attemptBlockedSeconds(string $ip, int $userId): int {
 		if (!cfg('system')->rateLoginLimit->enable) {
 			return 0;
 		}
 		try {
 			$row = \DB::select(
 				'SELECT `blockedUntil` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
-				var: [':ip' => $ip, ':uid' => $uid]
+				var: [':ip' => $ip, ':uid' => $userId]
 			);
 		} catch (\Exception $exception) {
 			// Pass error
@@ -1273,18 +1389,18 @@ class UserModel {
 	/**
 	 * Count a failed sign-in for the IP tier (uid 0) or the (IP, user) tier, block when maxTimes is reached within wait
 	 */
-	private static function recordAttempt(string $ip, int $uid): void {
+	private static function recordAttempt(string $ip, int $userId): void {
 		$limit = cfg('system')->rateLoginLimit;
 		if (!$limit->enable) {
 			return;
 		}
-		$isIpTier = $uid === 0;
+		$isIpTier = $userId === 0;
 		$maxTimes = $isIpTier ? $limit->maxIpTimes : $limit->maxLoginTimes;
 		$waitSeconds = $isIpTier ? $limit->waitIpSeconds : $limit->waitSeconds;
 		$now = time();
 		$row = \DB::select(
 			'SELECT `attempts`, `firstAt` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
-			var: [':ip' => $ip, ':uid' => $uid]
+			var: [':ip' => $ip, ':uid' => $userId]
 		);
 		$firstAt = intval($row->firstAt ?? 0);
 		$inWindow = $now - $firstAt < $waitSeconds;
@@ -1294,7 +1410,7 @@ class UserModel {
 			'REPLACE INTO %user_attempts% (`ip`, `uid`, `attempts`, `firstAt`, `blockedUntil`) VALUES (:ip, :uid, :attempts, :firstAt, :blockedUntil)',
 			var: [
 				':ip' => $ip,
-				':uid' => $uid,
+				':uid' => $userId,
 				':attempts' => $attempts,
 				':firstAt' => $inWindow ? $firstAt : $now,
 				':blockedUntil' => $attempts >= $maxTimes ? $now + $waitSeconds : 0
@@ -1302,16 +1418,31 @@ class UserModel {
 		);
 	}
 
-	private static function clearAttempt(string $ip, int $uid): void {
+	/**
+	 * Clear user attempt
+	 *
+	 * @param string $ip
+	 * @param integer $userId
+	 * @return void
+	 */
+	private static function clearAttempt(string $ip, int $userId): void {
 		if (!cfg('system')->rateLoginLimit->enable) {
 			return;
 		}
 		\DB::query(
 			'DELETE FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid',
-			var: [':ip' => $ip, ':uid' => $uid]
+			var: [':ip' => $ip, ':uid' => $userId]
 		);
 	}
 
+	/**
+	 * Set user cookie
+	 *
+	 * @param string $sessionId
+	 * @param string $username
+	 * @param integer $rememberTime
+	 * @return void
+	 */
 	private static function setUserCookie(
 		string $sessionId,
 		string $username,
@@ -1338,6 +1469,11 @@ class UserModel {
 		]);
 	}
 
+	/**
+	 * Clear user cookie
+	 *
+	 * @return void
+	 */
 	private static function clearUserCookie() {
 		setcookie(
 			cfg('cookie.id'),

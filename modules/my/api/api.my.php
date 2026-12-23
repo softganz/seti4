@@ -3,8 +3,8 @@
  * My       :: My Information API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-07-11
- * Modified :: 2026-12-21
- * Version  :: 11
+ * Modified :: 2026-12-23
+ * Version  :: 12
  *
  * @param string $action
  *
@@ -77,6 +77,12 @@ class MyApi extends PageApi {
 		} catch (\RuntimeException $exception) {
 			return error(_HTTP_ERROR_SERVER_ERROR, $exception->getMessage());
 		}
+
+		// Reset pwResetTime after forced password change
+		\DB::query(
+			'UPDATE %users% SET `code` = NULL, `pwResetTime` = NULL WHERE `uid` = :uid AND `pwResetTime` = -1 LIMIT 1',
+			var: [':uid' => i()->uid]
+		);
 
 		return apiSuccess('New password was change : บันทึกรหัสผ่านใหม่เรียบร้อย');
 	}
