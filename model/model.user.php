@@ -1056,6 +1056,14 @@ class UserModel {
 						':expire' => $rememberTime
 					]
 				);
+				$isForceChangePassword =
+					\DB::select(
+						'SELECT `pwResetTime` FROM %users% WHERE `uid` = :userId LIMIT 1',
+						var: [':userId' => $data->uid]
+					)->valueOf('pwResetTime') === -1;
+				// if ($isForceChangePassword) {
+				// 	location('my');
+				// }
 			}
 			return $data;
 		} else {
