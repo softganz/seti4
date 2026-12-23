@@ -3,8 +3,8 @@
  * Admin    :: List of Rate Limit for Signin
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-14
- * Modified :: 2026-12-22
- * Version  :: 5
+ * Modified :: 2026-12-23
+ * Version  :: 6
  *
  * @uses admin/log/rate
  */
@@ -91,7 +91,14 @@ class AdminLogRate extends \Page {
 								$rate->username
 									? new \ProfilePhoto($rate->username, size: 'sm')
 									: null,
-								$rate->userId ? $rate->name : $rate->ip,
+								$rate->userId
+									? $rate->name
+										. '<br><small>(ID: '
+										. $rate->userId
+										. ' '
+										. $rate->username
+										. ')</small>'
+									: $rate->ip,
 								$rate->ip,
 								$rate->attempts,
 								date('Y-m-d H:i:s', $rate->firstAt),
