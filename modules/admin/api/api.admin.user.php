@@ -3,8 +3,8 @@
  * Admin    :: Admin User API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-22
- * Modified :: 2026-12-21
- * Version  :: 12
+ * Modified :: 2026-12-23
+ * Version  :: 13
  *
  * @param int $userId
  * @param string $action
@@ -130,7 +130,7 @@ class AdminUserApi extends PageApi {
 		if ($data->username != $this->userInfo->username) {
 			$newUser = \UserModel::get(username: $data->username);
 			if ($newUser->userId) {
-				return error(
+				return apiError(
 					_HTTP_ERROR_NOT_ACCEPTABLE,
 					'Username ' . $data->username . ' มีผู้อื่นใช้งานแล้ว'
 				);
@@ -138,7 +138,7 @@ class AdminUserApi extends PageApi {
 		}
 
 		if ($data->email && !sg_is_email($data->email)) {
-			return error(
+			return apiError(
 				_HTTP_ERROR_NOT_ACCEPTABLE,
 				'กรุณาป้อนอีเมล์ให้ถูกต้องตามรูปแบบ คือ yourname@domain.com'
 			);
@@ -147,14 +147,14 @@ class AdminUserApi extends PageApi {
 		if ($data->password) {
 			// Check password length
 			if (strlen($data->password) < 6) {
-				return error(
+				return apiError(
 					_HTTP_ERROR_NOT_ACCEPTABLE,
 					'รหัสผ่านใหม่ต้องตัวอักษรอย่างน้อย 6 อักษร'
 				);
 			}
 			// Check password same
 			if ($data->password != $data->repassword) {
-				return error(
+				return apiError(
 					_HTTP_ERROR_NOT_ACCEPTABLE,
 					'การป้อนรหัสผ่านใหม่ทั้งสองครั้งไม่ตรงกัน'
 				);
@@ -165,7 +165,7 @@ class AdminUserApi extends PageApi {
 			try {
 				$data->password = \UserAuthModel::hashPassword($data->password);
 			} catch (\RuntimeException $exception) {
-				return error(_HTTP_ERROR_SERVER_ERROR, $exception->getMessage());
+				return apiError(_HTTP_ERROR_SERVER_ERROR, $exception->getMessage());
 			}
 			unset($data->repassword);
 
@@ -182,6 +182,11 @@ class AdminUserApi extends PageApi {
 		} else {
 			unset($data->password, $data->repassword);
 		}
+
+		if ($data->foreceChangePassword) {
+			\UserModel::setForceChangePassword($this->userId);
+		}
+
 		$data->roles = implode(',', $data->roles ? $data->roles : []);
 		$oldRoles = mydb::select(
 			'SELECT `roles` FROM %users% WHERE `uid` = :uid LIMIT 1',
@@ -207,7 +212,7 @@ class AdminUserApi extends PageApi {
 			)
 		);
 
-		return message('บันทึกเรียบร้อย');
+		return apiSuccess('บันทึกเรียบร้อย');
 	}
 }
 ?>

@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-23
- * Version  :: 50
+ * Version  :: 51
  *
  * @param int $userId
  *
@@ -1282,6 +1282,44 @@ class UserModel {
 		} catch (Exception $exception) {
 			return 0;
 		}
+	}
+
+	/**
+	 * Set user to force change password
+	 *
+	 * @param integer $userId
+	 * @return boolean
+	 */
+	public static function setForceChangePassword(int $userId): bool {
+		try {
+			\DB::query(
+				'UPDATE %users% SET `code` = NULL, `pwResetTime` = -1 WHERE `uid` = :userId LIMIT 1',
+				var: [':userId' => $userId]
+			);
+		} catch (\Exception $exception) {
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Reset force change password
+	 *
+	 * @param integer $userId
+	 * @return boolean
+	 */
+	public static function resetForceChangePassword(int $userId): bool {
+		try {
+			\DB::query(
+				'UPDATE %users% SET `code` = NULL, `pwResetTime` = NULL WHERE `uid` = :userId LIMIT 1',
+				var: [':userId' => $userId]
+			);
+		} catch (\Exception $exception) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**

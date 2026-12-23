@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-07-11
  * Modified :: 2026-12-23
- * Version  :: 12
+ * Version  :: 13
  *
  * @param string $action
  *
@@ -78,11 +78,8 @@ class MyApi extends PageApi {
 			return error(_HTTP_ERROR_SERVER_ERROR, $exception->getMessage());
 		}
 
-		// Reset pwResetTime after forced password change
-		\DB::query(
-			'UPDATE %users% SET `code` = NULL, `pwResetTime` = NULL WHERE `uid` = :uid AND `pwResetTime` = -1 LIMIT 1',
-			var: [':uid' => i()->uid]
-		);
+		// Reset force to change password after forced password change
+		\UserModel::resetForceChangePassword(i()->uid);
 
 		return apiSuccess('New password was change : บันทึกรหัสผ่านใหม่เรียบร้อย');
 	}
