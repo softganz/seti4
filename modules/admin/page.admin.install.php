@@ -3,8 +3,8 @@
  * Admin    :: Install Basic Database Table
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2016-11-08
- * Modified :: 2026-12-19
- * Version  :: 13
+ * Modified :: 2026-12-23
+ * Version  :: 14
  *
  * @uses admin/install
  */
@@ -278,7 +278,7 @@ class AdminInstall extends Page {
 			`login_ip` bigint(20) default NULL,
 			`lastHitTime` datetime default NULL,
 			`code` varchar(255) default NULL,
-			`pwresettime` BIGINT NULL DEFAULT NULL,
+			`pwResetTime` BIGINT NULL DEFAULT NULL,
 			`views` int(10) unsigned NOT NULL default 0,
 			`show_name` tinyint(4) NOT NULL default 0,
 			`name_prefix` varchar(10) default NULL,
@@ -310,7 +310,7 @@ class AdminInstall extends Page {
 			KEY `email` (`email`),
 			KEY `name` (`name`),
 			KEY `areacode` (`areacode`),
-			KEY `pwresettime` (`pwresettime`),
+			KEY `pwResetTime` (`pwResetTime`),
 			KEY `lastHitTime` (`lastHitTime`)
 		);';
 
