@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-23
- * Version  :: 51
+ * Version  :: 52
  *
  * @param int $userId
  *
@@ -514,6 +514,204 @@ class UserModel {
 	}
 
 	/**
+	 * Check user is still login
+	 *
+	 * @return object
+	 */
+	public static function checkLogin(): object {
+		$user = (object) [
+			'ok' => false,
+			'signInResult' => null,
+			'roles' => []
+		];
+
+		// TODO: PHP Authen
+		// "PHP_AUTH_USER": "aaaa",
+		// "PHP_AUTH_PW": "sssss",
+
+		// Check Bearer Token
+		if (
+			isset($_SERVER['HTTP_AUTHORIZATION']) &&
+			!empty($_SERVER['HTTP_AUTHORIZATION'])
+		) {
+			$authHeader = $_SERVER['HTTP_AUTHORIZATION'];
+		} elseif (function_exists('apache_request_headers')) {
+			$headers = apache_request_headers();
+			$authHeader = isset($headers['Authorization'])
+				? $headers['Authorization']
+				: '';
+		}
+
+		$username = \Request::post('username');
+		$password = \Request::post('password');
+		$credential = \Request::all('credential');
+		$signMethod = \Request::all('signMethod');
+		$remember = \Request::post('remember');
+
+		// User sign in from any page using POST method only
+		if ($username && is_string($username) && $password) {
+			cache::clear_expire();
+			$cookielength = SG\getFirstInt(\Request::post('cookielength'));
+			// echo '$username = '.$username.' $password = '.$password;
+			// print_r($_POST);
+			// if ($username=='softganz') die($username);
+
+			if (!is_numeric($cookielength)) {
+				return $user;
+			}
+
+			// check for email signin
+			if (preg_match('/@/', $username)) {
+				$user_email = \DB::select(
+					'SELECT `username` FROM %users% WHERE `email` = :email',
+					var: [':email' => $username]
+				);
+
+				if ($user_email->count === 1) {
+					$username = $user_email->items[0]->username;
+				} else {
+					$user->signInResult = tr('Invalid email or too many email');
+					return $user;
+				}
+			}
+
+			// No username match in database
+			if (empty($username) || empty($password)) {
+				$user->signInResult = tr('Invalid user signin');
+				return $user;
+			}
+
+			$result = UserModel::signInProcess($username, $password, $cookielength);
+
+			if (isset($result->errorMessage)) {
+				$user->signInResult = $result->errorMessage;
+				return $user;
+			}
+
+			if ($result === false) {
+				$user->signInResult = tr('Invalid user signin');
+				return $user;
+			}
+
+			// Sign in complete
+			$user = $result;
+			$user->signInResult = tr('Sign in complete');
+
+			return $user;
+		} elseif ($credential && $signMethod === 'google') {
+			// Google Sign In
+			$jwt = (object) [
+				'payload' => UserAuthModel::googleIdTokenClaims($credential)
+			];
+
+			// Check value different between email
+			// $jwt->payload->nbf (running)
+			// $jwt->payload->jti
+			// $jwt->payload->sub (same on email, diff on other email)
+			// $jwt->signature
+			// $jwt->signatureProvided
+			// print_o($jwt, '$jwt',1);
+			// SignIn complete
+			if ($jwt->payload->email) {
+				$result = UserModel::externalSignIn([
+					'provider' => 'google',
+					'email' => $jwt->payload->email,
+					'token' => $jwt->payload->jti,
+					'credential' => $credential
+				]);
+				if (!$result->uid) {
+					LogModel::save([
+						'module' => 'user',
+						'keyword' => 'Invalid signin',
+						'message' =>
+							'Email '
+							. $result->email
+							. ' ('
+							. $result->username
+							. ') signin with Google error',
+						'userId' => $result->uid
+					]);
+				}
+
+				return $result->uid
+					? $result
+					: (object) [
+						'signInErrorMessage' =>
+							'Google account '
+							. $jwt->payload->email
+							. ' is not recognized for Google Sign-In on this site. Please make sure you are using the same account that you have previously linked.'
+					];
+			} else {
+				LogModel::save([
+					'module' => 'user',
+					'keyword' => 'Invalid signin',
+					'message' => 'Invalid credential => ' . $credential
+				]);
+				return (object) ['signInResult' => 'Invalid user signin'];
+			}
+		} elseif (isset($authHeader) && $authHeader) {
+			$cache = self::sessionCache(explode(' ', $authHeader, 2)[1] ?? null);
+			return $cache->data ?? $user;
+		} elseif (
+			isset($_COOKIE[cfg('cookie.id')]) &&
+			isset($_COOKIE[cfg('cookie.u')])
+		) {
+			$cache = self::sessionCache($_COOKIE[cfg('cookie.id')]);
+			$data = $cache->data ?? null;
+			if (empty($data)) {
+				return $user;
+			}
+			if ($data->username != $_COOKIE[cfg('cookie.u')]) {
+				return $user;
+			}
+			if (
+				cfg('member.signin.checkip') &&
+				$data->ip != $_SERVER['REMOTE_ADDR']
+			) {
+				return $user;
+			}
+			if ($cache->remain <= 0) {
+				UserModel::clearLogin();
+				cache::clear($cache->cid);
+				return $user;
+			} else {
+				// set new expire time to current time + session time
+				$rememberTime = time() + $data->remember;
+
+				if (!isset(UserAuthModel::verifySessionToken($data->session)->jti)) {
+					UserFallbackModel::rotateSessionToken($cache, $rememberTime);
+				}
+
+				self::setUserCookie($data->session, $data->username, $rememberTime);
+
+				// Extend cache expire time
+				\DB::query(
+					'UPDATE %cache% SET `expire` = :expire WHERE `cid` = :cid LIMIT 1',
+					var: [
+						':cid' => UserAuthModel::sessionCacheId($data->session),
+						':expire' => $rememberTime
+					]
+				);
+
+				// Check force change password
+				if (
+					self::isForceChangePassword($data->uid) &&
+					!in_array(q(), [
+						'my/force/change/password',
+						'api/my/password.change',
+						'signout'
+					])
+				) {
+					location('my/force/change/password');
+				}
+			}
+			return $data;
+		} else {
+			return $user;
+		}
+	}
+
+	/**
 	 * Sign in process
 	 *
 	 * @param string $username
@@ -928,204 +1126,6 @@ class UserModel {
 			]);
 		}
 		return $result;
-	}
-
-	/**
-	 * Check user is still login
-	 *
-	 * @return object
-	 */
-	public static function checkLogin(): object {
-		$user = (object) [
-			'ok' => false,
-			'signInResult' => null,
-			'roles' => []
-		];
-
-		// TODO: PHP Authen
-		// "PHP_AUTH_USER": "aaaa",
-		// "PHP_AUTH_PW": "sssss",
-
-		// Check Bearer Token
-		if (
-			isset($_SERVER['HTTP_AUTHORIZATION']) &&
-			!empty($_SERVER['HTTP_AUTHORIZATION'])
-		) {
-			$authHeader = $_SERVER['HTTP_AUTHORIZATION'];
-		} elseif (function_exists('apache_request_headers')) {
-			$headers = apache_request_headers();
-			$authHeader = isset($headers['Authorization'])
-				? $headers['Authorization']
-				: '';
-		}
-
-		$username = \Request::post('username');
-		$password = \Request::post('password');
-		$credential = \Request::all('credential');
-		$signMethod = \Request::all('signMethod');
-
-		// User sign in from any page using POST method only
-		if ($username && is_string($username) && $password) {
-			cache::clear_expire();
-			$remember = \Request::post('remember');
-			$cookielength = SG\getFirstInt(\Request::post('cookielength'));
-			// echo '$username = '.$username.' $password = '.$password;
-			// print_r($_POST);
-			// if ($username=='softganz') die($username);
-
-			if (!is_numeric($cookielength)) {
-				return $user;
-			}
-
-			// check for email signin
-			if (preg_match('/@/', $username)) {
-				$user_email = \DB::select(
-					'SELECT `username` FROM %users% WHERE `email` = :email',
-					var: [':email' => $username]
-				);
-
-				if ($user_email->count === 1) {
-					$username = $user_email->items[0]->username;
-				} else {
-					$user->signInResult = tr('Invalid email or too many email');
-					return $user;
-				}
-			}
-
-			// No username match in database
-			if (empty($username) || empty($password)) {
-				$user->signInResult = tr('Invalid user signin');
-				return $user;
-			}
-
-			$result = UserModel::signInProcess($username, $password, $cookielength);
-
-			if (isset($result->errorMessage)) {
-				$user->signInResult = $result->errorMessage;
-				return $user;
-			}
-
-			if ($result === false) {
-				$user->signInResult = tr('Invalid user signin');
-				return $user;
-			}
-
-			// Sign in complete
-			$user = $result;
-			$user->signInResult = tr('Sign in complete');
-
-			return $user;
-		} elseif ($credential && $signMethod === 'google') {
-			// Google Sign In
-			$jwt = (object) [
-				'payload' => UserAuthModel::googleIdTokenClaims($credential)
-			];
-
-			// Check value different between email
-			// $jwt->payload->nbf (running)
-			// $jwt->payload->jti
-			// $jwt->payload->sub (same on email, diff on other email)
-			// $jwt->signature
-			// $jwt->signatureProvided
-			// print_o($jwt, '$jwt',1);
-			// SignIn complete
-			if ($jwt->payload->email) {
-				$result = UserModel::externalSignIn([
-					'provider' => 'google',
-					'email' => $jwt->payload->email,
-					'token' => $jwt->payload->jti,
-					'credential' => $credential
-				]);
-				if (!$result->uid) {
-					LogModel::save([
-						'module' => 'user',
-						'keyword' => 'Invalid signin',
-						'message' =>
-							'Email '
-							. $result->email
-							. ' ('
-							. $result->username
-							. ') signin with Google error',
-						'userId' => $result->uid
-					]);
-				}
-
-				return $result->uid
-					? $result
-					: (object) [
-						'signInErrorMessage' =>
-							'Google account '
-							. $jwt->payload->email
-							. ' is not recognized for Google Sign-In on this site. Please make sure you are using the same account that you have previously linked.'
-					];
-			} else {
-				LogModel::save([
-					'module' => 'user',
-					'keyword' => 'Invalid signin',
-					'message' => 'Invalid credential => ' . $credential
-				]);
-				return (object) ['signInResult' => 'Invalid user signin'];
-			}
-		} elseif (isset($authHeader) && $authHeader) {
-			$cache = self::sessionCache(explode(' ', $authHeader, 2)[1] ?? null);
-			return $cache->data ?? $user;
-		} elseif (
-			isset($_COOKIE[cfg('cookie.id')]) &&
-			isset($_COOKIE[cfg('cookie.u')])
-		) {
-			$cache = self::sessionCache($_COOKIE[cfg('cookie.id')]);
-			$data = $cache->data ?? null;
-			if (empty($data)) {
-				return $user;
-			}
-			if ($data->username != $_COOKIE[cfg('cookie.u')]) {
-				return $user;
-			}
-			if (
-				cfg('member.signin.checkip') &&
-				$data->ip != $_SERVER['REMOTE_ADDR']
-			) {
-				return $user;
-			}
-			if ($cache->remain <= 0) {
-				UserModel::clearLogin();
-				cache::clear($cache->cid);
-				return $user;
-			} else {
-				// set new expire time to current time + session time
-				$rememberTime = time() + $data->remember;
-
-				if (!isset(UserAuthModel::verifySessionToken($data->session)->jti)) {
-					UserFallbackModel::rotateSessionToken($cache, $rememberTime);
-				}
-
-				self::setUserCookie($data->session, $data->username, $rememberTime);
-
-				// Extend cache expire time
-				\DB::query(
-					'UPDATE %cache% SET `expire` = :expire WHERE `cid` = :cid LIMIT 1',
-					var: [
-						':cid' => UserAuthModel::sessionCacheId($data->session),
-						':expire' => $rememberTime
-					]
-				);
-
-				// Check force change password
-				if (
-					self::isForceChangePassword($data->uid) &&
-					!in_array(q(), [
-						'my/force/change/password',
-						'api/my/password.change',
-						'signout'
-					])
-				) {
-					location('my/force/change/password');
-				}
-			}
-			return $data;
-		} else {
-			return $user;
-		}
 	}
 
 	/**
