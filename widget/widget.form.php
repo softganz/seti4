@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
  * Modified :: 2026-12-23
- * Version  :: 73
+ * Version  :: 74
  *
  * @uses new Form(key: value,...)
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -128,6 +128,46 @@ class Form extends \Widget {
 	 * @param array $attributes
 	 * @return array
 	 */
+	public static function hidden(
+		?string $id = null,
+		?string $class = null,
+		?string $label = null,
+		bool $require = false,
+		?string $name = null,
+		string|int|float|null $value = null,
+		array $attributes = []
+	): array {
+		return [
+			'type' => 'hidden',
+			'id' => $id,
+			'class' => $class,
+			'label' => $label,
+			'require' => $require,
+			'name' => $name,
+			'value' => $value,
+			'attribute' => $attributes
+		];
+	}
+
+	/**
+	 * Form type text
+	 *
+	 * @param string|null $id
+	 * @param string|null $class
+	 * @param string|null $label
+	 * @param string|null $style
+	 * @param boolean $require
+	 * @param string|null $name
+	 * @param string|integer|float|null|null $value
+	 * @param integer|null $maxLength
+	 * @param string|null $placeholder
+	 * @param string|null $autocomplete
+	 * @param string|null $autocompleteUrl
+	 * @param integer|null $size
+	 * @param boolean $readonly
+	 * @param array $attributes
+	 * @return array
+	 */
 	public static function text(
 		?string $id = null,
 		?string $class = null,
@@ -143,6 +183,8 @@ class Form extends \Widget {
 		?int $size = null,
 		bool $readonly = false,
 		mixed $description = null,
+		mixed $postText = null,
+		?array $container = [],
 		array $attributes = []
 	): array {
 		return [
@@ -161,6 +203,8 @@ class Form extends \Widget {
 			'size' => $size,
 			'readonly' => $readonly,
 			'description' => $description,
+			'postText' => $postText,
+			'container' => $container,
 			'attribute' => $attributes
 		];
 	}
@@ -195,6 +239,8 @@ class Form extends \Widget {
 		?int $size = null,
 		bool $readonly = false,
 		mixed $description = null,
+		mixed $postText = null,
+		?array $container = [],
 		array $attributes = []
 	): array {
 		return [
@@ -211,6 +257,8 @@ class Form extends \Widget {
 			'size' => $size,
 			'readonly' => $readonly,
 			'description' => $description,
+			'postText' => $postText,
+			'container' => $container,
 			'attribute' => $attributes
 		];
 	}
