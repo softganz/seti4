@@ -3,8 +3,8 @@
  * Widget   :: Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-19
- * Version  :: 72
+ * Modified :: 2026-12-23
+ * Version  :: 73
  *
  * @uses new Form(key: value,...)
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -142,6 +142,7 @@ class Form extends \Widget {
 		?string $autocompleteUrl = null,
 		?int $size = null,
 		bool $readonly = false,
+		mixed $description = null,
 		array $attributes = []
 	): array {
 		return [
@@ -159,6 +160,7 @@ class Form extends \Widget {
 			'autocompleteUrl' => $autocompleteUrl,
 			'size' => $size,
 			'readonly' => $readonly,
+			'description' => $description,
 			'attribute' => $attributes
 		];
 	}
@@ -192,6 +194,7 @@ class Form extends \Widget {
 		?string $placeholder = null,
 		?int $size = null,
 		bool $readonly = false,
+		mixed $description = null,
 		array $attributes = []
 	): array {
 		return [
@@ -207,6 +210,7 @@ class Form extends \Widget {
 			'placeholder' => $placeholder,
 			'size' => $size,
 			'readonly' => $readonly,
+			'description' => $description,
 			'attribute' => $attributes
 		];
 	}
@@ -240,6 +244,7 @@ class Form extends \Widget {
 		?int $cols = null,
 		?int $rows = null,
 		bool $readonly = false,
+		mixed $description = null,
 		array $attributes = []
 	): array {
 		return [
@@ -255,6 +260,7 @@ class Form extends \Widget {
 			'cols' => $cols,
 			'rows' => $rows,
 			'readonly' => $readonly,
+			'description' => $description,
 			'attribute' => $attributes
 		];
 	}
@@ -287,6 +293,7 @@ class Form extends \Widget {
 		mixed $value = null,
 		mixed $choices = [],
 		bool $readonly = false,
+		mixed $description = null,
 		?string $display = null,
 		?string $namePrefix = null,
 		?string $onChange = null,
@@ -306,6 +313,7 @@ class Form extends \Widget {
 			'namePrefix' => $namePrefix,
 			'onChange' => $onChange,
 			'readonly' => $readonly,
+			'description' => $description,
 			'attribute' => $attributes
 		];
 	}
@@ -340,6 +348,7 @@ class Form extends \Widget {
 		mixed $value = null,
 		mixed $choices = [],
 		bool $readonly = false,
+		mixed $description = null,
 		?string $display = null,
 		?string $namePrefix = null,
 		?string $onChange = null,
@@ -360,6 +369,7 @@ class Form extends \Widget {
 			'namePrefix' => $namePrefix,
 			'onChange' => $onChange,
 			'readonly' => $readonly,
+			'description' => $description,
 			'attribute' => $attributes
 		];
 	}
@@ -392,6 +402,7 @@ class Form extends \Widget {
 		mixed $value = null,
 		mixed $choices = [],
 		bool $readonly = false,
+		mixed $description = null,
 		?string $onChange = null,
 		array $attributes = []
 	): array {
@@ -408,6 +419,7 @@ class Form extends \Widget {
 			'choices' => $choices,
 			'onChange' => $onChange,
 			'readonly' => $readonly,
+			'description' => $description,
 			'attribute' => $attributes
 		];
 	}
@@ -436,6 +448,8 @@ class Form extends \Widget {
 		?string $text = null,
 		?string $value = null,
 		bool $readonly = false,
+		mixed $description = null,
+		?array $items = [],
 		mixed $preText = null,
 		mixed $postText = null,
 		array $container = [],
@@ -456,6 +470,8 @@ class Form extends \Widget {
 			'container' => $container,
 			'onChange' => $onChange,
 			'readonly' => $readonly,
+			'description' => $description,
+			'items' => $items,
 			'attribute' => $attributes
 		];
 	}
