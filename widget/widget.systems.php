@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-20
- * Version  :: 145
+ * Modified :: 2026-12-23
+ * Version  :: 146
  *
  * @uses new Widget([key => value,...])
  */
@@ -876,6 +876,7 @@ class ListOrder extends Widget {
 
 	function __construct(
 		$args = [],
+		?string $tagName = null,
 		?string $id = null,
 		?string $class = null,
 		?string $style = null,
@@ -886,6 +887,7 @@ class ListOrder extends Widget {
 		parent::__construct(
 			array_replace(
 				[
+					'tagName' => $tagName,
 					'id' => $id,
 					'class' => $class,
 					'style' => $style,
