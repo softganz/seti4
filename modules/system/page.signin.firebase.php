@@ -3,10 +3,10 @@
  * Green    :: API For Sign In From Firebase
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-06-18
- * Modified :: 2026-12-21
- * Version  :: 2
+ * Modified :: 2026-12-24
+ * Version  :: 3
  *
- * @uses green/api/signin/firebase
+ * @uses signin/firebase
  */
 
 class SigninFirebase extends Page {
