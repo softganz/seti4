@@ -88,16 +88,12 @@ if (isset($_REQUEST['bw']) && $_REQUEST['bw'] == '0') {
 <script src="https://npmcdn.com/flatpickr/dist/l10n/th.js"></script>
 -->
 
-<script src="<?php echo Url::js(
-	'js/library'
-		. (cfg('library.version') ? '-' . cfg('library.version') : '')
-		. (_DEV_MODE ? '.js' : '.min.js'),
-	cfg('theme.stylesheet.para')
-); ?>"></script>
-<script src="<?php echo Url::js(
-	_DEV_MODE ? 'js/sgui.js' : 'js/sgui.min.js',
-	cfg('theme.stylesheet.para')
-); ?>"></script>
+<?php echo '<script type="text/javascript" src="'
+	. Url::js(
+		_DEV_MODE ? 'js/sgui.js' : 'js/sgui.min.js',
+		cfg('theme.stylesheet.para')
+	)
+	. '"></script>'; ?>
 
 <?php if (!cfg('head.include.first')) {
 	echo implode(_NL, head());
@@ -272,6 +268,7 @@ function detectColorScheme(){
 </div><!--page-wrapper-->
 <?php
 echo eval_php(cfg('web.complete'), _NL, _NL);
+echo '<script>let firebaseConfig;</script>' . _NL;
 if (cfg('firebase')) {
 	// Public attribute only
 	$firebase = new Firebase(cfg('firebase'));
@@ -322,7 +319,7 @@ echo '<script type="module">
 		cfg('theme.stylesheet.para')
 	)
 	. '";
-	import {test} from "'
+	import {} from "'
 	. \Url::js(
 		_DEV_MODE ? 'js/sg.lib.js' : 'js/sg.lib.min.js',
 		cfg('theme.stylesheet.para')

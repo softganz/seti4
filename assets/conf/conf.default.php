@@ -3,8 +3,8 @@
  * Core     :: Default configuration
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 20xx-xx-xx
- * Modified :: 2026-12-02
- * Version  :: 4
+ * Modified :: 2026-12-24
+ * Version  :: 5
  */
 
 $cfg['version.autoupgrade'] = false;
@@ -16,7 +16,6 @@ $cfg['error_reporting'] = E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED;
 $cfg['client.characterset'] = 'UTF-8'; // default is UTF-8 or tis-620
 
 $cfg['jquery.version'] = '3.7';
-$cfg['library.version'] = '4.00';
 
 $cfg['lang'] = 'th';
 

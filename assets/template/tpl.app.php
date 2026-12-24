@@ -61,11 +61,6 @@ if (isset($_REQUEST['bw']) && $_REQUEST['bw'] == '0') {
 ); ?>jquery-ui.min<?php echo cfg('jquery.version')
 	? '-' . cfg('jquery.version')
 	: ''; ?>.js"></script>
-<script type="text/javascript" src="<?php echo cfg('clean_url')
-	? 'js/js.'
-	: cfg('library'); ?>library<?php echo cfg('library.version')
-	? '-' . cfg('library.version')
-	: ''; ?>.js<?php echo cfg('theme.stylesheet.para'); ?>"></script>
 <script type="text/javascript" src="<?php echo cfg(
 	'library'
 ); ?>js/jquery.colorbox.js"></script>
@@ -209,5 +204,6 @@ ga("send", "pageview");'
 	po.src = 'https://apis.google.com/js/plusone.js';
 	var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
 })();
+</script>
 </body>
 </html>
