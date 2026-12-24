@@ -3,8 +3,8 @@
  * Core     :: Init Web
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-08-01
- * Modified :: 2026-12-20
- * Version  :: 49
+ * Modified :: 2026-12-24
+ * Version  :: 50
  */
 
 global $R;
@@ -463,16 +463,6 @@ setDevMode();
 // It'll error on install
 try {
 	R('user', UserModel::checkLogin());
-	if (isset(R('user')->signInResult) && R('user')->signInResult) {
-		sendHeader('application/json');
-		http_response_code(R('user')->ok ? _HTTP_OK : _HTTP_ERROR_UNAUTHORIZED);
-		die(\SG\json_encode(R('user')));
-	} elseif (
-		isset(R('user')->signInErrorMessage) &&
-		R('user')->signInErrorMessage
-	) {
-		R('message')->signInErrorInSignForm = R('user')->signInErrorMessage;
-	}
 
 	if (is_object(R('user'))) {
 		R('user')->admin = is_admin();

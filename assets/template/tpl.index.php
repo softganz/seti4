@@ -271,23 +271,6 @@ function detectColorScheme(){
 
 </div><!--page-wrapper-->
 <?php
-if (debug('query')) {
-	echo '<strong>Total '
-		. count((array) R('DB')->queryItems)
-		. ' queries in '
-		. number_format(R('DB')->queryTimes, 2)
-		. ' ms.</strong><br />';
-	echo '<b>DB()</b><ol>';
-	foreach ((array) R('DB')->queryItems as $query) {
-		echo '<li>' . $query . '</li>';
-	}
-	echo '</ul>';
-	echo '<b>mydb()</b><ol>';
-	foreach (mydb()->_query_items as $query) {
-		echo '<li>' . $query . '</li>';
-	}
-	echo '</ul>';
-}
 echo eval_php(cfg('web.complete'), _NL, _NL);
 if (cfg('firebase')) {
 	// Public attribute only
@@ -332,7 +315,39 @@ if (!(R('appAgent') === 'web' || i()->ok)) {
 	});
 	</script>';
 }
+echo '<script type="module">
+	import {init} from "'
+	. \Url::js(
+		_DEV_MODE ? 'js/sg.init.js' : 'js/sg.init.min.js',
+		cfg('theme.stylesheet.para')
+	)
+	. '";
+	import {test} from "'
+	. \Url::js(
+		_DEV_MODE ? 'js/sg.lib.js' : 'js/sg.lib.min.js',
+		cfg('theme.stylesheet.para')
+	)
+	. '";
+	init();
+</script>';
 echo cfg('mainScript') . _NL;
+if (debug('query')) {
+	echo '<strong>Total '
+		. count((array) R('DB')->queryItems)
+		. ' queries in '
+		. number_format(R('DB')->queryTimes, 2)
+		. ' ms.</strong><br />';
+	echo '<b>DB()</b><ol>';
+	foreach ((array) R('DB')->queryItems as $query) {
+		echo '<li>' . $query . '</li>';
+	}
+	echo '</ul>';
+	echo '<b>mydb()</b><ol>';
+	foreach (mydb()->_query_items as $query) {
+		echo '<li>' . $query . '</li>';
+	}
+	echo '</ul>';
+}
 ?>
 </body>
 </html>

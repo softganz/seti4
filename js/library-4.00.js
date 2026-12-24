@@ -3,9 +3,9 @@
  *
  * library :: Javascript Library For SoftGanz
  * Created :: 2009-09-22
- * Modify  :: 2026-03-02
- * Version :: 6
- * Version :: 4.00.09
+ * Modify  :: 2026-12-24
+ * Version :: 7
+ * Version :: 4.00.10
  *
  * Copyright :: Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * Author    :: Panumas Nontapan <webmaster@softganz.com>
@@ -25,7 +25,7 @@
 
 'use strict';
 
-let sgLibraryVersion = '4.00.09';
+let sgLibraryVersion = '4.00.10';
 let thaiMonthName = [
 	'มกราคม',
 	'กุมภาพันธ์',
@@ -40,7 +40,6 @@ let thaiMonthName = [
 	'พฤศจิกายน',
 	'ธันวาคม',
 ];
-let debugSignIn = false;
 let firebaseConfig;
 let gMapsLoaded = false;
 let sgTabIdActive = null;
@@ -285,68 +284,6 @@ function showPassword(element) {
 
 $(document).on('click', function (e) {
 	window.onscroll = function () {};
-});
-
-// Proceed user signin
-$(document).on('submit', 'form.signform', function (e) {
-	let $this = $(this);
-	let signInOk = function (result) {
-		// If Sign In Complete then redirect to current URL
-		notify(result.signInResult);
-		if ($this.data('complete')) {
-			window.location = $this.data('complete');
-		} else if ($this.data('rel')) {
-			sgUpdateData(result.signInResult, $this.data('rel'), $this);
-			if ($this.data('done')) sgActionDone($this.data('done'), $this);
-		} else if (navigator.userAgent.indexOf('Android') != -1) {
-			if (debugSignIn) notify('Sign in from Android ' + document.URL);
-			window.location = document.URL;
-		} else {
-			if (debugSignIn) notify('Sign in from Web Browser');
-			window.location = document.URL;
-		}
-	};
-
-	if ($this.find('.form-text.-username').val() == '') {
-		notify('กรุณาป้อน Username');
-		$this.find('.form-text.-username').focus();
-	} else if ($this.find('.form-password.-password').val() == '') {
-		notify('กรุณาป้อน Password');
-		$this.find('.form-password.-password').focus();
-	} else {
-		notify('กำลังเข้าสู่ระบบ');
-		if (debugSignIn) notify('Signin request');
-		$.post($this.attr('action'), $this.serialize(), function () {}, 'json')
-			.fail(function (response) {
-				// Sometime sign in ok but error 500:Internal error or empty response
-				// On error, responseJSON have value ok
-				// console.log(response)
-				if (
-					'responseJSON' in response &&
-					'ok' in response.responseJSON &&
-					response.responseJSON.ok
-				) {
-					console.log('SIGN IN RESPONSE FAIL BUT OK!!!!');
-					signInOk(response.responseJSON);
-				} else {
-					// console.log('SIGN IN FAIL!!!')
-					let message = 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ';
-					if (
-						'responseJSON' in response &&
-						'signInResult' in response.responseJSON
-					) {
-						message = response.responseJSON.signInResult;
-					}
-					notify(message);
-				}
-			})
-			.done(function (result) {
-				console.log('SIGN IN DONE!!!!');
-				// console.log(result)
-				if (result.ok) signInOk(result);
-			});
-	}
-	return false;
 });
 
 document.addEventListener('click', function (event) {

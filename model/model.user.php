@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-24
- * Version  :: 54
+ * Version  :: 55
  *
  * @param int $userId
  *
@@ -521,13 +521,8 @@ class UserModel {
 	public static function checkLogin(): object {
 		$user = (object) [
 			'ok' => false,
-			'signInResult' => null,
 			'roles' => []
 		];
-
-		// TODO: PHP Authen
-		// "PHP_AUTH_USER": "aaaa",
-		// "PHP_AUTH_PW": "sssss",
 
 		// Check Bearer Token
 		if (
@@ -542,116 +537,7 @@ class UserModel {
 				: '';
 		}
 
-		$username = \Request::post('username');
-		$password = \Request::post('password');
-		$credential = \Request::all('credential');
-		$signMethod = \Request::all('signMethod');
-		$remember = \Request::post('remember');
-
-		// User sign in from any page using POST method only
-		if ($username && is_string($username) && $password) {
-			cache::clear_expire();
-			$cookielength = SG\getFirstInt(\Request::post('cookielength'));
-			// echo '$username = '.$username.' $password = '.$password;
-			// print_r($_POST);
-			// if ($username=='softganz') die($username);
-
-			if (!is_numeric($cookielength)) {
-				return $user;
-			}
-
-			// check for email signin
-			if (preg_match('/@/', $username)) {
-				$user_email = \DB::select(
-					'SELECT `username` FROM %users% WHERE `email` = :email',
-					var: [':email' => $username]
-				);
-
-				if ($user_email->count === 1) {
-					$username = $user_email->items[0]->username;
-				} else {
-					$user->signInResult = tr('Invalid email or too many email');
-					return $user;
-				}
-			}
-
-			// No username match in database
-			if (empty($username) || empty($password)) {
-				$user->signInResult = tr('Incorrect username or password.');
-				return $user;
-			}
-
-			$result = UserModel::signInProcess($username, $password, $cookielength);
-
-			if (isset($result->errorMessage)) {
-				$user->signInResult = $result->errorMessage;
-				return $user;
-			}
-
-			if ($result === false) {
-				$user->signInResult = tr('Incorrect username or password.');
-				return $user;
-			}
-
-			// Sign in complete
-			$user = $result;
-			$user->signInResult = tr('Sign in complete');
-
-			return $user;
-		} elseif ($credential && $signMethod === 'google') {
-			// Google Sign In
-			$jwt = (object) [
-				'payload' => UserAuthModel::googleIdTokenClaims($credential)
-			];
-
-			// Check value different between email
-			// $jwt->payload->nbf (running)
-			// $jwt->payload->jti
-			// $jwt->payload->sub (same on email, diff on other email)
-			// $jwt->signature
-			// $jwt->signatureProvided
-			// print_o($jwt, '$jwt',1);
-			// SignIn complete
-			if ($jwt->payload->email) {
-				$result = UserModel::externalSignIn([
-					'provider' => 'google',
-					'email' => $jwt->payload->email,
-					'token' => $jwt->payload->jti,
-					'credential' => $credential
-				]);
-				if (!$result->uid) {
-					LogModel::save([
-						'module' => 'user',
-						'keyword' => 'Invalid signin',
-						'message' =>
-							'Email '
-							. $result->email
-							. ' ('
-							. $result->username
-							. ') signin with Google error',
-						'userId' => $result->uid
-					]);
-				}
-
-				return $result->uid
-					? $result
-					: (object) [
-						'signInErrorMessage' =>
-							'Google account '
-							. $jwt->payload->email
-							. ' is not recognized for Google Sign-In on this site. Please make sure you are using the same account that you have previously linked.'
-					];
-			} else {
-				LogModel::save([
-					'module' => 'user',
-					'keyword' => 'Invalid signin',
-					'message' => 'Invalid credential => ' . $credential
-				]);
-				return (object) [
-					'signInResult' => tr('Incorrect username or password.')
-				];
-			}
-		} elseif (isset($authHeader) && $authHeader) {
+		if (isset($authHeader) && $authHeader) {
 			$cache = self::sessionCache(explode(' ', $authHeader, 2)[1] ?? null);
 			return $cache->data ?? $user;
 		} elseif (
@@ -674,7 +560,7 @@ class UserModel {
 			}
 			if ($cache->remain <= 0) {
 				UserModel::clearLogin();
-				cache::clear($cache->cid);
+				Cache::clear($cache->cid);
 				return $user;
 			} else {
 				// set new expire time to current time + session time
@@ -739,6 +625,10 @@ class UserModel {
 				'keyword' => 'Sign in disabled',
 				'message' => 'system.passwordPeppers is not configured'
 			]);
+			return (object) [
+				'code' => _HTTP_ERROR_SERVER_ERROR,
+				'message' => 'Password sign-in is unavailable.'
+			];
 			return apiError(
 				_HTTP_ERROR_SERVER_ERROR,
 				'Password sign-in is unavailable.'
@@ -754,6 +644,13 @@ class UserModel {
 				'message' =>
 					'IP ' . $ip . ' blocked for ' . $blockedSeconds . ' seconds'
 			]);
+			return (object) [
+				'code' => _HTTP_ERROR_TOO_MANY_REQUESTS,
+				'message' =>
+					'Too many failed sign-in attempts. Try again in '
+					. $blockedSeconds
+					. ' seconds.'
+			];
 			return apiError(
 				_HTTP_ERROR_TOO_MANY_REQUESTS,
 				'Too many failed sign-in attempts. Try again in '
@@ -784,6 +681,10 @@ class UserModel {
 				'keyword' => 'Invalid signin',
 				'message' => 'user ' . $username . ' not exists or disabled'
 			]);
+			return (object) [
+				'code' => _HTTP_ERROR_FORBIDDEN,
+				'message' => tr('Incorrect username or password.')
+			];
 			return apiError(
 				_HTTP_ERROR_FORBIDDEN,
 				tr('Incorrect username or password.')
@@ -805,6 +706,13 @@ class UserModel {
 					. $blockedSeconds
 					. ' seconds'
 			]);
+			return (object) [
+				'code' => _HTTP_ERROR_TOO_MANY_REQUESTS,
+				'message' =>
+					'Too many failed sign-in attempts. Try again in '
+					. $blockedSeconds
+					. ' seconds.'
+			];
 			return apiError(
 				_HTTP_ERROR_TOO_MANY_REQUESTS,
 				'Too many failed sign-in attempts. Try again in '
@@ -841,6 +749,10 @@ class UserModel {
 				'keyword' => 'Signin',
 				'message' => 'system.loginToken.jwtSecret is not configured'
 			]);
+			return (object) [
+				'code' => _HTTP_ERROR_SERVICE_UNAVAILABLE,
+				'message' => tr('Sign in is unavailable')
+			];
 			return (object) ['errorMessage' => tr('Sign in is unavailable')];
 		}
 
@@ -902,11 +814,11 @@ class UserModel {
 		}
 		$_SESSION['user'] = $user;
 
-		cache::add(
-			UserAuthModel::sessionCacheId($sessionId),
-			$user,
-			$rememberTime,
-			$username
+		Cache::add(
+			cid: UserAuthModel::sessionCacheId($sessionId),
+			data: $user,
+			expire: $rememberTime,
+			headers: $username
 		);
 
 		\DB::query(
@@ -1088,7 +1000,7 @@ class UserModel {
 				session_regenerate_id(true);
 			}
 			$_SESSION['user'] = $result;
-			cache::add(
+			Cache::add(
 				UserAuthModel::sessionCacheId($sessionId),
 				$result,
 				$rememberTime,
