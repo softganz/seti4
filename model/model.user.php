@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-23
- * Version  :: 52
+ * Version  :: 53
  *
  * @param int $userId
  *
@@ -782,7 +782,7 @@ class UserModel {
 				'keyword' => 'Invalid signin',
 				'message' => 'user ' . $username . ' not exists or disabled'
 			]);
-			return apiError(_HTTP_ERROR_FORBIDDEN, 'User not exists or disabled.');
+			return apiError(_HTTP_ERROR_FORBIDDEN, 'Incorrect username or password.');
 		}
 
 		$userId = intval($rs->uid);
