@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-12-23
- * Version  :: 53
+ * Modified :: 2026-12-24
+ * Version  :: 54
  *
  * @param int $userId
  *
@@ -577,7 +577,7 @@ class UserModel {
 
 			// No username match in database
 			if (empty($username) || empty($password)) {
-				$user->signInResult = tr('Invalid user signin');
+				$user->signInResult = tr('Incorrect username or password.');
 				return $user;
 			}
 
@@ -589,7 +589,7 @@ class UserModel {
 			}
 
 			if ($result === false) {
-				$user->signInResult = tr('Invalid user signin');
+				$user->signInResult = tr('Incorrect username or password.');
 				return $user;
 			}
 
@@ -647,7 +647,9 @@ class UserModel {
 					'keyword' => 'Invalid signin',
 					'message' => 'Invalid credential => ' . $credential
 				]);
-				return (object) ['signInResult' => 'Invalid user signin'];
+				return (object) [
+					'signInResult' => tr('Incorrect username or password.')
+				];
 			}
 		} elseif (isset($authHeader) && $authHeader) {
 			$cache = self::sessionCache(explode(' ', $authHeader, 2)[1] ?? null);
@@ -782,7 +784,10 @@ class UserModel {
 				'keyword' => 'Invalid signin',
 				'message' => 'user ' . $username . ' not exists or disabled'
 			]);
-			return apiError(_HTTP_ERROR_FORBIDDEN, 'Incorrect username or password.');
+			return apiError(
+				_HTTP_ERROR_FORBIDDEN,
+				tr('Incorrect username or password.')
+			);
 		}
 
 		$userId = intval($rs->uid);

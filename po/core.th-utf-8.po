@@ -6,8 +6,8 @@
  * @version 0.02
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , http://www.softganz.com
- * @created 2009-07-20
- * @modify 2009-11-20
+ * @created  2009-07-20
+ * @modified 2026-12-24
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -76,7 +76,7 @@ $dict['th']['Information'] = 'ข้อมูล';
 $dict['th']['input format'] = 'รูปแบบข้อมูล';
 $dict['th']['Interest'] = 'ดอกเบี้ย';
 
-$dict['th']['invalid user signin'] = 'การเข้าสู่ระบบสมาชิกผิดพลาด ท่านอาจป้อนชื่อสมาชิกหรือรหัสผ่านไม่ถูกต้อง';
+$dict['th']['Incorrect username or password.'] = 'การเข้าสู่ระบบสมาชิกผิดพลาด ท่านอาจป้อนชื่อสมาชิกหรือรหัสผ่านไม่ถูกต้อง';
 $dict['th']['i already have an account.'] = 'กรณีเป็นสมาชิกเว็บอยู่แล้ว';
 $dict['th']['i am a new customer!'] = 'กรณียังไม่เคยเป็นสมาชิกเว็บ';
 
