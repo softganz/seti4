@@ -3,8 +3,8 @@
  * Widget   :: Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-23
- * Version  :: 74
+ * Modified :: 2026-12-24
+ * Version  :: 75
  *
  * @uses new Form(key: value,...)
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -115,16 +115,9 @@ class Form extends \Widget {
 	 * @param string|null $id
 	 * @param string|null $class
 	 * @param string|null $label
-	 * @param string|null $style
 	 * @param boolean $require
 	 * @param string|null $name
 	 * @param string|integer|float|null|null $value
-	 * @param integer|null $maxLength
-	 * @param string|null $placeholder
-	 * @param string|null $autocomplete
-	 * @param string|null $autocompleteUrl
-	 * @param integer|null $size
-	 * @param boolean $readonly
 	 * @param array $attributes
 	 * @return array
 	 */
