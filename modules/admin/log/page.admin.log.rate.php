@@ -3,8 +3,8 @@
  * Admin    :: List of Rate Limit for Signin
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-14
- * Modified :: 2026-12-23
- * Version  :: 6
+ * Modified :: 2026-12-24
+ * Version  :: 7
  *
  * @uses admin/log/rate
  */
@@ -105,18 +105,33 @@ class AdminLogRate extends \Page {
 								$rate->blockedUntil
 									? date('Y-m-d H:i:s', $rate->blockedUntil)
 									: '-',
-								new \Button(
-									type: 'link',
-									class: 'sg-action',
-									href: \Url::link('api/admin/rate/limit/signin.delete', [
-										'ip' => $rate->ip,
-										'user' => $rate->userId
-									]),
-									icon: new \Icon('cancel'),
-									rel: 'none',
-									done: 'remove:parent tr',
-									confirmTitle: 'ลบรายการ',
-									confirmText: 'ต้องการลบรายการนี้ กรุณายืนยัน?'
+								new \Nav(
+									children: [
+										new \Button(
+											type: 'link',
+											class: 'sg-action',
+											href: \Url::link('system/ip..location', [
+												'ip' => $rate->ip
+											]),
+											rel: 'box',
+											icon: new \Icon('place'),
+											title: 'ตำแหน่งของ IP',
+											boxWidth: 480
+										),
+										new \Button(
+											type: 'link',
+											class: 'sg-action',
+											href: \Url::link('api/admin/rate/limit/signin.delete', [
+												'ip' => $rate->ip,
+												'user' => $rate->userId
+											]),
+											icon: new \Icon('cancel'),
+											rel: 'none',
+											done: 'remove:parent tr',
+											confirmTitle: 'ลบรายการ',
+											confirmText: 'ต้องการลบรายการนี้ กรุณายืนยัน?'
+										)
+									]
 								)
 							];
 						}, (array) $signinData->items)
@@ -163,17 +178,33 @@ class AdminLogRate extends \Page {
 								$rate->blockedUntil
 									? date('Y-m-d H:i:s', $rate->blockedUntil)
 									: '-',
-								new \Button(
-									type: 'link',
-									class: 'sg-action',
-									href: \Url::link('api/admin/rate/limit/access.delete', [
-										'ip' => $rate->ip
-									]),
-									icon: new \Icon('cancel'),
-									rel: 'none',
-									done: 'remove:parent tr',
-									confirmTitle: 'ลบรายการ',
-									confirmText: 'ต้องการลบรายการนี้ กรุณายืนยัน?'
+								new \Nav(
+									children: [
+										new \Button(
+											type: 'link',
+											class: 'sg-action',
+											href: \Url::link('system/ip..location', [
+												'ip' => $rate->ip
+											]),
+											rel: 'box',
+											icon: new \Icon('place'),
+											title: 'ตำแหน่งของ IP',
+											boxWidth: 480
+										),
+
+										new \Button(
+											type: 'link',
+											class: 'sg-action',
+											href: \Url::link('api/admin/rate/limit/access.delete', [
+												'ip' => $rate->ip
+											]),
+											icon: new \Icon('cancel'),
+											rel: 'none',
+											done: 'remove:parent tr',
+											confirmTitle: 'ลบรายการ',
+											confirmText: 'ต้องการลบรายการนี้ กรุณายืนยัน?'
+										)
+									]
 								)
 							];
 						}, (array) $accessData->items)

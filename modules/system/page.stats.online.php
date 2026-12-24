@@ -3,8 +3,8 @@
  * Stats    :: Current User Online
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2018-09-01
- * Modified :: 2026-12-10
- * Version  :: 9
+ * Modified :: 2026-12-24
+ * Version  :: 10
  *
  * @uses stats/online
  */
@@ -18,9 +18,10 @@ class StatsOnline extends \Page {
 	function __construct() {
 		parent::__construct([
 			'onlineType' => \Request::get('show', 'en'),
-			($this->right = (object) [
+			'right' => (object) [
+				'admin' => is_admin(),
 				'fullView' => user_access('administer contents,administer watchdogs')
-			])
+			]
 		]);
 	}
 
@@ -190,19 +191,37 @@ class StatsOnline extends \Page {
 								),
 								number_format($rs->hits),
 								$rs->browser . ' ' . ($this->right->fullView ? $rs->host : ''),
-								$this->right->fullView
-									? new \Button(
-										type: 'link',
-										class: 'sg-action',
-										href: \Url::link('admin/user/ban', [
-											'ip' => $full_ip,
-											'host' => $rs->host
-										]),
-										icon: new \Icon('block'),
-										rel: 'box',
-										boxWidth: 900
-									)
-									: ''
+								new \Nav(
+									children: [
+										$this->right->admin
+											? new \Button(
+												type: 'link',
+												class: 'sg-action',
+												href: \Url::link('system/ip..location', [
+													'ip' => $full_ip
+												]),
+												rel: 'box',
+												icon: new \Icon('place'),
+												title: 'ตำแหน่งของ IP',
+												boxWidth: 480
+											)
+											: null,
+
+										$this->right->fullView
+											? new \Button(
+												type: 'link',
+												class: 'sg-action',
+												href: \Url::link('admin/user/ban', [
+													'ip' => $full_ip,
+													'host' => $rs->host
+												]),
+												icon: new \Icon('block'),
+												rel: 'box',
+												boxWidth: 900
+											)
+											: null
+									]
+								)
 							];
 						}, \CounterModel::onlineUsers(type: $this->onlineType)) // children
 					) // Table
