@@ -1,8 +1,8 @@
 /**
  * SoftGanz Ui CSS
  * Created :: 2020-10-01
- * Modify  :: 2025-12-24
- * Version :: 6
+ * Modify  :: 2026-12-24
+ * Version :: 7
  */
 
 .page {
@@ -48,6 +48,16 @@
 		margin: 0 auto;
 		padding: 48px 0 0 0;
 		position: relative;
+	}
+
+	.-module-has-sidebar &.-primary {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		> .-main {
+			flex: 0 0 calc(100% - 64px);
+			overflow: scroll;
+		}
 	}
 
 	&.-nav {

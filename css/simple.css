@@ -6,8 +6,8 @@
  * Author      :: Little Bear<softganz@gmail.com>
  * Author URI  :: https://softganz.com
  * Created     :: 2018-10-15
- * Last Modify :: 2026-05-01
- * Version     :: 23
+ * Last Modify :: 2026-12-24
+ * Version     :: 24
  */
 
 @import url(reset.css);
@@ -4191,34 +4191,38 @@ $SCREENS
 			border-bottom: none;
 		}
 
-		.module.-module-has-sidebar .page.-primary {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 8px;
-		}
-		.module.-module-has-sidebar .page.-sidebar {
-			flex: 0 0 220px;
-			margin: 0;
-			overflow: hidden;
-		}
-		.module.-module-has-sidebar .page.-main {
-			flex: 1;
-			overflow: auto;
-		}
-		.module.-module-has-sidebar .sg-toolbar.-main {
-			flex: 1 0 100%;
-		}
-		.module.-module-has-sidebar .page.-primary > h2.title {
-			flex: 1 0 100%;
-		}
-		.module.-module-has-sidebar .page.-primary > .ribbon {
-			flex: 1 0 100%;
-		}
-		.module.-module-has-sidebar .page.-primary > .ribbon-toolbar {
-			flex: 1 0 100%;
-		}
-		.module.-module-has-sidebar .package-footer {
-			display: none;
+		.module.-module-has-sidebar {
+			.page {
+				&.-primary {
+					display: flex;
+					flex-wrap: wrap;
+					gap: 8px;
+					> h2.title {
+						flex: 1 0 100%;
+					}
+					> .ribbon {
+						flex: 1 0 100%;
+					}
+					> .ribbon-toolbar {
+						flex: 1 0 100%;
+					}
+				}
+				&.-sidebar {
+					flex: 0 0 220px;
+					margin: 0;
+					overflow: hidden;
+				}
+				&.-main {
+					flex: 1;
+					overflow: auto;
+				}
+				.sg-toolbar.-main {
+					flex: 1 0 100%;
+				}
+			}
+			.package-footer {
+				display: none;
+			}
 		}
 
 		#cboxLoadedContent .box--sidebar {
