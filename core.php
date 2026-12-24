@@ -6,8 +6,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , https://www.softganz.com
  * @created :: 2006-12-16
- * @modify  :: 2026-12-21
- * @version :: 76
+ * @modify  :: 2026-12-24
+ * @version :: 77
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -854,8 +854,8 @@ function sgSendLog($data = []) {
 			'referer' => $_SERVER['HTTP_REFERER'],
 			'agent' => $_SERVER['HTTP_USER_AGENT'],
 			'date' => date('Y-m-d H:i:s'),
-			'user' => function_exists('i') ? i()->uid : null,
-			'name' => function_exists('i') ? i()->name : null,
+			'user' => function_exists('i') ? i()->uid ?? null : null,
+			'name' => function_exists('i') ? i()->name ?? null : null,
 			'type' => null,
 			'file' => null,
 			'line' => null,

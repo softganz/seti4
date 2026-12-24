@@ -3,10 +3,8 @@
  * User     :: Reset Passsword Request Form
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-11-26
- * Modified :: 2026-12-14
- * Version  :: 9
- *
- * @return Widget
+ * Modified :: 2026-12-24
+ * Version  :: 10
  *
  * @uses user/password
  */
@@ -24,9 +22,7 @@ class UserPassword extends Page {
 	function build() {
 		$post = (object) post('request');
 
-		if ($post->username) {
-			$result = $this->sendMail($post->username);
-		}
+		$result = empty($post->username) ? '' : $this->sendMail($post->username);
 
 		return new Scaffold([
 			'appBar' => new AppBar([
@@ -47,7 +43,7 @@ class UserPassword extends Page {
 								'maxlength' => 50,
 								'class' => '-fill',
 								'require' => true,
-								'value' => $post->username,
+								'value' => $post->username ?? null,
 								'placeholder' => 'ระบุ username หรือ email'
 							],
 							'send' => [
@@ -68,12 +64,12 @@ class UserPassword extends Page {
 	// Generate uniq token
 	private static function token() {
 		do {
-			$token = md5(uniqid($username . rand(), true));
+			$token = bin2hex(random_bytes(32));
 			$tokenrs = \DB::select(
 				'SELECT `code` FROM %users% WHERE `code` = :token LIMIT 1',
 				var: [':token' => $token]
 			);
-		} while ($tokenrs->code);
+		} while (!empty($tokenrs->code));
 
 		return $token;
 	}
@@ -209,7 +205,7 @@ class UserPassword extends Page {
 					'file' => __FILE__,
 					'line' => __LINE__,
 					'type' => 'Password request',
-					'user' => i()->uid,
+					'user' => i()->uid ?? null,
 					'name' => $username,
 					'description' => null
 				]);
