@@ -2824,9 +2824,24 @@
 			margin: 0 0 16px 0;
 		}
 	}
-	.-not-member {
-		max-width: var(--form-max-width);
-		margin: 32px auto;
+	&.-for-profile {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px;
+		padding: 16px;
+		form {
+			padding: 0;
+		}
+		> li {
+			text-align: center;
+			border: none !important;
+			box-shadow: none !important;
+			flex: 0 0 100%;
+			a {
+				width: 100%;
+				justify-content: center;
+			}
+		}
 	}
 }
 
