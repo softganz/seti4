@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-12-24
- * Version  :: 55
+ * Modified :: 2026-12-25
+ * Version  :: 56
  *
  * @param int $userId
  *
@@ -1353,10 +1353,14 @@ class UserModel {
 		$maxTimes = $isIpTier ? $limit->maxIpTimes : $limit->maxLoginTimes;
 		$waitSeconds = $isIpTier ? $limit->waitIpSeconds : $limit->waitSeconds;
 		$now = time();
-		$row = \DB::select(
-			'SELECT `attempts`, `firstAt` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
-			var: [':ip' => $ip, ':uid' => $userId]
-		);
+		try {
+			$row = \DB::select(
+				'SELECT `attempts`, `firstAt` FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid LIMIT 1',
+				var: [':ip' => $ip, ':uid' => $userId]
+			);
+		} catch (\Exception $exception) {
+			return;
+		}
 		$firstAt = intval($row->firstAt ?? 0);
 		$inWindow = $now - $firstAt < $waitSeconds;
 		$attempts = $inWindow ? intval($row->attempts ?? 0) + 1 : 1;
@@ -1384,10 +1388,13 @@ class UserModel {
 		if (!cfg('system')->rateLoginLimit->enable) {
 			return;
 		}
-		\DB::query(
-			'DELETE FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid',
-			var: [':ip' => $ip, ':uid' => $userId]
-		);
+		try {
+			\DB::query(
+				'DELETE FROM %user_attempts% WHERE `ip` = :ip AND `uid` = :uid',
+				var: [':ip' => $ip, ':uid' => $userId]
+			);
+		} catch (\Exception $exception) {
+		}
 	}
 
 	/**
