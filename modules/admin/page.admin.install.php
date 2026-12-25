@@ -4,21 +4,23 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2016-11-08
  * Modified :: 2026-12-25
- * Version  :: 15
+ * Version  :: 16
  *
  * @uses admin/install
  */
 
-use Softganz\DB;
+declare(strict_types=1);
 
-class AdminInstall extends Page {
-	public $firstTime;
-	public $dbPrefix;
+namespace Admin;
+
+class AdminInstall extends \Page {
+	public bool $firstTime = false;
+	public ?string $dbPrefix = null;
 
 	function __construct() {
 		parent::__construct([
-			'dbPrefix' => Request::all('dbPrefix'),
-			'firstTime' => !DB::tableExists('%variable%')
+			'dbPrefix' => \Request::all('dbPrefix'),
+			'firstTime' => !\DB::tableExists('%variable%')
 		]);
 	}
 
@@ -37,30 +39,28 @@ class AdminInstall extends Page {
 		// if ($this->firstTime) return true;
 		// if (!is_admin()) return message('error','Access denied','admin');
 
-		return new Scaffold([
-			'appBar' => new AppBar([
-				'title' => $this->firstTime
+		return new \Scaffold(
+			appBar: new \AppBar(
+				title: $this->firstTime
 					? 'First time installation database'
 					: 'Site Installation'
-			]), // AppBar
-			'body' => new Widget([
-				'children' => [
+			), // AppBar
+			body: new \Widget(
+				children: [
 					$this->form(),
-					new Container([
-						'id' => 'result'
-					]) // Container
+					new \Container(id: 'result') // Container
 				] // children
-			]) // Widget
-		]);
+			) // Widget
+		);
 	}
 
 	private function form() {
-		return new Form([
-			'class' => 'sg-form',
-			'action' => url('admin/install..start'),
-			'id' => 'install',
-			'rel' => '#result',
-			'children' => [
+		return new \Form(
+			class: 'sg-form',
+			action: \Url::link('admin/install..start'),
+			id: 'install',
+			rel: '#result',
+			children: [
 				'dbPrefix' => [
 					'type' => 'text',
 					'label' => 'Enter new table prefix',
@@ -77,12 +77,12 @@ class AdminInstall extends Page {
 						'<i class="icon -material">done_all</i><span>START INSTALL</span>',
 					'pretext' =>
 						'<a class="btn -link -cancel" href="'
-						. url('admin')
+						. \Url::link('admin')
 						. '"><i class="icon -material">cancel</i><span>CANCEL</span></a>',
 					'container' => '{class: "-sg-text-right"}'
 				]
 			] // children
-		]);
+		);
 	}
 
 	public function start() {
@@ -91,116 +91,42 @@ class AdminInstall extends Page {
 		if ($this->firstTime && !$result->error) {
 			$this->setDefaultConfig();
 			return '<script>window.location.href = "'
-				. url('user/register')
+				. \Url::link('user/register')
 				. '";</script>';
 		}
 
-		return new Widget([
-			'children' => [
-				new ListTile(['title' => 'Installation Result']),
+		return new \Widget(
+			children: [
+				new \Header(title: 'Installation Result'),
 				$result->error
 					? '<p class="notify">Installation error!!!!</p>'
-					: 'Install table with table prefix ' . $db_prefix . ' complete.',
-				new Container([
-					'children' => array_map(function ($query) {
-						return new Card([
-							'children' => [
-								new ListTile([
-									'title' => 'Create table',
-									'leading' => new Icon('cloud_circle')
-								]),
-								new Container([
-									'class' => '-sg-paddingnorm',
-									'child' => '<pre>' . $query . '</pre>'
-								])
+					: 'Install table with table prefix ' . $this->dbPrefix . ' complete.',
+				new \Container(
+					children: array_map(function ($query) {
+						return new \Card(
+							children: [
+								new \Header(
+									title: 'Create table',
+									leading: new \Icon('cloud_circle')
+								),
+								new \Container(
+									class: '-sg-paddingnorm',
+									child: '<pre>' . $query . '</pre>'
+								)
 							] // children
-						]);
+						);
 					}, (array) $result->query) // children
-				]) // Container
+				) // Container
 			] // children
-		]);
+		);
 	}
-
-	// private function firstTimeInstall() {
-	// 	// $result = $this->__admin_install_create_table();
-	// 	if (!$result->error) {
-	// 		// $this->__admin_install_set_default_config();
-	// 		// location('user/register');
-	// 	}
-	// 	return new Scaffold([
-	// 		'appBar' => new AppBar([
-	// 			'title' => 'First time installation database',
-	// 			'leading' => new Icon('rocket_launch'),
-	// 		]),
-	// 		'body' => new Widget([
-	// 			'children' => [
-	// 				$this->form(),
-	// 				$result->error ? new Widget([
-	// 					'children'=> [
-	// 						message('error','First time installation database error'),
-	// 						'<h3>Install table error.</h3><ul><li>'.implode('</li><li>',$result->error).'</li></ul>',
-	// 					]
-	// 				]) : NULL,
-	// 				$result->table ? '<h3>Install table completed.</h3><ul><li>'.implode('</li><li>',$result->table).'</li></ul>' : NULL,
-	// 				$result->module ? '<h3>Install module.</h3>'.implode('',$result->module) : NULL,
-	// 			], // children
-	// 		]), // Widget
-	// 	]);
-	// }
-
-	// function admin_install($self) {
-	// 	$self->theme->title='Site Install';
-
-	// 	if (!is_admin()) return message('error','Access denied','admin');
-
-	// 	if ($db_prefix=post('db_prefix')) {
-	// 		$oldDbPrefix=cfg('db.prefix');
-	// 		cfg('db.prefix',$db_prefix);
-	// 		$result=__admin_install_create_table($db_prefix);
-	// 		cfg('db.prefix',$oldDbPrefix);
-	// 		$ret.=notify($result->error?'Installation error!!!!':'Install table with table prefix '.$db_prefix.' complete.');
-	// 	}
-
-	// 	$ret .= '<h3>Install other table prefix</h3>';
-
-	// 	$form = new Form([
-	// 		'variable' => 'table',
-	// 		'action' => url(q()),
-	// 		'id' => 'edit-install',
-	// 		'children' => [
-	// 			'db_prefix' => [
-	// 				'type'=>'text',
-	// 				'label'=>'Enter new table prefix',
-	// 				'name'=>'db_prefix',
-	// 				'size'=>20,
-	// 				'maxlength'=>5,
-	// 				'require'=>true,
-	// 				'value'=>cfg('db.prefix'),
-	// 				'description'=>'Please enter table prefix for many set of table.',
-	// 			],
-	// 			'submit' => [
-	// 				'type'=>'button',
-	// 				'value'=>'<i class="icon -material">done_all</i><span>START INSTALL</span>',
-	// 				'pretext' => '<a class="btn -link -cancel" href="'.url('admin').'"><i class="icon -material">cancel</i><span>CANCEL</span></a>',
-	// 				'container' => '{class: "-sg-text-right"}',
-	// 			],
-	// 		], // children
-	// 	]);
-
-	// 	$ret .= $form->build();
-
-	// 	if ($result->error) $ret.='<h3>Install table error.</h3><ul><li>'.implode('</li><li>',$result->error).'</li></ul>';
-	// 	if ($result->complete) $ret.='<h3>Install table completed.</h3><ul><li>'.implode('</li><li>',$result->complete).'</li></ul>';
-
-	// 	return $ret;
-	// }
 
 	/**
 	 * Create table with prefix
 	 *
-	 * @return Array
+	 * @return object
 	 */
-	function createTable($prefix = null) {
+	function createTable(): object {
 		$query = (object) [];
 		$result = (object) [
 			'error' => [],
@@ -411,7 +337,7 @@ class AdminInstall extends Page {
 		for ($counterId = 1; $counterId <= 30; $counterId++) {
 			$partition .=
 				'PARTITION p_'
-				. str_pad(($counterId - 1) * 2, 2, '0', STR_PAD_LEFT)
+				. str_pad((string) (($counterId - 1) * 2), 2, '0', STR_PAD_LEFT)
 				. ' VALUES LESS THAN ('
 				. $counterId * 2000000
 				. '),'
@@ -815,8 +741,8 @@ class AdminInstall extends Page {
 
 		// create table with prefix
 		foreach ($query as $table => $stmt) {
-			if (!DB::tableExists('%' . $table . '%')) {
-				DB::query([$stmt]);
+			if (!\DB::tableExists('%' . $table . '%')) {
+				\DB::query($stmt);
 				// debugMsg('ERROR: '.R('error'));
 				// debugMsg('ERROR -> '.R('error')->query);
 				// debugMsg($a,'$a');
