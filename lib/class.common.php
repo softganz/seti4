@@ -3,8 +3,8 @@
  * core     :: Common class
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-07-09
- * Modified :: 2026-12-24
- * Version  :: 32
+ * Modified :: 2026-12-25
+ * Version  :: 33
  */
 
 /********************************************
@@ -944,12 +944,10 @@ class Url {
 	 * @return String
 	 */
 	static function link($url = null, $get = null, $frement = null, $subdomain = null) {
-		$get_a = '';
 		$ret = '';
 		if (isset($get) && is_array($get)) {
-			foreach ($get as $k => $v) if (!is_null($v)) $get_a .= $k.'='.$v.'&';
-			$get = rtrim($get_a, '&');
-			if (empty($get)) unset($get);
+			$get = http_build_query($get, '', '&');
+			if ($get === '') unset($get);
 		}
 		if (substr($url,0,2) === '//') ; // do nothing
 		else if (substr($url,0,1) === '/') $url = substr($url,1);
