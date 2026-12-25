@@ -1,8 +1,9 @@
 <?php
 /**
- * API      :: User Sign In
+ * User     :: User Sign In API
+ * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-06-21
- * Modified :: 2026-12-24
+ * Modified :: 2026-12-25
  * Version  :: 4
  *
  * @uses api/signin
@@ -36,13 +37,32 @@ class SigninApi extends \PageApi {
 		]);
 	}
 
-	function build() {
+	/**
+	 * Build page
+	 *
+	 * @return object
+	 */
+	function build(): object {
 		// if (function_exists("apache_request_headers")) {
 		// 	$headers = apache_request_headers();
 		// 	$authHeader = isset($headers['Authorization']) ? $headers['Authorization'] : '';
 		// }
 		\Cache::clear_expire();
 
+		// Clear login attempt expire
+		$limit = cfg('system')->rateLoginLimit;
+		$cleanupDivisor = (int) ($limit->cleanupDivisor ?? 0);
+		if (
+			$limit->enable &&
+			($cleanupDivisor === 0 || random_int(1, $cleanupDivisor) === 1)
+		) {
+			\DB::query(
+				'DELETE FROM %user_attempts% WHERE `blockedUntil` > 0 AND `blockedUntil` < :now',
+				var: [':now' => time()]
+			);
+		}
+
+		// Start sign in process
 		$user =
 			$this->username && $this->password
 				? \UserModel::signInProcess(

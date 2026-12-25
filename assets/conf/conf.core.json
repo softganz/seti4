@@ -1,8 +1,8 @@
 {
 	"dev": {
 		"created": "2024-05-15",
-		"lastModify": "2026-12-20",
-		"version": 21
+		"lastModify": "2026-12-25",
+		"version": 22
 	},
 	"autoLoader": {
 		"items": {
@@ -44,7 +44,8 @@
 			"maxLoginTimes": 5,
 			"maxIpTimes": 20,
 			"waitSeconds": 120,
-			"waitIpSeconds": 900
+			"waitIpSeconds": 900,
+			"cleanupDivisor": 0
 		},
 		"rateAccessLimit": {
 			"enable": false,
