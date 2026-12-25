@@ -4,11 +4,9 @@
  * Author  :: Little Bear<softganz@gmail.com>
  * Created :: 2026-03-04
  * Modify  :: 2026-12-24
- * Version :: 3
+ * Version :: 4
  *
- * @return Widget
- *
- * @usage system/ip
+ * @uses system/ip
  */
 
 class SystemIp extends Page {
@@ -48,6 +46,7 @@ class SystemIp extends Page {
 	 * Show IP location and map
 	 *
 	 * @return object
+	 * @uses system/ip..location?ip=7.00,100.00
 	 */
 	function location(): object {
 		$ip = \Request::get('ip');
@@ -106,11 +105,17 @@ class SystemIp extends Page {
 						: new \Table(
 							children: [
 								['ประเทศ', htmlspecialchars($data['country'] ?? '-')],
-								['ภูมิภาค', htmlspecialchars($data['region'] ?? '-')],
-								['เมือง', htmlspecialchars($data['city'] ?? '-')],
-								['ISP / องค์กร', htmlspecialchars($data['org'] ?? '-')],
-								['ละติจูด', htmlspecialchars($lat)],
-								['ลองจิจูด', htmlspecialchars($lon)],
+								[
+									'ภูมิภาค/เมือง',
+									htmlspecialchars($data['region'] ?? '-')
+									. ' / '
+									. htmlspecialchars($data['city'] ?? '-')
+								],
+								['ISP/องค์กร', htmlspecialchars($data['org'] ?? '-')],
+								[
+									'พิกัด',
+									htmlspecialchars($lat) . ',' . htmlspecialchars($lon)
+								],
 								['เขตเวลา', htmlspecialchars($data['timezone'] ?? '-')]
 							]
 						),
