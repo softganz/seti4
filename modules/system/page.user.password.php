@@ -3,8 +3,8 @@
  * User     :: Reset Passsword Request Form
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-11-26
- * Modified :: 2026-12-24
- * Version  :: 10
+ * Modified :: 2026-12-25
+ * Version  :: 11
  *
  * @uses user/password
  */
@@ -17,48 +17,46 @@ import('package:external/PHPMailer/src/SMTP.php');
 import('package:external/PHPMailer/src/Exception.php');
 
 class UserPassword extends Page {
-	public $host = 'mail.namfaa.com';
+	public ?string $username = null;
+
+	function __construct() {
+		parent::__construct([
+			'username' => \Request::all('user', 'en')
+		]);
+	}
 
 	function build() {
-		$post = (object) post('request');
-
-		$result = empty($post->username) ? '' : $this->sendMail($post->username);
-
-		return new Scaffold([
-			'appBar' => new AppBar([
-				'title' => 'Forgot Password!!!'
-			]),
-			'body' => new Widget([
-				'children' => [
-					new Form([
-						'variable' => 'request',
-						'action' => url(q()),
-						'id' => 'password-request',
-						'class' => 'sg-form',
-						'checkValid' => true,
-						'children' => [
-							'username' => [
-								'type' => 'text',
-								'label' => 'โปรดระบุ username หรือ email address ของท่าน',
-								'maxlength' => 50,
-								'class' => '-fill',
-								'require' => true,
-								'value' => $post->username ?? null,
-								'placeholder' => 'ระบุ username หรือ email'
-							],
-							'send' => [
-								'type' => 'button',
-								'value' =>
-									'<i class="icon -material">email</i><span>Send reset password</span>',
-								'container' => '{class: "-sg-text-right"}'
-							],
-							$result ? '<div class="notify">' . $result . '</div>' : null,
+		return new Scaffold(
+			appBar: new AppBar(title: 'Forgot Password!!!'),
+			body: new Widget(
+				children: [
+					new Form(
+						action: \Url::link('user/password..send'),
+						id: 'password-request',
+						class: 'sg-form',
+						checkValid: true,
+						rel: '#result',
+						children: [
+							'user' => \Form::text(
+								label: 'โปรดระบุ username หรือ email address ของท่าน',
+								maxLength: 50,
+								class: '-fill',
+								require: true,
+								value: $this->username ?? null,
+								placeholder: 'ระบุ username หรือ email'
+							),
+							'send' => \Form::button(
+								icon: new \Icon('email'),
+								text: 'Send reset password',
+								container: ['class' => '-sg-text-right']
+							),
 							'ให้ท่านป้อน username หรือ email address ที่ท่านลงทะเบียนไว้กับเว็บไซท์ แล้วระบบจะส่งรหัสผ่านไปให้ท่านยัง email ที่ท่านได้ทำการลงทะเบียนไว้ (อีเมล์อาจจะถูกย้ายไปอยู่ใน Spam mail - เมล์ขยะ กรุณาตรวจสอบด้วย)'
 						] // children
-					]) // Form
+					),
+					new \Container(id: 'result')
 				] // children
-			]) // Widget
-		]);
+			) // Widget
+		);
 	}
 
 	// Generate uniq token
@@ -75,7 +73,12 @@ class UserPassword extends Page {
 	}
 
 	// Generate mail message
-	private static function mailMessage($username, $name, $email, $token) {
+	private static function mailMessage(
+		string $username,
+		string $name,
+		string $email,
+		string $token
+	) {
 		$resetUrl = _DOMAIN . url('user/resetpassword', ['sgpwcd' => $token]);
 
 		$message =
@@ -116,46 +119,51 @@ class UserPassword extends Page {
 	}
 
 	// Send email
-	private function sendMail($username) {
+	public function send(): object {
+		if (empty($this->username)) {
+			return new \Notify(child: 'ไม่ระบุ username หรือ email');
+		}
+
 		if (!load_lib('class.mail.php', 'lib')) {
-			return 'Mail module error';
+			return new \Notify(child: 'Mail module error');
 		}
 		$mail = new Mail();
-		if ($mail->IsValidEmail($username)) {
+		if ($mail->IsValidEmail($this->username)) {
 			// input email
-			$get_by_email = $username;
+			$get_by_email = $this->username;
 		} else {
 			// input username
-			$get_by_email = 'ตามที่ท่านได้ลงทะเบียนไว้ในชื่อ ' . $username;
+			$get_by_email = 'ตามที่ท่านได้ลงทะเบียนไว้ในชื่อ ' . $this->username;
 		}
 
 		$users = \DB::select(
 			'SELECT `uid`, `username`, `name`, `email` FROM %users% %WHERE%',
 			where: [
-				$mail->IsValidEmail($username)
-					? ['`email` = :email', ':email' => $username]
-					: ['`username` = :username', ':username' => $username],
+				$mail->IsValidEmail($this->username)
+					? ['`email` = :email', ':email' => $this->username]
+					: ['`username` = :username', ':username' => $this->username],
 				['`status` = "enable"']
 			]
 		);
 
 		if (empty($users->items)) {
-			return 'ไม่มีข้อมูลสมาชิกตามรายละเอียดที่ท่านระบุ';
+			return new \Notify(child: 'ไม่มีข้อมูลสมาชิกตามรายละเอียดที่ท่านระบุ');
 		}
 
 		// debugMsg($users, '$users');
-
+		$logMsg = '';
+		$message = '';
 		$cfgMail = cfg('mail');
 
 		[, $mailDomain] = explode('@', $cfgMail->username);
 
 		foreach ($users->items as $user) {
 			$token = self::token();
-			$mail = new PHPMailer(true);
-			$logMsg = $username . ' request new password.';
+			$logMsg = $this->username . ' request new password.';
 
 			try {
 				//Server settings
+				$mail = new PHPMailer(true);
 				$mail->CharSet = 'UTF-8';
 				$mail->isSMTP();
 				$mail->Host = $cfgMail->host; // Set your SMTP server
@@ -186,10 +194,10 @@ class UserPassword extends Page {
 
 				$mail->send();
 
-				$message =
+				$message .=
 					'ได้ส่งข้อมูลไปให้ท่านที่อีเมล์ <strong>'
 					. $get_by_email
-					. '</strong> เรียบร้อยแล้ว :<br />กรุณาตรวจสอบอีเมล์ตามที่ท่านระบุไว้ในทะเบียนสมาชิก และคลิกลิงก์เพื่อเปลี่ยนรหัสผ่าน<br />หากยังไม่ได้รับอีเมล์ ให้ลองตรวจสอบใน <b>เมล์ขยะ (Spam mail)</b> ด้วยเพราะอาจจะถูกนำไปเก็บไว้ในนั้น';
+					. '</strong> เรียบร้อยแล้ว<br/><br />กรุณาตรวจสอบอีเมล์ตามที่ท่านระบุไว้ในทะเบียนสมาชิก และคลิกลิงก์เพื่อเปลี่ยนรหัสผ่าน<br />หากยังไม่ได้รับอีเมล์ ให้ลองตรวจสอบใน <b>เมล์ขยะ (Spam mail)</b> ด้วยเพราะอาจจะถูกนำไปเก็บไว้ในนั้น';
 				$logMsg .= ' And password is send to email complete.';
 
 				\DB::query(
@@ -206,12 +214,12 @@ class UserPassword extends Page {
 					'line' => __LINE__,
 					'type' => 'Password request',
 					'user' => i()->uid ?? null,
-					'name' => $username,
+					'name' => $this->username,
 					'description' => null
 				]);
 			} catch (Exception $e) {
 				// $message = "Message could not be sent. Mailer Error: {$mail->ErrorInfo}";
-				$message =
+				$message .=
 					'ท่านได้ร้องขอรหัสผ่านจากเว็บ แต่ท่านไม่ได้ระบุอีเมล์ไว้ในข้อมูลของสมาชิก จึงไม่สามารถส่งข้อมูลให้ท่านทางอีเมล์ได้.';
 				// $mail->ErrorInfo;
 				$logMsg .= ' But email is invalid.';
@@ -226,7 +234,7 @@ class UserPassword extends Page {
 			'message' => $logMsg
 		]);
 
-		return $message;
+		return new \Notify(child: $message);
 	}
 }
 ?>
