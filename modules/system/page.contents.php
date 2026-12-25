@@ -3,10 +3,10 @@
  * Contents :: List Of Content
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2008-07-19
- * Modified :: 2026-12-14
- * Version  :: 4
+ * Modified :: 2026-12-25
+ * Version  :: 5
  *
- * @param String $contentTypes
+ * @param string $contentTypes
  *
  * @uses contents/{type}
  */
@@ -15,12 +15,12 @@ use Paper\Model\PaperModel;
 use Paper\Widget\PaperListWidget;
 
 class Contents extends Page {
-	public $contentTypes;
-	public $listStyle;
-	public $page;
-	public $items;
-	public $order;
-	public $right;
+	public ?string $contentTypes = null;
+	public string $listStyle = 'div';
+	public int $page = 1;
+	public int $items = 10;
+	public string $order = 'nodeId';
+	public object $right;
 
 	private const LISTSTYLE = 'div';
 	private const PAGE = 1;
@@ -34,16 +34,15 @@ class Contents extends Page {
 
 		parent::__construct([
 			'contentTypes' => $contentTypes,
-			'listStyle' => SG\getFirst(post('listStyle'), self::LISTSTYLE),
-			'page' => SG\getFirst(post('page'), self::PAGE),
-			'items' => SG\getFirst(post('items'), self::ITEMS),
-			'order' => SG\getFirst(post('order'), self::ORDERBY),
+			'listStyle' => \Request::all('listStyle', 'en', $this->listStyle),
+			'page' => \Request::all('page', 'int', $this->page),
+			'items' => \Request::all('items', 'int', $this->items),
+			'order' => \Request::all('order', 'en', $this->order),
 			'singleType' => $singleType,
 			'right' => (object) [
 				'create' => $singleType ? true : false
 			]
 		]);
-		// debugMsg($this, '$this');
 	}
 
 	function build() {

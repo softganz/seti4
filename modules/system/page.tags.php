@@ -3,8 +3,8 @@
  * Tags     :: List Of Tags
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2008-07-19
- * Modified :: 2026-12-14
- * Version  :: 6
+ * Modified :: 2026-12-25
+ * Version  :: 7
  *
  * @param string $tagIdList
  *
@@ -15,11 +15,11 @@ use Paper\Model\PaperModel;
 use Paper\Widget\PaperListWidget;
 
 class Tags extends Page {
-	public $tagIdList;
-	public $listStyle;
-	public $page;
-	public $items;
-	public $order;
+	public ?string $tagIdList = null;
+	public string $listStyle = 'div';
+	public int $page = 1;
+	public int $items = 10;
+	public string $order = 'nodeId';
 
 	private const LISTSTYLE = 'div';
 	private const PAGE = 1;
@@ -29,10 +29,10 @@ class Tags extends Page {
 	function __construct($tagIdList = null) {
 		parent::__construct([
 			'tagIdList' => $tagIdList,
-			'listStyle' => \SG\getFirst(post('listStyle'), self::LISTSTYLE),
-			'page' => \SG\getFirst(post('page'), self::PAGE),
-			'items' => \SG\getFirst(post('items'), self::ITEMS),
-			'order' => \SG\getFirst(post('order'), self::ORDERBY)
+			'listStyle' => \Request::all('listStyle', 'en', $this->listStyle),
+			'page' => \Request::all('page', 'int', $this->page),
+			'items' => \Request::all('items', 'int', $this->items),
+			'order' => \Request::all('order', 'en', $this->order)
 		]);
 		// debugMsg($this, '$this');
 	}
