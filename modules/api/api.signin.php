@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-06-21
  * Modified :: 2026-12-25
- * Version  :: 4
+ * Version  :: 5
  *
  * @uses api/signin
  */
@@ -56,9 +56,19 @@ class SigninApi extends \PageApi {
 			$limit->enable &&
 			($cleanupDivisor === 0 || random_int(1, $cleanupDivisor) === 1)
 		) {
+			$now = time();
 			\DB::query(
-				'DELETE FROM %user_attempts% WHERE `blockedUntil` > 0 AND `blockedUntil` < :now',
-				var: [':now' => time()]
+				'DELETE FROM %user_attempts% WHERE
+					(`blockedUntil` > 0 AND `blockedUntil` < :now)
+					OR (`blockedUntil` = 0 AND (
+						(`uid` = 0 AND `firstAt` <= :ipExpire)
+						OR (`uid` > 0 AND `firstAt` <= :userExpire)
+					))',
+				var: [
+					':now' => $now,
+					':ipExpire' => $now - max(1, (int) $limit->waitIpSeconds),
+					':userExpire' => $now - max(1, (int) $limit->waitSeconds)
+				]
 			);
 		}
 
