@@ -3,8 +3,8 @@
  * core     :: Common class
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-07-09
- * Modified :: 2026-12-22
- * Version  :: 31
+ * Modified :: 2026-12-24
+ * Version  :: 32
  */
 
 /********************************************
@@ -1101,13 +1101,13 @@ class Request {
 			$srcValue = $values[$key] ?? null;
 		}
 
-		// return on array, object, null
-		if (is_array($srcValue) || is_object($srcValue) || is_null($srcValue)) {
-			return self::setDefaultValue($srcValue, $defaultValue);
-		}
-
 		// Check valid with regular expression
 		if ($regx) {
+			// Return null on array|object|null
+			if (is_array($srcValue) || is_object($srcValue)) {
+				$srcValue = null;
+			}
+			// Start validation
 			$value = \SG\valid($srcValue, $regx);
 			if ($value != $srcValue) $value = null;
 
@@ -1115,9 +1115,13 @@ class Request {
 				$value = intval($value);
 			}
 			// debugMsg('key = ' . $key . ', regx = ' . $regx . ', src = ' . '(' . gettype($values[$key]) . ') ' . $values[$key] . ', value = (' . (gettype($value)) . ') ' . (gettype($value) === 'boolean' ? ($value ? 'true' : 'false') : $value));
+		} elseif (is_array($srcValue) || is_object($srcValue) || is_null($srcValue)) {
+			// return on array, object, null
+			return self::setDefaultValue($srcValue, $defaultValue);
 		} else {
 			$value = $srcValue;
 		}
+
 
 		return self::setDefaultValue($value, $defaultValue);
 	}
