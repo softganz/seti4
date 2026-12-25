@@ -3,8 +3,8 @@
  * Widget   :: InlineEdit
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-12-08
- * Modified :: 2026-12-14
- * Version  :: 52
+ * Modified :: 2026-12-25
+ * Version  :: 53
  *
  * @param array $args
  *
@@ -38,7 +38,8 @@ class InlineEdit extends Widget {
 		?bool $useParentEditClass = false,
 		?string $action = null,
 		mixed $child = null,
-		?array $children = []
+		?array $children = [],
+		?array $attributes = []
 	) {
 		parent::__construct(
 			array_replace(
@@ -50,7 +51,8 @@ class InlineEdit extends Widget {
 					'useParentEditClass' => $useParentEditClass,
 					'action' => $action,
 					'child' => $child,
-					'children' => $children
+					'children' => $children,
+					'attribute' => $attributes
 				],
 				$args
 			)
