@@ -3546,46 +3546,6 @@ $SCREENS
 		background: #eee;
 	}
 
-	.form-report {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: flex-start;
-		align-items: center;
-		background-color: var(--card-bg-color);
-		margin-bottom: 8px;
-		border-radius: 8px;
-		padding: 4px;
-		gap: 8px;
-		.form-item {
-			padding: 4px;
-		}
-		label:not(.-hidden) {
-			display: inline-block;
-		}
-		.form-text,
-		.form-select {
-			border-radius: 32px;
-			max-width: 100px;
-		}
-		.form-item {
-			> .form-group {
-				border-radius: 32px;
-			}
-			> .form-group > *:first-child {
-				border-radius: 32px 0 0 32px;
-			}
-			> .form-group > *:last-child {
-				border-radius: 0 32px 32px 0;
-			}
-		}
-		&.-full-width {
-			.form-text,
-			.form-select {
-				max-width: unset;
-			}
-		}
-	}
-
 	.admin-panel {
 		&.-home > .widget-column {
 			padding-left: 16px;
