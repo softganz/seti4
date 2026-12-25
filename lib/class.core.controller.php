@@ -3,8 +3,8 @@
  * Core Function :: Controller Process Web Configuration and Request
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2006-12-16
- * Modified :: 2026-12-21
- * Version  :: 75
+ * Modified :: 2026-12-25
+ * Version  :: 76
  */
 
 /*************************************************************
@@ -2002,10 +2002,12 @@ class SgCore {
 	 *
 	 * @param string $lang
 	 */
-	static function setLang($lang = null) {
+	static function setLang(?string $lang = null) {
+		$getLang = \Request::all('lang', 'en');
 		if ($lang) {
 			// do nothing
-		} elseif (($lang = Request::all('lang')) && is_string($lang)) {
+		} elseif ($getLang) {
+			$lang = $getLang;
 			if ($lang === 'clear') {
 				setcookie(
 					'lang',
