@@ -3,8 +3,8 @@
  * Admin    :: List of Rate Limit for Signin
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-14
- * Modified :: 2026-12-24
- * Version  :: 7
+ * Modified :: 2026-12-25
+ * Version  :: 8
  *
  * @uses admin/log/rate
  */
@@ -79,8 +79,8 @@ class AdminLogRate extends \Page {
 							'user -fill' => 'User',
 							'ip' => 'IP',
 							'attemtts -amt' => 'Attempts',
-							'start -date' => 'Start date',
-							'until -date' => 'Block until',
+							'start -date -nowrap' => 'Start date',
+							'until -date -nowrap' => 'Block until',
 							''
 						],
 						children: array_map(function ($rate) {
@@ -162,8 +162,8 @@ class AdminLogRate extends \Page {
 							'ip' => 'IP',
 							'curr-count' => 'Current Count',
 							'prev-count' => 'Prev Count',
-							'start' => 'Start date',
-							'until -date' => 'Block until',
+							'start -date -nowrap' => 'Start date',
+							'until -date -nowrap' => 'Block until',
 							''
 						],
 						children: array_map(function ($rate) {
