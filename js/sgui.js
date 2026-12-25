@@ -2,8 +2,8 @@
  * sgui     :: Javascript Library For SoftGanz
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-12-24
- * Modified :: 2026-12-17
- * Version  :: 88
+ * Modified :: 2026-12-25
+ * Version  :: 89
  */
 'use strict';
 
@@ -1368,8 +1368,15 @@ $(document).on('submit', 'form[data-confirm]', function (ele) {
 		let para = $form.serialize();
 		let clickButtonName = $trigger.attr('name');
 
-		if (clickButtonName != undefined) {
-			para += (para ? '&' : '?') + clickButtonName + '=' + $trigger.val();
+		if (
+			clickButtonName != undefined &&
+			$trigger.is(':submit, button, input[type=button], input[type=submit]')
+		) {
+			para +=
+				(para ? '&' : '?') +
+				encodeURIComponent(clickButtonName) +
+				'=' +
+				encodeURIComponent($trigger.val() ?? '');
 		}
 
 		$.post(
@@ -1485,7 +1492,7 @@ $(document).on('submit', 'form[data-confirm]', function (ele) {
 		if (event.keyCode != 13) return;
 
 		event.preventDefault();
-		if ($(this).attr('onEnter') == 'submit') {
+		if ($(this).attr('data-on-enter') == 'submit') {
 			$(this).closest('form').submit();
 			return false;
 		}

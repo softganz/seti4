@@ -3,10 +3,10 @@
  * System   :: Show mobile style Page
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2025-06-21
- * Modified :: 2026-12-01
- * Version  :: 4
+ * Modified :: 2026-12-25
+ * Version  :: 5
  *
- * @usage system/mobile
+ * @uses system/mobile
  */
 
 class SystemMobile extends Page {
@@ -87,12 +87,11 @@ class SystemMobile extends Page {
 									'method' => 'get',
 									'action' => url('system/mobile'),
 									'children' => [
-										'domain' => [
-											'type' => 'text',
-											'class' => '-fill',
-											'onEnter' => 'submit',
-											'value' => $this->domain
-										],
+										'domain' => \Form::text(
+											class: '-fill',
+											onEnter: 'submit',
+											value: $this->domain
+										),
 										'device' => [
 											'type' => 'hidden',
 											'value' => $this->device
