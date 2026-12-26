@@ -3,8 +3,8 @@
  * Widget   :: Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-25
- * Version  :: 76
+ * Modified :: 2026-12-26
+ * Version  :: 77
  *
  * @uses new Form(key: value,...)
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -1138,7 +1138,7 @@ class Form extends \Widget {
 			. ' value="'
 			. htmlspecialchars($formElement->value ?? '')
 			. '"'
-			. ($formElement->onEnter
+			. (!empty($formElement->onEnter)
 				? ' data-on-enter="' . $formElement->onEnter . '"'
 				: '')
 			. (isset($formElement->placeholder)
