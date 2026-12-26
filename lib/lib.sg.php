@@ -3,8 +3,8 @@
  * Function :: Common Function
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2007-07-09
- * Modified :: 2026-12-19
- * Version  :: 19
+ * Modified :: 2026-12-26
+ * Version  :: 20
  */
 
 function sg_budget_year(?string $date): ?int {
@@ -217,46 +217,60 @@ function sg_generate_nextfile($folder, $name, $ext, $digit = 20) {
 	return $result;
 }
 
-function sg_remain2day($time = 0,$format = 'd Day h Hr m Min') {
-	$time = intval($time);
+function sg_remain2day(int|string|float|null $time = 0, string $format = 'd Day h Hr m Min'): string {
+	$seconds = (int) ($time ?? 0);
+	$negative = $seconds < 0;
+	$seconds = abs($seconds);
 
-	$day = intval($time / (24*60*60));
-	$remain = $time % (24*60*60);
-	$hour = intval($remain / (60*60));
-	$remain = $remain % (60*60);
-	$min = intval($remain / 60);
-	$second = $remain % 60;
+	$values = [
+		'd Day' => intdiv($seconds, 86400),
+		'h Hr' => intdiv($seconds % 86400, 3600),
+		'm Min' => intdiv($seconds % 3600, 60),
+		's Sec' => $seconds % 60
+	];
 
-	if ($day) {
-		$result = preg_replace(
-			['#d Day#s', '#h Hr#s', '#m Min#s', '#s Sec#s'],
-			[$day . ' Day', $hour . ' Hr', $min . ' Min', $second .' Sec'],
-			$format
-		);
-	} else if ($hour) {
-		$result = preg_replace(
-			['#d Day#s', '#h Hr#s', '#m Min#s', '#s Sec#s'],
-			['' , $hour . ' Hr', $min . ' Min', $second . ' Sec'],
-			$format
-		);
-	} else if ($min) {
-		$result = preg_replace(
-			['#d Day#s', '#h Hr#s', '#m Min#s', '#s Sec#s'],
-			['', '', $min . ' Min', $second . ' Sec'],
-			$format
-		);
-	} else {
-		$result = preg_replace(
-			['#d Day#s', '#h Hr#s', '#m Min#s', '#s Sec#s'],
-			['', '', '', $second . ' Sec'],
-			$format
-		);
+	$present = array_values(array_filter(
+		array_keys($values),
+		fn ($token) => str_contains($format, $token)
+	));
+	if (!$present) {
+		$format = 'd Day h Hr m Min';
+		$present = ['d Day', 'h Hr', 'm Min'];
 	}
 
-	$result = trim($result);
-	if (empty($result)) $result = '0 Min';
+	$start = null;
+	foreach ($present as $index => $token) {
+		if ($values[$token] > 0) {
+			$start = $index;
+			break;
+		}
+	}
 
-	return $result;
+	if ($start === null) {
+		if ($seconds > 0 && $present === ['d Day', 'h Hr', 'm Min']) {
+			return ($negative ? '-' : '') . $seconds . ' Sec';
+		}
+		$start = count($present) - 1;
+	}
+
+	$replacements = [];
+	foreach ($values as $token => $value) {
+		$index = array_search($token, $present, true);
+		if ($index === false || $index < $start) {
+			$replacements[$token] = '';
+			continue;
+		}
+		if ($index === $start && $start > 0) {
+			$unit = [86400, 3600, 60, 1][$index];
+			$value = intdiv($seconds, $unit);
+		}
+		$replacements[$token] = $value . ' ' . substr($token, 2);
+	}
+
+	$result = strtr($format, $replacements);
+	$result = trim(preg_replace('/[ \t]+/', ' ', $result) ?? $result);
+
+	return ($negative ? '-' : '') . ($result === '' ? '0 Min' : $result);
 }
 
 function sg_explode_style($sep,$str=NULL) {
