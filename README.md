@@ -70,3 +70,14 @@ controller();
 ## History
 
 - @2022-12-17 Change model class from model => BasicModel and other module_model => ModuleModel
+
+## Upgrade
+
+ขั้นตอนการ upgrade from seti4.0 to 4.5
+
+1. เปิดเว็บ
+2. signin as admin
+3. run `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;`
+4. นำค่าสุ่มมาเพิ่ม config passwordPeppers,jwtSecret
+5. เปลี่ยน core folder
+6.
