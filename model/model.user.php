@@ -4,7 +4,7 @@
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
  * Modified :: 2026-12-25
- * Version  :: 56
+ * Version  :: 57
  *
  * @param int $userId
  *
@@ -627,7 +627,7 @@ class UserModel {
 			]);
 			return (object) [
 				'code' => _HTTP_ERROR_SERVER_ERROR,
-				'message' => 'Password sign-in is unavailable.'
+				'message' => 'Password sign-in is unavailable. Peppers not set.'
 			];
 			return apiError(
 				_HTTP_ERROR_SERVER_ERROR,
@@ -751,9 +751,8 @@ class UserModel {
 			]);
 			return (object) [
 				'code' => _HTTP_ERROR_SERVICE_UNAVAILABLE,
-				'message' => tr('Sign in is unavailable')
+				'message' => tr('Sign in is unavailable. secret not set.')
 			];
-			return (object) ['errorMessage' => tr('Sign in is unavailable')];
 		}
 
 		// Migrate legacy password or hash of a previous algorithm
