@@ -3,8 +3,8 @@
  * User     :: User Sign In API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-06-21
- * Modified :: 2026-12-25
- * Version  :: 5
+ * Modified :: 2026-12-26
+ * Version  :: 6
  *
  * @uses api/signin
  */
@@ -26,9 +26,10 @@ class SigninApi extends \PageApi {
 		parent::__construct([
 			'username' => $_SERVER['HTTP_USERNAME'],
 			'password' => $_SERVER['HTTP_PASSWORD'],
-			'time' => \SG\getFirst(
-				$_POST['time'] ?? $_SERVER['HTTP_TIME'],
-				$this->time
+			'time' => \Request::all(
+				['time', 'cookieLength', 'cookielength'],
+				'int',
+				$_SERVER['HTTP_TIME'] ?? $this->time
 			),
 			'appId' => $_SERVER['HTTP_APPID'],
 			'appToken' => $_SERVER['HTTP_APPTOKEN'],
