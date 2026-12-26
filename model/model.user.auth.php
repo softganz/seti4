@@ -3,8 +3,8 @@
  * User     :: User Authentication Model (External Verification and Password Hashing)
  * Author   :: Little Bear<softganz@gmail.com> + AI
  * Created  :: 2026-12-21
- * Modified :: 2026-12-21
- * Version  :: 6
+ * Modified :: 2026-12-26
+ * Version  :: 7
  */
 
 declare(strict_types=1);
@@ -438,6 +438,30 @@ class UserAuthModel {
 
 	private static function base64urlDecode(string $value): string {
 		return base64_decode(strtr($value, '-_', '+/')) ?: '';
+	}
+
+	/**
+	 * Claims of a system-shaped JWT (HS256 header, id claim) without signature or exp checks, null for other tokens
+	 * @uses UserAuthModel::sessionTokenClaims($token): ?object
+	 */
+	public static function sessionTokenClaims(?string $token): ?object {
+		if (
+			!is_string($token) ||
+			!preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/', $token)
+		) {
+			return null;
+		}
+		[$headerPart, $payloadPart] = explode('.', $token);
+		$header = json_decode(self::base64urlDecode($headerPart));
+		$claims = json_decode(self::base64urlDecode($payloadPart));
+		if (
+			($header->alg ?? null) !== 'HS256' ||
+			!is_object($claims) ||
+			!isset($claims->id)
+		) {
+			return null;
+		}
+		return $claims;
 	}
 
 	/**

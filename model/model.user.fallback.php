@@ -3,8 +3,8 @@
  * User     :: Session Fallback Model (rotate legacy sign-in token)
  * Author   :: Little Bear<softganz@gmail.com> + AI Agent
  * Created  :: 2026-12-21
- * Modified :: 2026-12-21
- * Version  :: 1
+ * Modified :: 2026-12-26
+ * Version  :: 2
  */
 
 declare(strict_types=1);
@@ -16,13 +16,17 @@ class UserFallbackModel {
 	public static function rotateSessionToken(
 		object $cache,
 		int $expire
-	): string {
+	): ?string {
+		$secret = UserAuthModel::sessionSecret();
+		if ($secret === null) {
+			return null;
+		}
 		$data = $cache->data;
 		$oldToken = $data->session;
 		$newToken = UserAuthModel::issueSessionToken(
 			(int) $data->uid,
 			$expire,
-			UserAuthModel::sessionSecret()
+			$secret
 		);
 
 		$data->session = $newToken;

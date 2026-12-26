@@ -3,8 +3,8 @@
  * Model    :: User Information
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-07-22
- * Modified :: 2026-12-25
- * Version  :: 57
+ * Modified :: 2026-12-26
+ * Version  :: 58
  *
  * @param int $userId
  *
@@ -536,7 +536,6 @@ class UserModel {
 				? $headers['Authorization']
 				: '';
 		}
-
 		if (isset($authHeader) && $authHeader) {
 			$cache = self::sessionCache(explode(' ', $authHeader, 2)[1] ?? null);
 			return $cache->data ?? $user;
@@ -566,7 +565,13 @@ class UserModel {
 				// set new expire time to current time + session time
 				$rememberTime = time() + $data->remember;
 
-				if (!isset(UserAuthModel::verifySessionToken($data->session)->jti)) {
+				$sessionClaims = UserAuthModel::sessionTokenClaims($data->session);
+				$needsRotation =
+					$sessionClaims === null ||
+					!isset($sessionClaims->jti) ||
+					intval($sessionClaims->exp ?? 0) - time() <
+						intval($data->remember) / 2;
+				if ($needsRotation && UserAuthModel::sessionSecret() !== null) {
 					UserFallbackModel::rotateSessionToken($cache, $rememberTime);
 				}
 
@@ -1295,19 +1300,24 @@ class UserModel {
 	}
 
 	/**
-	 * Server-side session row for a token, only when the token itself is valid.
-	 * A legacy token (JWT without jti) still has its row under the raw token key, which is moved to the hashed key on first use
+	 * Server-side session row for a token.
+	 * A current token (with jti) must pass signature and exp checks. A legacy system JWT (no jti) is accepted on its live cache row alone, so an expired JWT exp or a missing jwtSecret does not sign out an active user; its row is moved from the raw key to the hashed key on first use. Other tokens (external provider tokens) are rejected.
 	 */
 	private static function sessionCache(?string $token): ?object {
 		$claims = UserAuthModel::verifySessionToken($token);
-		if ($claims === null) {
+		if ($claims !== null && isset($claims->jti)) {
+			return Cache::get(UserAuthModel::sessionCacheId($token));
+		}
+
+		$legacyClaims = UserAuthModel::sessionTokenClaims($token);
+		if ($legacyClaims === null || isset($legacyClaims->jti)) {
 			return null;
 		}
 
 		$cache = Cache::get(UserAuthModel::sessionCacheId($token));
-		if ($cache === null && !isset($claims->jti)) {
+		if ($cache === null) {
 			$legacy = Cache::get('user:' . $token);
-			if ($legacy === null) {
+			if ($legacy === null || $legacy->remain <= 0) {
 				return null;
 			}
 			Cache::add(
@@ -1318,6 +1328,12 @@ class UserModel {
 			);
 			Cache::clear('user:' . $token);
 			$cache = Cache::get(UserAuthModel::sessionCacheId($token));
+		}
+		if ($cache === null || $cache->remain <= 0) {
+			return null;
+		}
+		if (intval($cache->data->uid ?? 0) !== intval($legacyClaims->id)) {
+			return null;
 		}
 		return $cache;
 	}
