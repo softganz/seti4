@@ -3,8 +3,8 @@
  * Admin    :: List of Cache Log
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2018-03-07
- * Modified :: 2026-12-21
- * Version  :: 5
+ * Modified :: 2026-12-26
+ * Version  :: 6
  *
  * @uses admin/log/cache
  */
@@ -282,7 +282,7 @@ class AdminLogCache extends Page {
 								. $session->name,
 								$session->roles,
 								$session->start,
-								sg_remain2day(strtotime($session->start) + $session->expire),
+								sg_remain2day(strtotime($session->start) + $session->expire - time()),
 								$session->lastAccess,
 								$session->data
 							];

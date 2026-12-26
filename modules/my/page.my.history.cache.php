@@ -3,8 +3,8 @@
  * My       :: Current Cache
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2026-12-22
- * Modified :: 2026-12-24
- * Version  :: 4
+ * Modified :: 2026-12-26
+ * Version  :: 5
  *
  * @uses my/history/cache
  */
@@ -53,6 +53,7 @@ class MyHistoryCache extends \Page {
 							'ip -center' => 'IP',
 							'created -date' => 'เมื่อ',
 							'lastest -date' => 'หมดอายุ',
+							'days -center' => 'คงเหลือ',
 							''
 						],
 						children: array_map(function ($cache) {
@@ -63,6 +64,7 @@ class MyHistoryCache extends \Page {
 								$cache->ip,
 								sg_date($cache->created, 'ว ดด ปปปป H:i:s'),
 								sg_date($cache->expire, 'ว ดด ปปปป H:i:s'),
+								sg_remain2day($cache->expire - time()),
 								new \Nav(
 									children: [
 										new \Button(
