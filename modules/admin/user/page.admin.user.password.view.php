@@ -3,8 +3,8 @@
  * Admin    :: View Old User Password
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 20xx-xx-xx
- * Modified :: 2026-12-21
- * Version  :: 3
+ * Modified :: 2026-12-27
+ * Version  :: 4
  *
  * @uses admin/user/password/view
  */
@@ -30,7 +30,10 @@ class AdminUserPasswordView extends \Page {
 	 */
 	function rightToBuild(): object|bool {
 		return match (true) {
-			i()->uid != 1 => error(_HTTP_ERROR_FORBIDDEN, _ERROR_MSG_ACCESS_DENIED),
+			!(
+				i()->uid === 1 || in_array(i()->username, explode(',', _USER_CAN_LOGAS))
+			)
+				=> error(_HTTP_ERROR_FORBIDDEN, _ERROR_MSG_ACCESS_DENIED),
 			default => true
 		};
 	}
