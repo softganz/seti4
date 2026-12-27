@@ -3,8 +3,8 @@
  * System   :: System API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-10-14
- * Modified :: 2026-11-17
- * Version  :: 7
+ * Modified :: 2026-11-27
+ * Version  :: 8
  *
  * @param int $mainId
  * @param string $action
@@ -40,6 +40,7 @@ class SystemApi extends PageApi {
 			'domain' => _DOMAIN,
 			'coreName' => 'Seti',
 			'coreVersion' => cfg('core.version'),
+			'coreVersionCode' => cfg('core.version.code'),
 			'databaseVersion' => cfg('version.install'),
 			'date' => date('Y-m-d'),
 			'time' => date('H:i:s'),
