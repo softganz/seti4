@@ -3,8 +3,8 @@
  * Model    :: File Model
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2021-12-21
- * Modified :: 2026-12-14
- * Version  :: 24
+ * Modified :: 2026-12-28
+ * Version  :: 25
  *
  * @uses new FileModel()
  * @uses FileModel::method()
@@ -505,7 +505,7 @@ class FileModel {
 	 *
 	 * @param int $fileId
 	 * @param object $options
-	 * @return string
+	 * @return object
 	 */
 	public static function delete($fileId, $options = '{}') {
 		$defaults = '{debug: false, deleteRecord: true, deleteFile: true}';
