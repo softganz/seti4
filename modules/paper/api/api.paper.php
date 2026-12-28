@@ -3,8 +3,8 @@
  * Paper    :: Info API
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2023-07-23
- * Modified :: 2026-12-21
- * Version  :: 26
+ * Modified :: 2026-12-28
+ * Version  :: 27
  *
  * @param int $nodeId
  * @param string $action
@@ -142,62 +142,63 @@ class PaperApi extends PageApi {
 		// debugMsg($deleteResult, '$deleteResult');
 
 		// send email alert on delete
-		if (
-			cfg('alert.email') &&
-			in_array('paper', explode(',', cfg('alert.module')))
-		) {
-			$mail = (object) [
-				'to' => cfg('alert.email'),
-				'title' =>
-					'-- topic : '
-					. strip_tags($this->nodeInfo->title)
-					. ' : '
-					. $firstTag->name,
-				'name' => i()->name,
-				'from' => 'alert@' . cfg('domain.short'),
-				'cc' => cfg('alert.cc') ? cfg('alert.cc') : null,
-				'bcc' => cfg('alert.bcc') ? cfg('alert.bcc') : null,
-				'body' =>
-					'<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
-					<html>
-					<head>
-					<meta content="text/html;charset='
-					. cfg('client.characterset')
-					. '" http-equiv="Content-Type">
-					<title>'
-					. $this->nodeInfo->title
-					. '</title>
-					</head>
-					<body>
-					<strong>topic was delete by '
-					. i()->name
-					. ' ('
-					. i()->uid
-					. ') on '
-					. date('Y-m-d H:i:s')
-					. '</strong>
-					<hr size=1>
-					Submit by <b>'
-					. $this->nodeInfo->info->poster
-					. '</b> on <b>'
-					. $this->nodeInfo->info->created
-					. '</b> | paper id : <b>'
-					. $this->nodeId
-					. '</b><br />
-					<hr size=1>'
-					. sg_text2html($this->nodeInfo->info->body)
-					. '
-					</body>
-					</html>'
-			];
-			BasicModel::sendmail($mail);
-		}
+		// if (
+		// 	cfg('alert.email') &&
+		// 	in_array('paper', explode(',', cfg('alert.module')))
+		// ) {
+		// 	$mail = (object) [
+		// 		'to' => cfg('alert.email'),
+		// 		'title' =>
+		// 			'-- topic : '
+		// 			. strip_tags($this->nodeInfo->title)
+		// 			. ' : '
+		// 			. $firstTag->name,
+		// 		'name' => i()->name,
+		// 		'from' => 'alert@' . cfg('domain.short'),
+		// 		'cc' => cfg('alert.cc') ? cfg('alert.cc') : null,
+		// 		'bcc' => cfg('alert.bcc') ? cfg('alert.bcc') : null,
+		// 		'body' =>
+		// 			'<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+		// 			<html>
+		// 			<head>
+		// 			<meta content="text/html;charset='
+		// 			. cfg('client.characterset')
+		// 			. '" http-equiv="Content-Type">
+		// 			<title>'
+		// 			. $this->nodeInfo->title
+		// 			. '</title>
+		// 			</head>
+		// 			<body>
+		// 			<strong>topic was delete by '
+		// 			. i()->name
+		// 			. ' ('
+		// 			. i()->uid
+		// 			. ') on '
+		// 			. date('Y-m-d H:i:s')
+		// 			. '</strong>
+		// 			<hr size=1>
+		// 			Submit by <b>'
+		// 			. $this->nodeInfo->info->poster
+		// 			. '</b> on <b>'
+		// 			. $this->nodeInfo->info->created
+		// 			. '</b> | paper id : <b>'
+		// 			. $this->nodeId
+		// 			. '</b><br />
+		// 			<hr size=1>'
+		// 			. sg_text2html($this->nodeInfo->info->body)
+		// 			. '
+		// 			</body>
+		// 			</html>'
+		// 	];
+		// 	BasicModel::sendmail($mail);
+		// }
 	}
 
 	function detailUpdate() {
 		$simulate = true;
 		$post = (object) post();
 		$debug = false;
+		$ret = '';
 
 		if (!$this->right->edit) {
 			return error(_HTTP_ERROR_FORBIDDEN, 'Access Denied');
@@ -227,9 +228,9 @@ class PaperApi extends PageApi {
 		} elseif ($this->nodeInfo->info->module != 'paper') {
 			$onViewResult = R::on(
 				$this->nodeInfo->info->module . '.paper.edit.complete',
-				$self,
+				null,
 				$this->nodeInfo,
-				$data
+				$post
 			);
 		}
 
@@ -413,9 +414,10 @@ class PaperApi extends PageApi {
 
 		$post = (object) post('prop', _TRIM + _STRIPTAG);
 		$post->option = (object) post('option');
+		$showPhotoNum = \Request::all('show_photo_num', 'int');
 
 		if ($post->show_photo == 'some' && post('show_photo_num')) {
-			$post->show_photo = round(post('show_photo_num'));
+			$post->show_photo = $showPhotoNum;
 		}
 
 		$post->slide_width = $post->slide_width ? round($post->slide_width) : null;
@@ -490,6 +492,8 @@ class PaperApi extends PageApi {
 	}
 
 	function nodeDuplicate() {
+		$ret = '';
+
 		if (!$this->right->edit) {
 			return error(_HTTP_ERROR_FORBIDDEN, 'Access Denied');
 		}
@@ -594,6 +598,7 @@ class PaperApi extends PageApi {
 	function commentUpdate() {
 		$nodeId = $this->nodeId;
 		$commentId = $this->tranId;
+		$ret = '';
 
 		$comment = NodeModel::getCommentById($commentId);
 
@@ -848,8 +853,7 @@ class PaperApi extends PageApi {
 		//BasicModel::sendmail($mail);
 		//$ret .= print_o($mail,'$mail');
 
-		$ret .= message('success', 'ส่งข้อความแจ้งลบหัวข้อที่ไม่เหมาะสมเรียบร้อย');
-		return $ret;
+		return message('success', 'ส่งข้อความแจ้งลบหัวข้อที่ไม่เหมาะสมเรียบร้อย');
 	}
 
 	// TODO: This method is work in progress

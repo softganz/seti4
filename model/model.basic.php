@@ -7,8 +7,8 @@
  * @copyright Copyright (c) 2000-present , The SoftGanz Group By Panumas Nontapan
  * @author Panumas Nontapan <webmaster@softganz.com> , http://www.softganz.com
  * Created  :: 2007-07-09
- * Modified :: 2026-12-14
- * Version  :: 13
+ * Modified :: 2026-12-28
+ * Version  :: 14
  * ============================================
  * This program is free software. You can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -780,7 +780,7 @@ Submit by <strong>'
 				continue;
 			}
 			$mail->to = $to;
-			$mail->result .= BasicModel::sendmail($mail) . '<br /><br />';
+			// $mail->result .= BasicModel::sendmail($mail) . '<br /><br />';
 		}
 		return $mail;
 	}
