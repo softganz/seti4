@@ -191,13 +191,13 @@ function detectColorScheme(){
 	echo is_string(cfg('web.navigator'))
 		? cfg('web.navigator')
 		: '<ul><li><a href="'
-			. url()
+			. \Url::link()
 			. '">Home</a></li><li><a href="'
-			. url('help')
+			. \Url::link('help')
 			. '">Help</a></li><li><a href="'
-			. url('my')
+			. \Url::link('my')
 			. '">Login</a></li><li><a href="'
-			. url('user/register')
+			. \Url::link('user/register')
 			. '">Register</a></li></ul>';
 } ?>
 <div id="page-wrapper" class="page -page">
@@ -215,7 +215,7 @@ function detectColorScheme(){
 		. _NL
 		. '<div class="wrapper">'
 		. '<header><h1><a href="'
-		. url(cfg('web.url'))
+		. \Url::link(cfg('web.url') ?? '/')
 		. '" title="'
 		. htmlspecialchars(cfg('web.title'))
 		. '"><span>'
@@ -307,7 +307,7 @@ if (!(R('appAgent') === 'web' || i()->ok)) {
 			"message": "เราใช้คุกกี้เพื่อเพิ่มประสบการณ์และความพึงพอใจในการใช้งานเว็บไซต์ หากคุณกด \"ยอมรับ\" หรือใช้งานเว็บไซต์ของเราต่อ ถือว่าคุณยินยอมให้มีการใช้งานคุกกี้",
 			"dismiss": "ยอมรับ",
 			"link": "อ่านต่อ",
-			"href": "<?php echo url(\'cookies/policy\');?>"
+			"href": "<?php echo \Url::link(\'cookies/policy\');?>"
 		}
 	});
 	</script>';
