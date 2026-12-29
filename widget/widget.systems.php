@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-23
- * Version  :: 146
+ * Modified :: 2026-12-29
+ * Version  :: 147
  *
  * @uses new Widget([key => value,...])
  */
@@ -2180,8 +2180,8 @@ class TabBar extends Widget {
 			$tabItems .=
 				'<li'
 				. ' class="'
-				. $child->class
-				. ($child->active ? ' -active' : '')
+				. ($child->class ?? '')
+				. (!empty($child->active) ? ' -active' : '')
 				. '"'
 				. '>';
 			$tabItems .= $this->renderEachChildWidget($child->action);
@@ -2193,7 +2193,7 @@ class TabBar extends Widget {
 				. $child->id
 				. '"'
 				. ' class="'
-				. ($child->active ? '' : '-hidden')
+				. (!empty($child->active) ? '' : '-hidden')
 				. '">'
 				. $this->renderEachChildWidget($child->content, $key)
 				. '</div>';
