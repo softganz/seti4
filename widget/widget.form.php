@@ -920,11 +920,12 @@ class Form extends \Widget {
 				. $tag_id
 				. '" '
 				. 'class="form-'
-				. (in_array($formElement->type, ['', ''])
+				. (in_array($formElement->type, [''])
 					? $formElement->type
-					: 'item -' . $tag_id)
+					: 'item ' . '-' . $tag_id)
 				. ($containerClass ? ' ' . $containerClass : '')
 				. ($formElement->type === 'hidden' ? ' -hidden' : '')
+				. (empty($formElement->type) ? '' : ' -type-' . $formElement->type)
 				. '"'
 				. ' '
 				. sg_implode_attr($formElement->container)
