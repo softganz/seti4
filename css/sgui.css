@@ -742,6 +742,9 @@
 		&.-hidden {
 			display: none;
 		}
+		&.-type-button {
+			text-align: right;
+		}
 		&.-inlineblock {
 			display: inline-block;
 		}
