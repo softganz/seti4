@@ -197,8 +197,7 @@ class PaperEditPhoto extends Page {
 				'submit' => [
 					'type' => 'button',
 					'value' =>
-						'<i class="icon -material">cloud_upload</i><span>{tr:Upload}</span>',
-					'container' => '{class: "-sg-text-right"}'
+						'<i class="icon -material">cloud_upload</i><span>{tr:Upload}</span>'
 				],
 				$this->rule(),
 				'<script type="text/javascript">
@@ -231,8 +230,7 @@ class PaperEditPhoto extends Page {
 				'submit' => [
 					'type' => 'button',
 					'value' =>
-						'<i class="icon -material">cloud_upload</i><span>{tr:Upload}</span>',
-					'container' => '{class: "-sg-text-right"}'
+						'<i class="icon -material">cloud_upload</i><span>{tr:Upload}</span>'
 				],
 				$this->rule()
 			] // children
@@ -288,8 +286,7 @@ class PaperEditPhoto extends Page {
 						'value' =>
 							'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
 						'pretext' =>
-							'<a class="sg-action btn -link -cancel" href="#" data-rel="none" data-done="back"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-						'container' => '{class: "-sg-text-right"}'
+							'<a class="sg-action btn -link -cancel" href="#" data-rel="none" data-done="back"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
 					]
 				] // children
 			]) // Form

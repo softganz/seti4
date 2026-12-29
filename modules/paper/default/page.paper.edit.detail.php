@@ -140,6 +140,9 @@ class PaperEditDetail extends Page {
 						'value' => $this->nodeInfo->title
 					]
 					: null,
+				'',
+				'<div>TEST</div>',
+				new \Header(title: 'HEADER WIDGET'),
 				'body' => $type->has_body
 					? [
 						'type' => 'textarea',
@@ -157,8 +160,7 @@ class PaperEditDetail extends Page {
 					'value' =>
 						'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
 					'pretext' =>
-						'<a class="widget-button sg-action -link -cancel" rel="close"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-					'container' => '{class: "-sg-text-right"}'
+						'<a class="widget-button sg-action -link -cancel" rel="close"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
 				],
 				'คำแนะนำ : เนื่องจากได้มีการเปลี่ยนแปลงวิธีการขึ้นบรรทัดใหม่ ซึ่งมีรายละเอียดดังนี้<ul><li>วิธีการขึ้นบรรทัดใหม่โดยไม่เว้นช่องว่างระหว่างบรรทัด ให้เคาะเว้นวรรค (Space bar) ที่ท้ายบรรทัดจำนวนหนึ่งครั้ง</li><li>วิธีการขึ้นย่อหน้าใหม่ซึ่งจะมีการเว้นช่องว่างห่างจากบรรทัดด้านบนเล็กน้อย ให้เคาะ Enter จำนวน 2 ครั้ง</li><li>หากข้อความของท่านยาวเกินไป จะทำให้ไม่สามารถนำข้อความทั้งหมดไปแสดงในหน้าแรก ให้ใส่ &lt;!--break--&gt แทรกไว้ในตำแหน่งที่ต้องการให้ตัดไปแสดงผล</li></ul>',
 				$this->nodeInfo->photos
@@ -314,8 +316,7 @@ class PaperEditDetail extends Page {
 						. '<a class="btn -link" onClick="getBackend(\'backend\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
 						. '<a class="btn -link -cancel" href="'
 						. url('paper/' . $this->nodeId . '/edit')
-						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-					'container' => '{class: "-sg-text-right"}'
+						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
 				],
 				$this->backendTemplate()
 			] // children
@@ -346,8 +347,7 @@ class PaperEditDetail extends Page {
 						'<a class="btn -link" onClick="getBackend(\'css\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
 						. '<a class="btn -link -cancel" href="'
 						. url('paper/' . $this->nodeId . '/edit')
-						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-					'container' => '{class: "-sg-text-right"}'
+						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
 				]
 			] // children
 		]);
@@ -377,8 +377,7 @@ class PaperEditDetail extends Page {
 						'<a class="btn -link" onClick="getBackend(\'script\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
 						. '<a class="btn -link -cancel" href="'
 						. url('paper/' . $this->nodeId . '/edit')
-						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-					'container' => '{class: "-sg-text-right"}'
+						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
 				]
 			] // children
 		]);
@@ -411,8 +410,7 @@ class PaperEditDetail extends Page {
 						'<a class="btn -link" onClick="getBackend(\'data\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
 						. '<a class="btn -link -cancel" href="'
 						. url('paper/' . $this->nodeId . '/edit')
-						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-					'container' => '{class: "-sg-text-right"}'
+						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
 				]
 			] // children
 		]);

@@ -178,7 +178,6 @@ function view_paper_comment_form(object $topicInfo) {
 				? [
 					'name' => 'photo',
 					'label' => tr('Upload photo'),
-					//'container' => '{type: "fieldset", collapsible: false; legend: "'.tr('Upload photo').'"}',
 					'type' => 'file',
 					'size' => 30,
 					'description' =>
@@ -186,8 +185,7 @@ function view_paper_comment_form(object $topicInfo) {
 						. cfg('photo.max_file_size')
 						. 'KB ('
 						. number_format(cfg('photo.max_file_size') * 1024)
-						. ' bytes)</strong>. </li><li>ท่านควรย่อภาพให้ได้ขนาดที่ต้องการใช้งานก่อนส่งขึ้นเว็บ</li><li>กรณีที่หัวข้อถูกลบทิ้ง ไฟล์ภาพที่อยู่ในความคิดเห็นของหัวข้อนั้น ๆ จะถูกลบทิ้งด้วย</li></ul>',
-					'container' => '{class: "-fieldset"}'
+						. ' bytes)</strong>. </li><li>ท่านควรย่อภาพให้ได้ขนาดที่ต้องการใช้งานก่อนส่งขึ้นเว็บ</li><li>กรณีที่หัวข้อถูกลบทิ้ง ไฟล์ภาพที่อยู่ในความคิดเห็นของหัวข้อนั้น ๆ จะถูกลบทิ้งด้วย</li></ul>'
 				]
 				: null,
 			'submit' => [
@@ -195,8 +193,7 @@ function view_paper_comment_form(object $topicInfo) {
 				'value' =>
 					'<i class="icon -material">done_all</i><span>'
 					. tr('POST COMMENT')
-					. '</span>',
-				'container' => '{class: "-sg-text-right"}'
+					. '</span>'
 			]
 		] // children
 	);

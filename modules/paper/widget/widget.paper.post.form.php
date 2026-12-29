@@ -352,8 +352,7 @@ class PaperPostFormWidget extends Widget {
 						. url('paper')
 						. '"><i class="icon -material -gray">cancel</i><span>'
 						. tr('CANCEL')
-						. '</span></a>',
-					'container' => '{class: "-sg-text-right"}'
+						. '</span></a>'
 				]
 			] // children
 		]);

@@ -80,7 +80,7 @@ class PaperDelete extends Page {
 						'class' => '-danger',
 						'value' =>
 							'<i class="icon -material">delete</i><span>ดำเนินการลบหัวข้อ</span>',
-						'container' => '{class: "-sg-text-right"}'
+						'container' => ['class' => '-sg-text-right']
 					],
 					'<div style="color:red; font-size: 1.2em; font-weight: bold;">คำเตือน : จะทำการลบข้อมูลหัวข้อนี้พร้อมทั้งภาพและเอกสารประกอบทั้งหมด และจะไม่สามารถเรียกคืนได้อีกแล้ว!!!</div>'
 				] // children

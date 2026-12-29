@@ -75,7 +75,7 @@ class CalendarFormWidget extends Widget {
 						'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
 					'pretext' =>
 						'<a class="btn -back-to-calendar -link -cancel" style="position: absolute; left: 0;"><i class="icon -material -gray">navigate_before</i>กลับสู่หน้าปฏิทิน</a><a class="btn -back-to-calendar -link -cancel"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-					'container' => '{class:"-sg-text-right"}'
+					'container' => ['class' => '-sg-text-right']
 				],
 				'title' => [
 					'type' => 'text',

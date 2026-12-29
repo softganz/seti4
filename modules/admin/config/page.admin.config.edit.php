@@ -68,7 +68,7 @@ class AdminConfigEdit extends Page {
 								'restore' => 'yes'
 							])
 							. '" data-rel="notify" data-done="load" data-title="Reset to default" data-confirm="Reset to default. Plese confirm?"><i class="icon -material -gray">settings_backup_restore</i><span>Reset to default</span></a>',
-						'container' => '{class: "-sg-text-right"}'
+						'container' => ['class' => '-sg-text-right']
 					],
 					'<style type="text/css">
 					.admin-config-form {height: 100%;}

@@ -108,7 +108,7 @@ $form->addField(
 		'label' => 'ละติจูด-ลองจิจูด',
 		'value' => $landInfo->latlng,
 		'posttext' => '<div class="input-append"><span><a id="clear-gis" class="btn -link -sg-16" href="javascript:void(0)"><i class="icon -material -gray -sg-16">cancel</i></a></span><span><a id="save-gis" class="btn -link -sg-16" href="javascript:void(0)" ><i class="icon -material -gray -sg-16">done</i></a></span></div>',
-		'container' => '{class: "-group"}',
+		'container' => ['class' => '-sg-text-right']
 	)
 );
 </code>
@@ -140,7 +140,6 @@ $form->addField(
 );
 </code>
 
-
 <p><strong>Add multiple button field with config</strong></p>
 <code>
 $form->addField(
@@ -165,7 +164,6 @@ $form->addField(
 	)
 );
 </code>
-
 
 <h4>Show form</h4>
 <code>

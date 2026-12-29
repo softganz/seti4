@@ -79,7 +79,7 @@ class PaperEditMakepoll extends Page {
 							'<a class="btn -link -cancel" href="'
 							. url('paper/' . $this->nodeId . '/edit')
 							. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-						'container' => '{class: "-sg-text-right"}'
+						'container' => ['class' => '-sg-text-right']
 					]
 				] // children
 			]) // Form

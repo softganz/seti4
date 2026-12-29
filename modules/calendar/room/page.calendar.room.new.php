@@ -53,7 +53,7 @@ class CalendarRoomNew extends Page {
 									'<i class="icon -material">done_all</i><span>{tr:SAVE}',
 								'pretext' =>
 									'<a class="btn -link -cancel" href=""><i class="icon -material -gray">cancel</i><spna>{tr:CANCEL}</span></a>',
-								'container' => '{class: "-sg-text-right"}'
+								'container' => ['class' => '-sg-text-right']
 							],
 							'roomid' => [
 								'type' => 'select',
@@ -220,7 +220,7 @@ class CalendarRoomNew extends Page {
 									'<i class="icon -material">done_all</i><span>{tr:SAVE}',
 								'pretext' =>
 									'<a class="btn -link -cancel" href=""><i class="icon -material -gray">cancel</i><spna>{tr:CANCEL}</span></a>',
-								'container' => '{class: "-sg-text-right"}'
+								'container' => ['class' => '-sg-text-right']
 							]
 						] // children
 					]) // Form

@@ -208,7 +208,7 @@ function view_admin_content_type_form($type = null, $message = null) {
 				'type' => 'button',
 				'value' =>
 					'<i class="icon -material">done_all</i><span>Save content type</span>',
-				'container' => '{class: "-sg-text-right"}'
+				'container' => ['class' => '-sg-text-right']
 			]
 		] // children
 	]);

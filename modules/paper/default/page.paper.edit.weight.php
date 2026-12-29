@@ -51,8 +51,7 @@ function paper_edit_weight($self, $topicInfo) {
 				'pretext' =>
 					'<a class="btn -link -cancel" href="'
 					. url('paper/' . $tpid . '/edit')
-					. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-				'container' => '{class: "-sg-text-right"}'
+					. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
 			]
 		] // children
 	]);

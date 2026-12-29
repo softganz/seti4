@@ -79,7 +79,7 @@ class AdminInstall extends \Page {
 						'<a class="btn -link -cancel" href="'
 						. \Url::link('admin')
 						. '"><i class="icon -material">cancel</i><span>CANCEL</span></a>',
-					'container' => '{class: "-sg-text-right"}'
+					'container' => ['class' => '-sg-text-right']
 				]
 			] // children
 		);

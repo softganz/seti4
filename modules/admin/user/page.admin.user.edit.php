@@ -161,8 +161,7 @@ class AdminUserEdit extends \Page {
 									'value' =>
 										'<i class="icon -material">done_all</i><span>Save User Information</span>'
 								]
-							],
-							container: ['class' => '-sg-text-right']
+							]
 						)
 					] // children
 				) // Form

@@ -41,8 +41,7 @@ class QrcodeUrl extends Page {
 							'go' => [
 								'type' => 'button',
 								'value' =>
-									'<i class="icon -material">qr_code</i><span>สร้าง QR Code</span>',
-								'container' => '{class: "-sg-text-right"}'
+									'<i class="icon -material">qr_code</i><span>สร้าง QR Code</span>'
 							]
 						]
 					]),

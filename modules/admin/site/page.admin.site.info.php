@@ -52,7 +52,7 @@ class AdminSiteInfo extends Page {
 								'require' => true,
 								'maxlength' => 100,
 								'value' => cfg('web.title'),
-								'description' => 'The name of this website.',
+								'description' => 'The name of this website.'
 							],
 							'email' => [
 								'type' => 'text',
@@ -61,7 +61,8 @@ class AdminSiteInfo extends Page {
 								'require' => true,
 								'maxlength' => 100,
 								'value' => cfg('web.email'),
-								'description' => 'The From address in automated e-mails sent during registration and new password requests, and other notifications. (Use an address ending in your site\'s domain to help prevent this e-mail being flagged as spam.)',
+								'description' =>
+									'The From address in automated e-mails sent during registration and new password requests, and other notifications. (Use an address ending in your site\'s domain to help prevent this e-mail being flagged as spam.)'
 							],
 							'slogan' => [
 								'type' => 'text',
@@ -69,7 +70,8 @@ class AdminSiteInfo extends Page {
 								'class' => '-fill',
 								'maxlength' => 200,
 								'value' => cfg('web.slogan'),
-								'description' => 'Your site\'s motto, tag line, or catchphrase (often displayed alongside the title of the site).',
+								'description' =>
+									'Your site\'s motto, tag line, or catchphrase (often displayed alongside the title of the site).'
 							],
 							'mission' => [
 								'type' => 'textarea',
@@ -77,7 +79,8 @@ class AdminSiteInfo extends Page {
 								'class' => '-fill',
 								'rows' => 2,
 								'value' => cfg('web.mission'),
-								'description' => 'Your site\'s mission or focus statement (often prominently displayed on the front page).',
+								'description' =>
+									'Your site\'s mission or focus statement (often prominently displayed on the front page).'
 							],
 							'anonymous' => [
 								'type' => 'text',
@@ -86,7 +89,7 @@ class AdminSiteInfo extends Page {
 								'require' => true,
 								'maxlength' => 100,
 								'value' => cfg('web.anonymous'),
-								'description' => 'The name used to indicate anonymous users.',
+								'description' => 'The name used to indicate anonymous users.'
 							],
 							'homepage' => [
 								'type' => 'text',
@@ -95,8 +98,9 @@ class AdminSiteInfo extends Page {
 								'maxlength' => 100,
 								'size' => 20,
 								'value' => cfg('web.homepage'),
-								'pretext' => cfg('domain').'/',
-								'description' => 'The home page displays content from this relative URL. If unsure, specify "paper".',
+								'pretext' => cfg('domain') . '/',
+								'description' =>
+									'The home page displays content from this relative URL. If unsure, specify "paper".'
 							],
 							'navigator' => [
 								'type' => 'textarea',
@@ -104,7 +108,8 @@ class AdminSiteInfo extends Page {
 								'class' => '-fill',
 								'rows' => 24,
 								'value' => cfg('navigator'),
-								'description' => 'This text will be displayed at the top section of each page. Useful for top navigator.',
+								'description' =>
+									'This text will be displayed at the top section of each page. Useful for top navigator.'
 							],
 							'submit1' => [
 								'type' => 'button',
@@ -112,15 +117,17 @@ class AdminSiteInfo extends Page {
 									'save' => [
 										'type' => 'submit',
 										'class' => '-save-continue',
-										'value' => '<i class="icon -material">done</i><span>Save & Continue</span>'
+										'value' =>
+											'<i class="icon -material">done</i><span>Save & Continue</span>'
 									],
 									'saveexit' => [
 										'type' => 'submit',
 										'class' => '-save-exit -primary',
-										'value' => '<i class="icon -material -white">done_all</i><span>Save & Done</span>'
-									],
+										'value' =>
+											'<i class="icon -material -white">done_all</i><span>Save & Done</span>'
+									]
 								],
-								'container' => '{class: "-sg-text-right"}',
+								'container' => ['class' => '-sg-text-right']
 							],
 							'secondary' => [
 								'type' => 'textarea',
@@ -128,7 +135,8 @@ class AdminSiteInfo extends Page {
 								'class' => '-fill',
 								'rows' => 8,
 								'value' => cfg('web.secondary'),
-								'description' => 'This text will be displayed at the secondary section of each page. Useful for side menu.',
+								'description' =>
+									'This text will be displayed at the secondary section of each page. Useful for side menu.'
 							],
 							'footer' => [
 								'type' => 'textarea',
@@ -136,7 +144,8 @@ class AdminSiteInfo extends Page {
 								'class' => '-fill',
 								'rows' => 4,
 								'value' => cfg('web.footer'),
-								'description' => 'This text will be displayed at the bottom of each page. Useful for adding a copyright notice to your pages.',
+								'description' =>
+									'This text will be displayed at the bottom of each page. Useful for adding a copyright notice to your pages.'
 							],
 							'submit' => [
 								'type' => 'button',
@@ -153,21 +162,23 @@ class AdminSiteInfo extends Page {
 									'save' => [
 										'type' => 'submit',
 										'class' => '-save-continue',
-										'value' => '<i class="icon -material">done</i><span>Save & Continue</span>'
+										'value' =>
+											'<i class="icon -material">done</i><span>Save & Continue</span>'
 									],
 									'saveexit' => [
 										'type' => 'submit',
 										'class' => '-save-exit -primary',
-										'value' => '<i class="icon -material -white">done_all</i><span>Save & Done</span>'
-									],
+										'value' =>
+											'<i class="icon -material -white">done_all</i><span>Save & Done</span>'
+									]
 								],
-								'container' => '{class: "-sg-text-right"}',
-							],
-						], // children
-					]), // Form
-				],
+								'container' => ['class' => '-sg-text-right']
+							]
+						] // children
+					]) // Form
+				]
 			]),
-			'script' => $this->script(),
+			'script' => $this->script()
 		]);
 	}
 
@@ -187,7 +198,7 @@ class AdminSiteInfo extends Page {
 				'anonymous' => null,
 				'homepage' => null,
 				'navigator' => null,
-				'secondary' => null,
+				'secondary' => null
 			],
 			(array) Request::all('config')
 		);
@@ -202,7 +213,7 @@ class AdminSiteInfo extends Page {
 		cfg_db('navigator', $config->navigator);
 		if (trim($config->secondary) == '' || trim($config->secondary == 1)) {
 			cfg_db_delete('web.secondary');
-			cfg('web.secondary',true);
+			cfg('web.secondary', true);
 		} else {
 			cfg_db('web.secondary', $config->secondary);
 			cfg('web.secondary', $config->secondary);

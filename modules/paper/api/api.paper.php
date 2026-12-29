@@ -29,8 +29,8 @@ class PaperApi extends PageApi {
 			'nodeInfo' => ($nodeInfo = is_numeric($nodeId)
 				? PaperModel::get($nodeId)
 				: null),
-			'nodeId' => $nodeInfo->nodeId,
-			'right' => $nodeInfo->right
+			'nodeId' => $nodeInfo->nodeId ?? null,
+			'right' => $nodeInfo->right ?? (object) []
 		]);
 	}
 

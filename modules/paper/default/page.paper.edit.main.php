@@ -67,7 +67,7 @@ class PaperEditMain extends Page {
 								: null
 						],
 						'value' => $this->topicInfo->info->status,
-						'container' => '{class: "-fieldset"}'
+						'container' => ['class' => '-fieldset']
 					],
 					'sticky' => $this->right->admin
 						? [
@@ -97,7 +97,7 @@ class PaperEditMain extends Page {
 								. tr('Option')
 								. '</p><input type="checkbox" name="clear_sticky" /> '
 								. tr('Clear all sticky of select section'),
-							'container' => '{class: "-fieldset"}'
+							'container' => ['class' => '-fieldset']
 						]
 						: null,
 					'promote' => [
@@ -105,7 +105,7 @@ class PaperEditMain extends Page {
 						'type' => 'radio',
 						'choices' => [1 => 'Yes', 0 => 'No'],
 						'value' => $this->topicInfo->info->promote,
-						'container' => '{class: "-fieldset"}'
+						'container' => ['class' => '-fieldset']
 					],
 					'save' => [
 						'type' => 'button',
@@ -115,7 +115,7 @@ class PaperEditMain extends Page {
 							'<a class="btn -link -cancel" href="'
 							. url('paper/' . $this->nodeId . '/edit')
 							. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-						'container' => '{class: "-sg-text-right"}'
+						'container' => ['class' => '-sg-text-right']
 					]
 				] // children
 			]) // Form

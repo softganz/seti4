@@ -90,7 +90,7 @@ class PaperCommentSenddelete extends Page {
 									'<i class="icon -material">done_all</i><span>'
 									. tr('SEND')
 									. '</span>',
-								'container' => '{class: "-sg-text-right"}'
+								'container' => ['class' => '-sg-text-right']
 							]
 						] // children
 					]) // Form

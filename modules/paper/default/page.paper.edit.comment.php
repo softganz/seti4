@@ -97,7 +97,7 @@ function paper_edit_comment($self, $topicInfo = null, $commentId = null) {
 					'<a class="btn -link -cancel" href="'
 					. url('paper/' . $tpid . '/edit')
 					. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>',
-				'container' => '{class: "-sg-text-right"}'
+				'container' => ['class' => '-sg-text-right']
 			]
 		] // children
 	]);

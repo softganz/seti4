@@ -115,7 +115,7 @@ class NodeShareWidget extends Widget {
 											})()
 											. '</select></span>'
 											. '<span><button class="btn -primary"><i class="icon -material">add_circle</i></button></span></div>',
-										'container' => '{style: "flex: 1", class: "-group"}'
+										'container' => ['style' => 'flex: 1', 'class' => '-group']
 									]
 								] // children
 							])

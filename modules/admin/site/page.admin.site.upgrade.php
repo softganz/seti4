@@ -97,7 +97,7 @@ function admin_site_upgrade(mixed $self) {
 					'<a class="btn -link -cancel" href="'
 					. url('admin')
 					. '"><i class="icon -material">cancel</i><span>{tr:CANCEL}</span></a>',
-				'container' => '{class: "-sg-text-right"}'
+				'container' => ['class' => '-sg-text-right']
 			]
 		] // children
 	]);

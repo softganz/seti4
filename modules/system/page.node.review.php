@@ -108,8 +108,7 @@ class NodeReview extends Page {
 							'submit' => [
 								'type' => 'button',
 								'value' =>
-									'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
-								'container' => '{class: "-sg-text-right"}'
+									'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>'
 							]
 						] // children
 					]), // Form

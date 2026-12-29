@@ -47,8 +47,7 @@ class UserPassword extends Page {
 							),
 							'send' => \Form::button(
 								icon: new \Icon('email'),
-								text: 'Send reset password',
-								container: ['class' => '-sg-text-right']
+								text: 'Send reset password'
 							),
 							'ให้ท่านป้อน username หรือ email address ที่ท่านลงทะเบียนไว้กับเว็บไซท์ แล้วระบบจะส่งรหัสผ่านไปให้ท่านยัง email ที่ท่านได้ทำการลงทะเบียนไว้ (อีเมล์อาจจะถูกย้ายไปอยู่ใน Spam mail - เมล์ขยะ กรุณาตรวจสอบด้วย)'
 						] // children

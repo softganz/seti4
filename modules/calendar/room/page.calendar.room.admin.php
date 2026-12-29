@@ -84,7 +84,7 @@ class CalendarRoomAdmin extends Page {
 					'save' => [
 						'type' => 'button',
 						'value' => '<i class="icon -material">done_all</i>{tr:SAVE}',
-						'container' => '{class: "-sg-text-right"}'
+						'container' => ['class' => '-sg-text-right']
 					]
 				] // children
 			]) // Form
