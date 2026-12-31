@@ -3,8 +3,8 @@
  * Widget   :: Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-26
- * Version  :: 77
+ * Modified :: 2026-12-31
+ * Version  :: 78
  *
  * @uses new Form(key: value,...)
  *	Form Attribute: id, class, method, variable, enctype, readonly, title, checkValid, action, rel, done, children, style, description, footer, trailing, onSubmit, onFormSubmit, attribute
@@ -289,6 +289,8 @@ class Form extends \Widget {
 		?int $cols = null,
 		?int $rows = null,
 		bool $readonly = false,
+		mixed $preText = null,
+		mixed $postText = null,
 		mixed $description = null,
 		array $attributes = []
 	): array {
@@ -305,6 +307,8 @@ class Form extends \Widget {
 			'cols' => $cols,
 			'rows' => $rows,
 			'readonly' => $readonly,
+			'preText' => $preText,
+			'postText' => $postText,
 			'description' => $description,
 			'attribute' => $attributes
 		];
