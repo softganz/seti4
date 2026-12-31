@@ -3,8 +3,8 @@
  * Widget   :: Basic Widget Collector
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2020-10-01
- * Modified :: 2026-12-29
- * Version  :: 147
+ * Modified :: 2026-12-31
+ * Version  :: 148
  *
  * @uses new Widget([key => value,...])
  */
@@ -2168,6 +2168,37 @@ class TabBar extends Widget {
 	protected string $version = '0.0.01';
 	protected ?string $tagName = 'div';
 	public ?string $class = 'widget-tabbar sg-tabs';
+
+	function __construct(
+		$args = [],
+		?string $id = null,
+		?string $class = null,
+		?string $style = null,
+		mixed $child = null,
+		array $children = [],
+		?array $attributes = []
+	) {
+		parent::__construct(
+			array_replace(
+				[
+					'id' => $id,
+					'class' => $class,
+					'style' => $style,
+					'child' => $child,
+					'children' => $children,
+					'attribute' => $attributes
+				],
+				(array) $args
+			)
+		);
+		unset(
+			$this->config,
+			$this->dataUrl,
+			$this->childContainer,
+			$this->itemClass,
+			$this->childTagName
+		);
+	}
 
 	protected function renderChildren($childrens = [], $args = []) {
 		$tabItems = '<ul class="tabs">';
