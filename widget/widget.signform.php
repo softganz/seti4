@@ -3,8 +3,8 @@
  * Widget   :: Sign Form Widget
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2022-07-20
- * Modified :: 2026-12-23
- * Version  :: 21
+ * Modified :: 2026-12-31
+ * Version  :: 22
  *
  * @uses new SignForm()
  */
@@ -333,7 +333,7 @@ function widget_signform() {
 		. '</a>';
 
 	if (i()->ok) {
-		$ret .= \SignForm::userMenu();
+		$ret .= \SignForm::userMenu($para->{'data-paper'});
 	} elseif (!empty($para->form) && $para->form === 'link') {
 		$ret .=
 			'<ul><li><a href="'
