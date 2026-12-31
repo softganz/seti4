@@ -3,30 +3,34 @@
  * Paper    :: Edit Detail
  * Author   :: Little Bear<softganz@gmail.com>
  * Created  :: 2019-06-01
- * Modified :: 2026-12-09
- * Version  :: 10
+ * Modified :: 2026-12-28
+ * Version  :: 11
  *
  * @param object $nodeInfo
  *
  * @uses paper/{nodeId}/edit.detail
  */
 
-class PaperEditDetail extends Page {
-	public $nodeId;
+declare(strict_types=1);
+
+namespace Paper;
+
+load_lib('class.editor.php', 'lib');
+
+class PaperEditDetail extends \Page {
+	public int $nodeId;
 	public ?string $done = null;
-	public $right;
-	public $nodeInfo;
+	public object $right;
+	public object $nodeInfo;
 
 	function __construct($nodeInfo = null) {
 		parent::__construct([
 			'nodeId' => $nodeInfo->nodeId,
 			'done' => \Request::all('done'),
 			'nodeInfo' => $nodeInfo,
-			'backend' => NodeModel::getBackend($nodeInfo->nodeId),
+			'backend' => \NodeModel::getBackend($nodeInfo->nodeId),
 			'right' => $nodeInfo->right
 		]);
-		load_lib('class.editor.php', 'lib');
-		// print_o($this->right, '$this->right',1);
 	}
 
 	function rightToBuild() {
@@ -47,121 +51,110 @@ class PaperEditDetail extends Page {
 	}
 
 	function build() {
-		return new Scaffold([
-			'appBar' => new AppBar([
-				'title' => 'แก้ไขรายละเอียด',
-				'boxHeader' => true,
-				'leading' => _HEADER_BACK
-			]), // AppBar
-			'body' => new Widget([
-				'children' => [
-					new TabBar([
-						'class' => 'paper-upload-tabs',
-						'style' => 'margin: 8px',
-						'children' => [
+		return new \Scaffold(
+			appBar: new \AppBar(
+				title: 'แก้ไขรายละเอียด',
+				boxHeader: true,
+				leading: _HEADER_BACK
+			), // AppBar
+			body: new \Widget(
+				children: [
+					new \TabBar(
+						class: 'paper-upload-tabs',
+						style: 'margin: 8px',
+						children: [
 							$this->right->edit
 								? [
 									'id' => 'edit-detail',
 									'active' => true,
-									'action' => new Button([
-										'href' => '#edit-detail',
-										'text' => 'รายละเอียด'
-									]),
+									'action' => new \Button(
+										href: '#edit-detail',
+										text: 'รายละเอียด'
+									),
 									'content' => $this->detail()
 								]
 								: null,
 							$this->right->editBackend
 								? [
 									'id' => 'edit-backend',
-									'action' => new Button([
-										'href' => '#edit-backend',
-										'text' => 'PHP Back End'
-									]),
+									'action' => new \Button(
+										href: '#edit-backend',
+										text: 'PHP Back End'
+									),
 									'content' => $this->backend()
 								]
 								: null,
 							$this->right->editCss
 								? [
 									'id' => 'edit-css',
-									'action' => new Button([
-										'href' => '#edit-css',
-										'text' => 'CSS'
-									]),
+									'action' => new \Button(href: '#edit-css', text: 'CSS'),
 									'content' => $this->css()
 								]
 								: null,
 							$this->right->editScript
 								? [
 									'id' => 'edit-script',
-									'action' => new Button([
-										'href' => '#edit-script',
-										'text' => 'Scripts'
-									]),
+									'action' => new \Button(
+										href: '#edit-script',
+										text: 'Scripts'
+									),
 									'content' => $this->script()
 								]
 								: null,
 							$this->right->editData
 								? [
 									'id' => 'edit-data',
-									'action' => new Button([
-										'href' => '#edit-data',
-										'text' => 'JSON Data'
-									]),
+									'action' => new \Button(
+										href: '#edit-data',
+										text: 'JSON Data'
+									),
 									'content' => $this->data()
 								]
 								: null
 						] // children
-					]), // TabBar
+					), // TabBar
 					$this->formScript()
 					// new DebugMsg($this, '$this')
 				] // children
-			]) // Widget
-		]);
+			) // Widget
+		);
 	}
 
 	function detail() {
-		$type = BasicModel::get_topic_type($this->nodeInfo->info->type);
-		return new Form([
-			'variable' => 'topic',
-			'action' => url('api/paper/' . $this->nodeId . '/detail.update'),
-			'class' => 'sg-form',
-			'checkValid' => true,
-			'rel' => 'notify',
-			'done' => $this->done,
-			'children' => [
+		$type = \BasicModel::get_topic_type($this->nodeInfo->info->type);
+		return new \Form(
+			variable: 'topic',
+			action: \Url::link('api/paper/' . $this->nodeId . '/detail.update'),
+			class: 'sg-form',
+			checkValid: true,
+			rel: 'notify',
+			done: $this->done,
+			children: [
 				'title' => $type->has_title
-					? [
-						'type' => 'text',
-						'name' => 'topic[title]',
-						'label' => $type->title_label,
-						'class' => '-fill',
-						'maxlength' => 150,
-						'require' => true,
-						'value' => $this->nodeInfo->title
-					]
+					? \Form::text(
+						name: 'topic[title]',
+						label: $type->title_label,
+						class: '-fill',
+						maxLength: 150,
+						require: true,
+						value: $this->nodeInfo->title
+					)
 					: null,
-				'',
-				'<div>TEST</div>',
-				new \Header(title: 'HEADER WIDGET'),
 				'body' => $type->has_body
-					? [
-						'type' => 'textarea',
-						'name' => 'detail[body]',
-						'label' => $type->body_label,
-						'class' => '-fill',
-						'style' => 'height: 30vh',
-						'rows' => 10,
-						'value' => $this->nodeInfo->info->body,
-						'pretext' => editor::softganz_editor('edit-detail-body')
-					]
+					? \Form::textarea(
+						name: 'detail[body]',
+						label: $type->body_label,
+						class: '-fill',
+						style: 'height: 30vh',
+						rows: 10,
+						value: $this->nodeInfo->info->body,
+						preText: \Editor::softganz_editor('edit-detail-body')
+					)
 					: null,
-				'save' => [
-					'type' => 'button',
-					'value' =>
-						'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
-					'pretext' =>
-						'<a class="widget-button sg-action -link -cancel" rel="close"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
-				],
+				'save' => \Form::button(
+					value: '<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
+					preText: '<a class="widget-button sg-action -link -cancel" rel="close"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
+				),
 				'คำแนะนำ : เนื่องจากได้มีการเปลี่ยนแปลงวิธีการขึ้นบรรทัดใหม่ ซึ่งมีรายละเอียดดังนี้<ul><li>วิธีการขึ้นบรรทัดใหม่โดยไม่เว้นช่องว่างระหว่างบรรทัด ให้เคาะเว้นวรรค (Space bar) ที่ท้ายบรรทัดจำนวนหนึ่งครั้ง</li><li>วิธีการขึ้นย่อหน้าใหม่ซึ่งจะมีการเว้นช่องว่างห่างจากบรรทัดด้านบนเล็กน้อย ให้เคาะ Enter จำนวน 2 ครั้ง</li><li>หากข้อความของท่านยาวเกินไป จะทำให้ไม่สามารถนำข้อความทั้งหมดไปแสดงในหน้าแรก ให้ใส่ &lt;!--break--&gt แทรกไว้ในตำแหน่งที่ต้องการให้ตัดไปแสดงผล</li></ul>',
 				$this->nodeInfo->photos
 					? (function ($topicInfo) {
@@ -226,7 +219,7 @@ class PaperEditDetail extends Page {
 								. 'x'
 								. $photo->_size->height
 								. ' pixels '
-								. number_format($photo->_filesize)
+								. number_format($photo->_filesize ?? 0)
 								. ' bytes)" height="50" /> ';
 						}
 						$photo_list .= '</div>' . _NL;
@@ -237,18 +230,17 @@ class PaperEditDetail extends Page {
 
 				(function ($tpid) {
 					$doc_list = '';
-					$docs = mydb::select(
+					$docs = \DB::select(
 						'SELECT * FROM %topic_files% WHERE `tpid` = :tpid AND (`cid` = 0 OR `cid` IS NULL) AND `type` = "doc"',
-						':tpid',
-						$tpid
+						var: [':tpid' => $tpid]
 					);
 
-					if ($docs->_num_rows) {
+					if ($docs->count) {
 						$doc_list .=
 							_NL
 							. '<div id="edit-topic-body-control-docs" class="editor" title="edit-detail-body">';
 						foreach ($docs->items as $doc) {
-							$fileProperty = FileModel::docProperty($doc->file, $doc->folder);
+							$fileProperty = \FileModel::docProperty($doc->file, $doc->folder);
 
 							$docDesc = preg_replace(
 								'/[\"\']/',
@@ -256,7 +248,7 @@ class PaperEditDetail extends Page {
 								'"' . \SG\getFirst($doc->title, $doc->file) . '"'
 							);
 							$docUrl = cfg('files.log')
-								? url('files/' . $doc->fid)
+								? \Url::link('files/' . $doc->fid)
 								: $fileProperty->src;
 							if ($this->nodeInfo->property->input_format == 'markdown') {
 								$onclick =
@@ -288,136 +280,116 @@ class PaperEditDetail extends Page {
 					return $doc_list ? $doc_list : null;
 				})($this->nodeId)
 			] // children
-		]);
+		);
 	}
 
 	function backend() {
-		return new Form([
-			'variable' => 'topic',
-			'action' => url('api/paper/' . $this->nodeId . '/detail.update'),
-			'class' => 'sg-form',
-			'checkValid' => true,
-			'rel' => 'notify',
-			'children' => [
-				'phpBackend' => [
-					'type' => 'textarea',
-					'name' => 'detail[phpBackend]',
-					'class' => '-monospace -fill',
-					'rows' => 32,
-					'value' => $this->backend->phpBackend
-				],
-
-				'save' => [
-					'type' => 'button',
-					'value' =>
-						'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
-					'pretext' =>
-						'<a class="btn -link" onClick="copyBackend()"><i class="icon -material">content_copy</i><span>Copy Template</span></a> '
+		return new \Form(
+			variable: 'topic',
+			action: \Url::link('api/paper/' . $this->nodeId . '/detail.update'),
+			class: 'sg-form',
+			checkValid: true,
+			rel: 'notify',
+			children: [
+				'phpBackend' => \Form::textarea(
+					name: 'detail[phpBackend]',
+					class: '-monospace -fill',
+					rows: 32,
+					value: $this->backend->phpBackend
+				),
+				'save' => \Form::button(
+					value: '<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
+					preText: '<a class="btn -link" onClick="copyBackend()"><i class="icon -material">content_copy</i><span>Copy Template</span></a> '
 						. '<a class="btn -link" onClick="getBackend(\'backend\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
 						. '<a class="btn -link -cancel" href="'
-						. url('paper/' . $this->nodeId . '/edit')
+						. \Url::link('paper/' . $this->nodeId . '/edit')
 						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
-				],
+				),
 				$this->backendTemplate()
 			] // children
-		]);
+		);
 	}
 
 	function css() {
-		return new Form([
-			'variable' => 'topic',
-			'action' => url('api/paper/' . $this->nodeId . '/detail.update'),
-			'class' => 'sg-form',
-			'checkValid' => true,
-			'rel' => 'notify',
-			'children' => [
-				'css' => [
-					'type' => 'textarea',
-					'name' => 'detail[css]',
-					'class' => '-monospace -fill',
-					'rows' => 32,
-					'value' => $this->backend->css
-				],
-
-				'save' => [
-					'type' => 'button',
-					'value' =>
-						'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
-					'pretext' =>
-						'<a class="btn -link" onClick="getBackend(\'css\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
+		return new \Form(
+			variable: 'topic',
+			action: \Url::link('api/paper/' . $this->nodeId . '/detail.update'),
+			class: 'sg-form',
+			checkValid: true,
+			rel: 'notify',
+			children: [
+				'css' => \Form::textarea(
+					name: 'detail[css]',
+					class: '-monospace -fill',
+					rows: 32,
+					value: $this->backend->css
+				),
+				'save' => \Form::button(
+					value: '<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
+					preText: '<a class="btn -link" onClick="getBackend(\'css\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
 						. '<a class="btn -link -cancel" href="'
-						. url('paper/' . $this->nodeId . '/edit')
+						. \Url::link('paper/' . $this->nodeId . '/edit')
 						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
-				]
+				)
 			] // children
-		]);
+		);
 	}
 
 	function script() {
-		return new Form([
-			'variable' => 'topic',
-			'action' => url('api/paper/' . $this->nodeId . '/detail.update'),
-			'class' => 'sg-form',
-			'checkValid' => true,
-			'rel' => 'notify',
-			'children' => [
-				'script' => [
-					'type' => 'textarea',
-					'name' => 'detail[script]',
-					'class' => '-monospace -fill',
-					'rows' => 32,
-					'value' => $this->backend->script
-				],
-
-				'save' => [
-					'type' => 'button',
-					'value' =>
-						'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
-					'pretext' =>
-						'<a class="btn -link" onClick="getBackend(\'script\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
+		return new \Form(
+			variable: 'topic',
+			action: \Url::link('api/paper/' . $this->nodeId . '/detail.update'),
+			class: 'sg-form',
+			checkValid: true,
+			rel: 'notify',
+			children: [
+				'script' => \Form::textarea(
+					name: 'detail[script]',
+					class: '-monospace -fill',
+					rows: 32,
+					value: $this->backend->script
+				),
+				'save' => \Form::button(
+					value: '<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
+					preText: '<a class="btn -link" onClick="getBackend(\'script\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
 						. '<a class="btn -link -cancel" href="'
-						. url('paper/' . $this->nodeId . '/edit')
+						. \Url::link('paper/' . $this->nodeId . '/edit')
 						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
-				]
+				)
 			] // children
-		]);
+		);
 	}
 
 	function data() {
-		return new Form([
-			'variable' => 'topic',
-			'action' => url('api/paper/' . $this->nodeId . '/detail.update'),
-			'class' => 'sg-form',
-			'checkValid' => true,
-			'rel' => 'notify',
-			'children' => [
-				'data' => [
-					'type' => 'textarea',
-					'name' => 'detail[data]',
-					'class' => '-monospace -fill',
-					'rows' => 32,
-					'value' => json_encode(
+		return new \Form(
+			variable: 'topic',
+			action: \Url::link('api/paper/' . $this->nodeId . '/detail.update'),
+			class: 'sg-form',
+			checkValid: true,
+			rel: 'notify',
+			children: [
+				'data' => \Form::textarea(
+					name: 'detail[data]',
+					class: '-monospace -fill',
+					rows: 32,
+					value: json_encode(
 						json_decode($this->backend->data),
 						JSON_PRETTY_PRINT + JSON_UNESCAPED_UNICODE
 					)
-				],
-
-				'save' => [
-					'type' => 'button',
-					'value' =>
-						'<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
-					'pretext' =>
-						'<a class="btn -link" onClick="getBackend(\'data\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
+				),
+				'save' => \Form::button(
+					value: '<i class="icon -material">done_all</i><span>{tr:SAVE}</span>',
+					preText: '<a class="btn -link" onClick="getBackend(\'data\')"><i class="icon -material">refresh</i><span>Refresh</span></a> '
 						. '<a class="btn -link -cancel" href="'
-						. url('paper/' . $this->nodeId . '/edit')
+						. \Url::link('paper/' . $this->nodeId . '/edit')
 						. '"><i class="icon -material -gray">cancel</i><span>{tr:CANCEL}</span></a>'
-				]
+				)
 			] // children
-		]);
+		);
 	}
 
 	private function backendTemplate() {
-		return '<template id="backend-template">use Softganz\DB;
+		return '<template id="backend-template">
 class Paper'
 			. $this->nodeId
 			. 'Api extends PageApi {
